@@ -85,11 +85,13 @@ dialog button{color:var(--ink)}
 <li>In the first round, whoever holds the Jack of diamonds is the sixth player, the dealer. The player on their right is asked first.</li>
 <li>Starting on the dealer's right, each player looks at all eight of their cards and either chooses the rung or passes.</li>
 <li>If a player chooses, their team needs six sars and the other team needs three. The round is worth 6 points.</li>
+<li>Players still to be asked can challenge that choice by naming their own rung for seven sars. The other team then needs only two.</li>
 <li>If the first five players pass, the sixth, the dealer, must choose. Then their team needs five sars, the other team four, and the round is worth 10 points.</li>
 <li>Points count against you. A win first takes its points off your own team's score, and whatever is left is added to the losing team.</li>
 <li>The player who chose the rung leads. The first sar can't be led with a rung card, unless rung is all they have. Play goes to the right.</li>
 <li>Follow suit if you can. If you can't, play a rung or any other card. The highest rung wins the sar; with no rung, the highest card of the suit led. The winner leads next.</li>
-<li>The deal moves one seat to the right each round.</li>
+<li>During play, anyone on the team opposite the dealer can challenge once, which doubles the round's points.</li>
+<li>The same player keeps dealing until the losing points shift to the other team. Then the deal moves one seat to the right.</li>
 <li>When a team's losing points reach 42, that team gets a bital. The next player on the losing team deals, and the score starts again from zero.</li></ul>
 <div class="end"><button id="newBtn">Reset scores and bitals</button><button id="modeBtn"></button><button id="closeBtn">Close</button></div></dialog>
 <script>/* MQTT.js 5.18.1, MIT licence */
@@ -203,14 +205,18 @@ const Rung={
   for(let i=47;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   /* first round: whoever holds the jack of diamonds is sixth;
      after a bital the next player on the losing team deals and the score restarts */
-  const end=p.bitalTo>=0&&!fresh,dealer=p.dealer==null||fresh?Math.floor(d.indexOf('JD')/8):end&&mod(p.dealer+1)%2!==p.bitalTo?mod(p.dealer+2):mod(p.dealer+1);
-  return{v:p.v+1,rules:2,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
- /* s is a suit, or '' to pass. The dealer chooses last and cannot pass. */
- call(p,s){const c=p.turn,last=c===p.dealer;
-  if(p.phase!=='rung'||(!s&&last))return null;
-  if(!s)return{...p,v:p.v+1,turn:mod(c+1)};
-  const need=[0,0];need[c%2]=last?5:6;need[1-c%2]=last?4:3;
-  return{...p,v:p.v+1,phase:'play',rung:s,caller:c,need,worth:last?10:6}},
+  const end=p.bitalTo>=0&&!fresh,dealer=p.dealer==null||fresh?Math.floor(d.indexOf('JD')/8):end&&mod(p.dealer+1)%2!==p.bitalTo?mod(p.dealer+2):end?mod(p.dealer+1):mod(p.dealer+(p.score[1-p.dealer%2]>0?1:0)); /* same dealer until the points shift to the other team */
+  return{v:p.v+1,rules:2,round:p.v+1,doubled:-1,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
+ /* s is a suit, or '' to pass. Everyone is asked once, ending with the dealer.
+    The first choice needs 6 sars; a later player may challenge with 7. If all pass, the dealer must choose for 5. */
+ call(p,s){const c=p.turn,last=c===p.dealer,bid=p.caller>=0;
+  if(p.phase!=='rung'||(!s&&last&&!bid))return null;
+  const n={...p,v:p.v+1,turn:mod(c+1)};
+  if(s){const mine=bid?7:last?5:6;n.rung=s;n.caller=c;n.need=[0,0];n.need[c%2]=mine;n.need[1-c%2]=9-mine;n.worth=mine===5?10:6}
+  if(last||(s&&bid)){n.phase='play';n.turn=n.caller}
+  return n},
+ canDouble(p,seat){return p.phase==='play'&&!(p.doubled>=0)&&seat>=0&&seat%2!==p.dealer%2},
+ double(p,seat){return Rung.canDouble(p,seat)?{...p,v:p.v+1,doubled:seat,worth:p.worth*2}:null},
  legal(p,seat){const h=p.hands[seat],t=p.trick;if(!t.length&&p.rung){const o=h.filter(c=>c[1]!==p.rung);return o.length?o:h} /* first sar cannot be led with rung */
   if(!t.length||t.length===6)return h;const f=h.filter(c=>c[1]===t[0].c[1]);return f.length?f:h},
  best(t,r){let b=t[0];for(const x of t.slice(1))if(x.c[1]===b.c[1]?val(x.c)>val(b.c):x.c[1]===r)b=x;return b},
@@ -224,6 +230,7 @@ const Rung={
   return n},
  botCall(p){const h=p.hands[p.turn];let b='',m=-1,good=false;
   for(const s of SUITS){const x=h.filter(c=>c[1]===s),v=x.reduce((a,c)=>a+8+val(c),0);if(v>m){m=v;b=s;good=x.length>=5||(x.length===4&&x.some(c=>val(c)>=10))}}
+  if(p.caller>=0){const x=h.filter(c=>c[1]===b);return p.caller%2!==p.turn%2&&x.length>=6&&x.some(c=>c[0]==='A')?b:''}
   return good||p.turn===p.dealer?b:''},
  botPlay(p,seat){
   const L=[...Rung.legal(p,seat)],r=p.rung,cost=c=>val(c)+(c[1]===r?20:0);L.sort((a,b)=>cost(a)-cost(b)||(a<b?-1:1));
@@ -265,6 +272,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  $('vMic').disabled=false;render()};
 $('vEnd').onclick=()=>{voice.leave();msg='';render()};
 let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',readOnly=false,timer=0,timerKey='',tries=0,lastV=-1;
+let sure=-1,want=null; /* want: a move of mine that must survive two people acting at once */
 const NOBODY=()=>[0,1,2,3,4,5].map(()=>({id:'',name:''}));
 const solo=()=>mode==='solo',mine=()=>seats?seats.findIndex(s=>s.id===me):-1;
 const isBot=i=>!seats[i].id,nm=i=>i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1);
@@ -301,6 +309,13 @@ function goOnline(){mode='wait';game=server;seats=null;msg='';timerKey='';if(liv
 const live={seats:null};
 
 /* Computer seats: the first seated person's page moves them; others step in if it doesn't. */
+const laid=g=>g.hands.reduce((a,h)=>a+h.length,0);
+function wish(w){want={...w,r:game.round,left:4};push()}
+function push(){
+ const g=game,w=want;if(!w||busy||!g||!g.hands)return;
+ const live=g.round===w.r&&g.phase==='play'&&(w.c?g.turn===mine()&&laid(g)===w.laid:Rung.canDouble(g,mine()));
+ if(!live||w.left--<1){want=null;return}
+ commit(w.c?Rung.play(g,mine(),w.c):Rung.double(g,mine()))}
 function drive(){
  if(!game||!seats||!['rung','play'].includes(game.phase)||!isBot(game.turn)||mine()<0||busy)return;
  const rank=seats.filter((s,i)=>s.id&&i<mine()).length,key=[mode,game.v,rank,tries].join();
@@ -311,12 +326,12 @@ function drive(){
 
 function render(){
  const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
- for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.phase!=='rung'&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
+ for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.caller>=0&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
  let h='<div class="felt"></div>';
  for(let k=0;k<6;k++){const i=mod(base+k),[x,y]=SP[k],pos=`style="left:${x}%;top:${y}%"`;
   if(!on){h+=`<div class="seat t${i%2}" ${pos}><b>Seat ${i+1}</b></div>`;continue}
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
-  const sub=lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
+  const sub=lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
   const turn=!lobby&&g.phase!=='over'&&g.turn===i,tag=canSit?'button':'div';
   h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}</${tag}>`}
  if(lobby)h+=`<div class="mid"><strong>Six at the table</strong>${mode==='wait'?'Opening':'Empty seats are played by the computer'}</div>`;
@@ -334,10 +349,15 @@ function render(){
   if(lobby){st=m<0?'Choose a seat':'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+='<button data-do="solo">Play alone against the computer</button>'}
   else{
    const w=g.turn,my=m>=0&&w===m;
-   if(g.phase==='rung'){st=my?(w===g.dealer?'Everyone passed. You must choose the rung.':'Choose the rung, or pass'):`${nm(w)} is choosing the rung`;if(!note)note=w===g.dealer?'Last to choose: 5 sars to win, others need 4, for 10 points.':'';if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')+(w===g.dealer?'':'<button data-call="">Pass</button>')}
+   if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
+    st=bid?(my?`${nm(g.caller)} chose ${SN[g.rung]}. Challenge with 7 sars?`:`${nm(w)} can challenge with 7 sars`):my?(must?'Everyone passed. You must choose the rung.':'Choose the rung, or pass'):`${nm(w)} is choosing the rung`;
+    if(!note)note=bid?(my?'To challenge, tap your own rung. You need 7 sars and they need 2.':`${nm(g.caller)} chose ${SN[g.rung]} for 6 sars.`):must?'Last to choose: 5 sars to win, others need 4, for 10 points.':'';
+    if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')+(must?'':'<button data-call="">Pass</button>')}
    else if(g.phase==='play'){const full=g.trick.length===6,led=!full&&g.trick[0]?.c[1];
     if(my)st=(full?'You won the sar. ':'Your turn. ')+(led?(g.hands[m].some(c=>c[1]===led)?`Follow ${SN[led]}.`:`You have no ${SN[led]}, so play any card.`):g.trick.length?'Lead any card.':g.hands[m].some(c=>c[1]!==g.rung)?'Lead any card except rung.':'You only have rung, so lead one.');
-    else st=full?`${nm(w)} won the sar and leads next`:`Waiting for ${nm(w)}`}
+    else st=full?`${nm(w)} won the sar and leads next`:`Waiting for ${nm(w)}`;
+    if(g.doubled>=0&&!note)note=`${nm(g.doubled)} challenged: this round is worth ${g.worth} points.`;
+    if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to double to ${g.worth*2}`:'Challenge for double points'}</button>`}
    else{const bt=g.bitalTo>=0;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}`;if(m>=0&&!readOnly)act='<button class="main" data-do="deal">'+(bt?'Start again from 0':'Deal the next round')+'</button>'}
    if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Take any computer seat to join in.':'You are watching. All six seats are taken.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my?Rung.legal(g,m):[];
@@ -346,12 +366,12 @@ function render(){
  if($('act').innerHTML!==act)$('act').innerHTML=act;$('hand').innerHTML=hand;
  $('newBtn').hidden=!on||lobby||m<0||readOnly;$('modeBtn').textContent=solo()?'Go to the online table':'Play alone';
  $('players').innerHTML=on?[0,1,2,3,4,5].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}, team ${TEAM[i%2]}</span>${!solo()&&!isBot(i)&&!readOnly?`<button data-free="${i}">${i===m?'Leave seat':'Let computer play'}</button>`:''}</div>`).join(''):'Not connected yet.';
- paintVoice();drive()}
+ if(want&&!busy)setTimeout(push,350);paintVoice();drive()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sit)sit(+d.sit);else if(d.call!=null&&game.phase==='rung'&&game.turn===mine())commit(Rung.call(game,d.call));
- else if(d.c&&!readOnly)commit(Rung.play(game,mine(),d.c));
- else if(d.do==='deal')deal(false);else if(d.do==='solo')goSolo();
+ else if(d.c&&!readOnly){if(game.phase==='play'&&game.turn===mine()&&Rung.legal(game,mine()).includes(d.c))wish({c:d.c,laid:laid(game)})}
+ else if(d.do==='deal')deal(false);else if(d.do==='double'){if(sure===game.round){sure=-1;wish({})}else{sure=game.round;render();setTimeout(()=>{sure=-1;render()},4000)}}else if(d.do==='solo')goSolo();
  else if(d.free)free(+d.free)});
 $('menuBtn').onclick=()=>$('menu').showModal();$('closeBtn').onclick=()=>$('menu').close();
 $('newBtn').onclick=()=>{$('menu').close();deal(true)};
