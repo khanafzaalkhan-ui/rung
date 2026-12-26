@@ -48,6 +48,14 @@ button.seat{font-weight:600}
 .shame svg{display:block;width:150px;height:162px;margin:0 auto 2px;animation:sneer .5s ease-in-out infinite alternate}
 .shame::before{content:"";position:absolute;inset:-26px -14px;border-radius:50%;background:#141f4ef2;z-index:-1}
 @keyframes sneer{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.05)}}
+.seat.dare{outline:4px solid #ff8a1f;outline-offset:2px}
+.tag{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);background:#ff8a1f;color:#2a0a0e;font-weight:700;font-size:14px;line-height:1;padding:5px 9px;border-radius:20px;white-space:nowrap;animation:tag .6s ease-in-out infinite alternate;z-index:2}
+@keyframes tag{to{transform:translateX(-50%) scale(1.14)}}
+.burst{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:196px;height:196px;display:grid;place-content:center;text-align:center;color:#2a0a0e;z-index:3;line-height:1.05;padding:0 34px;overflow-wrap:anywhere;animation:pop .35s cubic-bezier(.2,1.6,.5,1)}
+.burst i{position:absolute;inset:0;z-index:-1;background:#ff8a1f;clip-path:polygon(50% 0,60% 16%,76% 7%,78% 25%,97% 26%,86% 41%,100% 53%,83% 61%,90% 79%,72% 78%,65% 97%,50% 84%,35% 97%,28% 78%,10% 79%,17% 61%,0 53%,14% 41%,3% 26%,22% 25%,24% 7%,40% 16%)}
+.burst b{font-size:16px}.burst strong{font:400 34px/1 Rakkas,Georgia,serif;margin-top:4px}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}}
+.clock{position:absolute;left:-9px;bottom:-9px;min-width:28px;height:28px;border-radius:14px;background:#fff;color:#a01020;font-weight:700;font-size:15px;line-height:28px;padding:0 4px}
 .ugly{position:absolute;left:-10px;top:-22px;width:38px;height:41px}.ugly svg{width:100%;height:100%}
 .mid{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
@@ -61,7 +69,7 @@ footer{padding:12px 12px max(12px,env(safe-area-inset-bottom));max-width:760px;w
 #act .suit{background:#fffdf7;width:56px;height:60px;font-size:36px;line-height:1;padding:0}
 #nameRow{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px}
 input{font:inherit;height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--deep);color:var(--ink);padding:0 12px;width:190px}
-footer{position:relative}#voice button{position:absolute;top:-58px;left:12px;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:15px;font-weight:600;border:2px solid var(--ink);border-radius:24px;z-index:3}#voice #vEnd{left:auto;right:12px}#voice .live{background:var(--ink);color:var(--deep)}#voice svg{width:20px;height:20px;flex:none}
+footer{position:relative}#voice button{position:absolute;top:-58px;left:12px;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:15px;font-weight:600;border:2px solid var(--ink);border-radius:24px;z-index:3}#voice #vEnd{left:auto;right:12px}#crowd{margin:0 0 8px;font-size:15px;color:var(--ink)}#voice .live{background:var(--ink);color:var(--deep)}#voice svg{width:20px;height:20px;flex:none}
 .seat .mic{position:absolute;right:-7px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--deep);display:grid;place-items:center}.mic svg{width:16px;height:16px}.mic.off{background:#9d6a6c;color:#fff}.mic.wait{opacity:.55}.mic.loud{background:#3ddc74;color:#08331a;box-shadow:0 0 0 5px #3ddc7455}
 #share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 #share a{display:grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--gold);color:#2a0a0e;font-weight:700;text-decoration:none}
@@ -83,7 +91,7 @@ dialog button{color:var(--ink)}
 </style>
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
-<div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
+<p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
 <h2>How this table plays</h2><ul>
 <li>Two teams of three, sitting alternately. The four twos are out, and all eight cards are dealt to everyone at the start.</li>
@@ -97,6 +105,7 @@ dialog button{color:var(--ink)}
 <li>Follow suit if you can. If you can't, play a rung or any other card. The highest rung wins the sar; with no rung, the highest card of the suit led. The winner leads next.</li>
 <li>Until the first sar is finished, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
 <li>The same player keeps dealing until the losing points shift to the other team. Then the deal moves one seat to the right.</li>
+<li>If a player does nothing for 60 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat during a game, and everyone else can watch.</li>
 <li>When a team's losing points reach 42, that team gets a bital. The dealer wears the ugly mask until the next bital. Their next teammate deals, and the score starts again from zero.</li></ul>
 <div class="end"><button id="newBtn">Reset scores and bitals</button><button id="modeBtn"></button><button id="closeBtn">Close</button></div></dialog>
 <script>/* MQTT.js 5.18.1, MIT licence */
@@ -163,10 +172,10 @@ function openTable(code,relays,onLink){
   collection:p=>({onSnapshot(f){colSubs.push({p,f});if(ready)tell()}})}}
 /* Voice chat: phones talk directly to each other (WebRTC); the encrypted table
    channel only introduces them. Smaller id calls, the other answers. */
-function openVoice(table,pid,changed){
+function openVoice(table,pid,myName,changed){
  const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
- const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted});
+ const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName()});
  const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;p.ok=p.loud=false};
  const drop=k=>{if(peers[k]){hang(peers[k]);delete peers[k];changed()}};
  function wire(k){const p=peers[k];hang(p);const pc=p.pc=new RTCPeerConnection(ice);
@@ -182,7 +191,7 @@ function openVoice(table,pid,changed){
  table.onSay(async m=>{
   if(!mic||typeof m.from!=='string'||m.from===id||(m.to&&m.to!==id))return;const k=m.from;
   if(m.t==='bye')return drop(k);
-  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
+  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
    if(fresh)here();if(id<k&&!p.pc)call(k);return}
   const p=peers[k]||(peers[k]={seen:Date.now(),pid:''});
   if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc)say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}catch{hang(p)}}
@@ -272,13 +281,13 @@ addEventListener('hashchange',()=>location.reload());
 const link=location.href.split('#')[0]+'#'+code;
 $('wa').href='https://wa.me/?text='+encodeURIComponent('Come and play Rung with us: '+link);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{msg=link;render()}setTimeout(()=>$('copy').textContent='Copy link',2500)};
-let offline=false,voice=null;
+let offline=false,voice=null,woke=false;
 const MIC=off=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>${off?'<path d="M4 3l16 18" stroke-width="3"/>':''}</svg>`;
 function paintVoice(){
  const show=mode==='online'&&!!voice,on=show&&voice.on;$('voice').hidden=!show;$('vEnd').hidden=!on;
  const h=on?MIC(voice.muted)+(voice.muted?'Muted':'Mic on'):MIC()+'Voice';if($('vMic').dataset.h!==h){$('vMic').innerHTML=h;$('vMic').dataset.h=h}
  $('vMic').classList.toggle('live',on&&!voice.muted);$('vMic').setAttribute('aria-label',on?(voice.muted?'Unmute your microphone':'Mute your microphone'):'Join voice chat');
- document.querySelectorAll('.seat .mic').forEach(x=>x.remove());if(!on)return;
+ document.querySelectorAll('.seat .mic').forEach(x=>x.remove());const extra=on?Object.values(voice.peers).filter(p=>!seats.some(s=>s.id===p.pid)).map(p=>p.name||'A guest'):[];$('crowd').hidden=!extra.length;$('crowd').textContent=extra.length?'Watching, in voice: '+extra.join(', '):'';if(!on)return;
  for(const el of document.querySelectorAll('.seat[data-i]')){const i=+el.dataset.i,s=seats[i];if(!s.id)continue;
   const p=s.id===me?{ok:true,muted:voice.muted}:Object.values(voice.peers).find(p=>p.pid===s.id);if(!p)continue;
   const b=document.createElement('span');b.className='mic'+(p.muted?' off':'')+(p.ok?'':' wait')+(p.loud?' loud':'');b.innerHTML=MIC(p.muted);b.setAttribute('role','img');b.setAttribute('aria-label',p.muted?'Muted':p.ok?'In voice chat':'Connecting to voice');el.append(b)}}
@@ -290,7 +299,7 @@ let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',readO
 let sure=-1,want=null; /* want: a move of mine that must survive two people acting at once */
 const NOBODY=()=>[0,1,2,3,4,5].map(()=>({id:'',name:''}));
 const solo=()=>mode==='solo',mine=()=>seats?seats.findIndex(s=>s.id===me):-1;
-const isBot=i=>!seats[i].id,nm=i=>i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1);
+const isBot=i=>!seats[i].id,auto=i=>isBot(i)||(!solo()&&seats[i].away),active=i=>!isBot(i)&&!seats[i].away,nm=i=>i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1);
 const seatRef=i=>db.doc('tables/main/seats/s'+i),gameRef=()=>db.doc('tables/main');
 const myName=()=>$('name').value.trim()||'Player';
 
@@ -331,11 +340,26 @@ function push(){
  const live=g.round===w.r&&g.phase==='play'&&(w.c?g.turn===mine()&&laid(g)===w.laid:Rung.canDouble(g,mine()));
  if(!live||w.left--<1){want=null;return}
  commit(w.c?Rung.play(g,mine(),w.c):Rung.double(g,mine()))}
+/* A seated player who does nothing for 60 seconds on their turn is played by the bot until they touch the page again. */
+const IDLE=window.IDLE_MS||60000;let seenV=-1,seenAt=0,marking=false;
+async function setAway(i,away){if(marking||!seats[i]?.id)return;marking=true;try{await seatRef(i).set({id:seats[i].id,name:seats[i].name,away})}catch(e){}marking=false}
+function wake(){const m=mode==='online'&&seats?mine():-1;if(m<0)return;if(seats[m].away)setAway(m,false)}
+for(const e of['pointerdown','keydown'])addEventListener(e,wake,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){seenAt=Date.now();wake()}});
+function clock(){
+ document.querySelectorAll('.clock').forEach(x=>x.remove());
+ if(mode!=='online'||!game||!seats||!['rung','play'].includes(game.phase))return;
+ if(game.v!==seenV){seenV=game.v;seenAt=Date.now()}
+ const a=Rung.actor(game),m=mine();if(!active(a)||!seats.some((s,i)=>i!==a&&active(i))){seenAt=Date.now();return}
+ const left=Math.ceil((seenAt+IDLE-Date.now())/1000);
+ if(left<=20){const el=document.querySelector(`.seat[data-i="${a}"]`);if(el){const s=document.createElement('span');s.className='clock';s.textContent=Math.max(left,0);el.append(s)}}
+ if(m>=0&&m!==a&&active(m)){const rank=seats.filter((s,i)=>i!==a&&active(i)&&i<m).length;if(left<=-4*rank)setAway(a,true)}}
+setInterval(clock,1000);
 function drive(){
- if(!game||!seats||!['rung','play'].includes(game.phase)||!isBot(Rung.actor(game))||mine()<0||busy)return;
- const rank=seats.filter((s,i)=>s.id&&i<mine()).length,key=[mode,game.v,rank,tries].join();
+ if(!game||!seats||!['rung','play'].includes(game.phase)||!auto(Rung.actor(game))||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
+ const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();
  if(key===timerKey)return;timerKey=key;clearTimeout(timer);
- timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play'].includes(game.phase)||!isBot(Rung.actor(game)))return;
+ timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play'].includes(game.phase)||!auto(Rung.actor(game)))return;
   commit(game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Rung.play(game,game.turn,Rung.botPlay(game,game.turn)))},
   (game.trick.length===6?2300:950)+rank*4000+Math.min(tries,5)*1500)}
 
@@ -345,13 +369,16 @@ function render(){
  let h='<div class="felt"></div>';
  for(let k=0;k<6;k++){const i=mod(base+k),[x,y]=SP[k],pos=`style="left:${x}%;top:${y}%"`;
   if(!on){h+=`<div class="seat t${i%2}" ${pos}><b>Seat ${i+1}</b></div>`;continue}
+  const dare=i=>lobby||g.phase==='over'?'':(g.offer>=0?g.offer:g.doubled)===i?'Double!':g.caller===i&&g.need[i%2]===7?'7 sars!':'';
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
-  const sub=lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
+  const sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
   const turn=!lobby&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
-  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
+  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(lobby)h+=`<div class="mid"><strong>Six at the table</strong>${mode==='wait'?'Opening':'Empty seats are played by the computer'}</div>`;
  else{
   if(g.rung)h+=`<div class="rung ${cls(g.rung)}" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
+  const by=g.offer>=0?g.offer:g.phase==='play'&&g.need[g.caller%2]===7&&!(g.doubled>=0)?g.caller:-1;
+  if(by>=0&&!g.trick.length&&!(g.sars[0]+g.sars[1]))h+=`<div class="burst"><i></i><b>${esc(by===m?'You challenge!':nm(by)+' challenges!')}</b><strong>${g.offer>=0?'Double!':'7 sars!'}</strong></div>`;
   g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)];h+=`<div class="card played ${cls(t.c[1])} t${t.s%2}${g.winner===t.s?' win':''}${j===g.trick.length-1&&g.v!==lastV?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}">${face(t.c)}</div>`});
   if(g.phase==='over'&&g.bitalTo>=0&&g.mask>=0)h+=`<div class="shame">${MASK}${g.mask===m?'You got the bital!':esc(nm(g.mask))+' got the bital!'}</div>`;
   lastV=g.v}
@@ -362,7 +389,7 @@ function render(){
  $('nameRow').hidden=!(on&&!solo()&&!readOnly&&(lobby||m<0));
  if(!on){st=msg?'The table is not connected':'Setting up the table';act='<button data-do="solo">Play alone against the computer</button>'}
  else{
-  if(lobby){st=m<0?'Choose a seat':'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+='<button data-do="solo">Play alone against the computer</button>'}
+  if(lobby){st=m<0?(seats.every(s=>s.id)?'All six seats are taken':'Choose a seat'):'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+='<button data-do="solo">Play alone against the computer</button>'}
   else{
    const w=g.turn,my=m>=0&&w===m;
    if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
@@ -379,7 +406,8 @@ function render(){
     if(g.doubled>=0&&!note)note=`Challenge accepted: this round is worth ${g.worth} points.`;
     if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to challenge for ${g.worth*2}`:'Challenge for double points'}</button>`}
    else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}`;if(m>=0&&!readOnly)act='<button class="main" data-do="deal">'+(bt?'Start again from 0':'Deal the next round')+'</button>'}
-   if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Take any computer seat to join in.':'You are watching. All six seats are taken.';
+   if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
+   if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
     hand=[...src].sort((a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||val(b)-val(a)).map(c=>`<button class="card ${cls(c[1])} ${ok.includes(c)?'ok':my&&g.phase==='play'&&!(g.offer>=0)?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} aria-label="${say(c)}">${face(c)}</button>`).join('')}}}
  if($('status').textContent!==st)$('status').textContent=st;$('note').textContent=note;$('note').hidden=!note;
@@ -405,9 +433,9 @@ render();
  if(!window.crypto?.subtle){msg='Online play needs a web address that starts with https. You can still play alone.';render();return}
  const got=()=>{if(solo()||!server||!live.seats)return;clearTimeout(slow);if(mode==='wait'){mode='online';msg=''}seats=live.seats;if(!busy)game=server;render()};
  db=openTable(code,window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],up=>{if(offline!==!up){offline=!up;render()}});
- voice=openVoice(db,me,quiet=>{if(quiet)return paintVoice();const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
+ voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
- db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14)}}live.seats=a;got()});
+ db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();
 }
