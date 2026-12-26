@@ -103,7 +103,7 @@ dialog button{color:var(--ink)}
 <li>Points count against you. A win first takes its points off your own team's score, and whatever is left is added to the losing team.</li>
 <li>The player who chose the rung leads. The first sar can't be led with a rung card, unless rung is all they have. Play goes to the right.</li>
 <li>Follow suit if you can. If you can't, play a rung or any other card. The highest rung wins the sar; with no rung, the highest card of the suit led. The winner leads next.</li>
-<li>Until the first sar is finished, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
+<li>At any time during a round, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
 <li>The same player keeps dealing until the losing points shift to the other team. Then the deal moves one seat to the right.</li>
 <li>If a player does nothing for 60 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat during a game, and everyone else can watch.</li>
 <li>When a team's losing points reach 42, that team gets a bital. The dealer wears the ugly mask until the next bital. Their next teammate deals, and the score starts again from zero.</li></ul>
@@ -229,14 +229,15 @@ const Rung={
   if(s){const mine=bid?7:last?5:6;n.rung=s;n.caller=c;n.need=[0,0];n.need[c%2]=mine;n.need[1-c%2]=9-mine;n.worth=mine===5?10:mine}
   if(last||(s&&bid)){n.phase='play';n.turn=n.caller}
   return n},
- /* The chooser's opponents may challenge for double, once, before the first sar is finished, but not when the last player had to choose.
+ /* The chooser's opponents may challenge for double, once, at any time in the round, but not when the last player had to choose.
     The chooser accepts (double points) or rejects (the challengers win at once). */
- canDouble(p,seat){return p.phase==='play'&&!(p.sars[0]+p.sars[1])&&!(p.doubled>=0)&&!(p.offer>=0)&&seat>=0&&seat%2!==p.caller%2&&p.need[p.caller%2]!==5},
+ canDouble(p,seat){return p.phase==='play'&&!(p.doubled>=0)&&!(p.offer>=0)&&seat>=0&&seat%2!==p.caller%2&&p.need[p.caller%2]!==5},
  double(p,seat){return Rung.canDouble(p,seat)?{...p,v:p.v+1,offer:seat}:null},
  answer(p,yes){if(p.phase!=='play'||!(p.offer>=0))return null;
   if(yes)return{...p,v:p.v+1,doubled:p.offer,offer:-1,worth:p.worth*2};
   return Rung.finish({...p,v:p.v+1,offer:-1,rejected:true,score:[...p.score]},p.offer%2)},
- botAnswer(p){const x=p.hands[p.caller].filter(c=>c[1]===p.rung);return x.length>=5||(x.length===4&&x.some(c=>c[0]==='A'))},
+ botAnswer(p){const a=p.caller%2,mine=p.need[a]-p.sars[a],theirs=p.need[1-a]-p.sars[1-a],x=p.hands[p.caller].filter(c=>c[1]===p.rung);
+  return p.sars[0]+p.sars[1]?mine<=theirs+1:x.length>=5||(x.length===4&&x.some(c=>c[0]==='A'))},
  finish(n,a){const b=1-a,off=Math.min(n.score[a],n.worth);n.phase='over';n.won=a;n.score[a]-=off;n.score[b]+=n.worth-off;
   if(n.score[b]>=42){n.bitalTo=b;n.mask=n.dealer%2===b?n.dealer:mod(n.dealer+1);n.bital=[...(n.bital||[0,0])];n.bital[b]++}
   return n},
