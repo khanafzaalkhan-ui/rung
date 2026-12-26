@@ -59,6 +59,12 @@ button.seat{font-weight:600}
 #deal{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 #deal div{position:absolute;left:-19px;top:-27px;width:38px;height:54px;border-radius:6px;border:3px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 2px,transparent 2.5px) 0 0/8px 8px,#a82431;box-shadow:0 2px 5px #0007;will-change:transform}
 @keyframes arrive{from{opacity:0;transform:translateY(-46px) rotate(-14deg) scale(.7)}}
+.deck{position:absolute;width:0;height:0}
+.deck i{position:absolute;left:-14px;top:-20px;width:28px;height:40px;border-radius:5px;border:2px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 1.5px,transparent 2px) 0 0/6px 6px,#a82431;box-shadow:0 1px 3px #0008}
+.deck b{position:absolute;left:-12px;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--team);color:#2a0a0e;font-size:14px;line-height:25px;text-align:center}
+.deck.new i:last-of-type{animation:land .25s ease-out}
+@keyframes land{from{scale:1.5}}
+#deal .card{left:0;top:0;transform:none}
 .ugly{position:absolute;left:-10px;top:-22px;width:38px;height:41px}.ugly svg{width:100%;height:100%}
 .mid{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
@@ -378,6 +384,7 @@ function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBi
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<48;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
+ else if(kind==='gather'){for(let k=0;k<6;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
  else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}}
 function soundBtn(){$('sndBtn').textContent='Card sounds: '+(mute?'off':'on')}
 $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn();if(mute){for(const s of dealing_)try{s.stop()}catch{}}else sound('play')};soundBtn();
@@ -399,9 +406,28 @@ function dealShow(base){
   setTimeout(()=>{pile.forEach(c=>c.remove())},STEP*48);
   setTimeout(()=>{box.textContent='';dealAt=0;render()},STEP*48+FLY+30)})}
 
+/* A finished sar stays on show for a moment, then its cards gather one by one on the winning team's deck:
+   the viewer's team at the bottom, the other team at the top. */
+const HOLD=1000,GAP=75,GLIDE=430,DECK=[[69,85],[31,15]];let sar=null;
+function gather(base){
+ const s=sar;s.done=true;clearTimeout(s.t);
+ if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches){s.landed=true;return}
+ const r=$('table').getBoundingClientRect(),px=([x,y])=>[r.left+r.width*x/100,r.top+r.height*y/100],[ex,ey]=px(DECK[s.w%2===base%2?0:1]);
+ const at=(x,y,t,z)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${t}deg) scale(${z})`;
+ sound('gather');
+ [...s.cards].sort((a,b)=>mod(a.s-s.w)-mod(b.s-s.w)).reverse().forEach((t,k)=>{const[x,y]=px(CP[mod(t.s-base)]),c=document.createElement('span');c.className='card played '+cls(t.c[1]);c.innerHTML=face(t.c);$('deal').append(c);
+  c.animate([{transform:at(x,y,0,1)},{transform:at((x+ex)/2,(y+ey)/2,k%2?14:-14,.95),offset:.45},{transform:at(ex,ey,k%2?6:-6,.58),opacity:1,offset:.92},{transform:at(ex,ey,0,.55),opacity:0}],{duration:GLIDE,delay:k*GAP,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove()});
+ setTimeout(()=>{s.landed=true;s.fresh=true;render();s.fresh=false},GAP*5+GLIDE-30)}
+function sars(base){
+ const g=game;if(!g.hands){sar=null;return}
+ const k=g.round+':'+laid(g),[r]=laidSeen.split(':');
+ if(sar&&sar.r!==g.round)sar=null;
+ if(sar&&!sar.done&&sar.k!==k)gather(base);
+ if(g.trick.length===6&&sar?.k!==k){const seen=+r===g.round;sar={k,r:g.round,cards:g.trick,w:g.winner,done:!seen,landed:!seen};if(seen){const s=sar;s.t=setTimeout(()=>{if(sar===s&&!s.done){gather(mine()<0?0:mine());render()}},HOLD)}}}
+
 function render(){
  const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
- if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r}
+ if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r;sars(base)}
  const dealing=on&&!lobby&&g.phase==='rung'&&dealLeft()>0;
  for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.caller>=0&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
  let h='<div class="felt"></div>';
@@ -417,7 +443,9 @@ function render(){
   if(g.rung)h+=`<div class="rung ${cls(g.rung)}" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
   const by=g.offer>=0?g.offer:g.phase==='play'&&g.need[g.caller%2]===7&&!(g.doubled>=0)?g.caller:-1;
   if(by>=0&&!g.trick.length&&!(g.sars[0]+g.sars[1]))h+=`<div class="burst"><i></i><b>${esc(by===m?'You challenge!':nm(by)+' challenges!')}</b><strong>${g.offer>=0?'Double!':'7 sars!'}</strong></div>`;
-  g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)];h+=`<div class="card played ${cls(t.c[1])} t${t.s%2}${g.winner===t.s?' win':''}${j===g.trick.length-1&&g.v!==lastV?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}">${face(t.c)}</div>`});
+  for(const own of[0,1]){const t=(base+own)%2,n=g.sars[t]-(sar&&!sar.landed&&sar.w%2===t?1:0),[x,y]=DECK[own],up=own?4:-4;
+   if(n>0)h+=`<div class="deck t${t}${sar?.fresh&&sar.w%2===t?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="Team ${TEAM[t]} has ${n} sars">${Array.from({length:n},(_,k)=>`<i style="transform:translateY(${k*up}px) rotate(${k%2?7:-5}deg)"></i>`).join('')}<b style="top:${(n-1)*up}px">${n}</b></div>`}
+  if(!(g.trick.length===6&&sar?.done))g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)];h+=`<div class="card played ${cls(t.c[1])} t${t.s%2}${g.winner===t.s?' win':''}${j===g.trick.length-1&&g.v!==lastV?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}">${face(t.c)}</div>`});
   if(g.phase==='over'&&g.bitalTo>=0&&g.mask>=0)h+=`<div class="shame">${MASK}${g.mask===m?'You got the bital!':esc(nm(g.mask))+' got the bital!'}</div>`;
   if(g.hands){const n=laid(g),[r,o]=laidSeen.split(':');if(+r===g.round&&n<+o&&g.trick.length)sound('play');laidSeen=g.round+':'+n}
   lastV=g.v}
