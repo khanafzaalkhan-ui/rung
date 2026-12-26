@@ -56,6 +56,9 @@ button.seat{font-weight:600}
 .burst b{font-size:16px}.burst strong{font:400 34px/1 Rakkas,Georgia,serif;margin-top:4px}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}}
 .clock{position:absolute;left:-9px;bottom:-9px;min-width:28px;height:28px;border-radius:14px;background:#fff;color:#a01020;font-weight:700;font-size:15px;line-height:28px;padding:0 4px}
+#deal{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#deal div{position:absolute;left:-19px;top:-27px;width:38px;height:54px;border-radius:6px;border:3px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 2px,transparent 2.5px) 0 0/8px 8px,#a82431;box-shadow:0 2px 5px #0007;will-change:transform}
+@keyframes arrive{from{opacity:0;transform:translateY(-46px) rotate(-14deg) scale(.7)}}
 .ugly{position:absolute;left:-10px;top:-22px;width:38px;height:41px}.ugly svg{width:100%;height:100%}
 .mid{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
@@ -92,6 +95,7 @@ dialog button{color:var(--ink)}
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
 <p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
+<div id="deal" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
 <h2>How this table plays</h2><ul>
 <li>Two teams of three, sitting alternately. The four twos are out, and all eight cards are dealt to everyone at the start.</li>
@@ -329,8 +333,8 @@ async function sit(i){
  busy=false;render()}
 async function free(i){try{await seatRef(i).set({id:'',name:''})}catch(e){fail(e)}render()}
 
-function goSolo(){mode='solo';seats=NOBODY();seats[0]={id:me,name:''};game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
-function goOnline(){mode='wait';game=server;seats=null;msg='';timerKey='';if(live.seats)seats=live.seats;if(game&&seats)mode='online';render()}
+function goSolo(){mode='solo';roundSeen=0;seats=NOBODY();seats[0]={id:me,name:''};game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
+function goOnline(){mode='wait';roundSeen=null;game=server;seats=null;msg='';timerKey='';if(live.seats)seats=live.seats;if(game&&seats)mode='online';render()}
 const live={seats:null};
 
 /* Computer seats: the first seated person's page moves them; others step in if it doesn't. */
@@ -362,10 +366,29 @@ function drive(){
  if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play'].includes(game.phase)||!auto(Rung.actor(game)))return;
   commit(game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Rung.play(game,game.turn,Rung.botPlay(game,game.turn)))},
-  (game.trick.length===6?2300:950)+rank*4000+Math.min(tries,5)*1500)}
+  (game.trick.length===6?2300:950)+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
+
+/* Dealing: cards fly one at a time from the dealer, starting on the dealer's right. Only a look; the hands are already set. */
+const STEP=48,FLY=380;let dealAt=0,roundSeen=null;
+const dealLeft=()=>dealAt?Math.max(0,dealAt+STEP*48+FLY-Date.now()):0;
+function dealShow(base){
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm||document.hidden)return;
+ dealAt=Date.now();const d=game.dealer,box=$('deal');box.textContent='';
+ requestAnimationFrame(()=>{
+  const r=$('table').getBoundingClientRect(),spot=i=>{const[x,y]=SP[mod(i-base)];return[r.left+r.width*x/100,r.top+r.height*y/100]},[dx,dy]=spot(d);
+  const at=(x,y,t,s=1)=>`translate(${x}px,${y}px) rotate(${t}deg) scale(${s})`;
+  const pile=[0,1,2].map(k=>{const c=box.appendChild(document.createElement('div'));c.style.transform=at(dx+k*2,dy-k*2-6,k*4-4);return c});
+  for(let k=0;k<48;k++){const to=mod(d+1+k%6),[x,y]=spot(to),own=to===mine(),n=Math.floor(k/6),c=box.appendChild(document.createElement('div'));
+   const ex=own?innerWidth/2+(n-3.5)*Math.min(40,innerWidth/10):x+(n-3.5)*2,ey=own?y+80:y,t=(k*47%50)-25;
+   c.style.transform=at(dx,dy-6,0);
+   c.animate([{transform:at(dx,dy-6,0),opacity:0},{transform:at(dx,dy-6,0),opacity:1,offset:.03},{transform:at((dx+ex)/2,(dy+ey)/2-22,t*4,1.12),offset:.5},{transform:at(ex,ey,t+360*(k%2?1:-1)*.5,.8),opacity:1,offset:.9},{transform:at(ex,ey,t,.7),opacity:0}],{duration:FLY,delay:k*STEP,easing:'ease-out',fill:'both'}).onfinish=()=>c.remove()}
+  setTimeout(()=>{pile.forEach(c=>c.remove())},STEP*48);
+  setTimeout(()=>{box.textContent='';dealAt=0;render()},STEP*48+FLY+30)})}
 
 function render(){
  const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
+ if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r}
+ const dealing=on&&!lobby&&g.phase==='rung'&&dealLeft()>0;
  for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.caller>=0&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
  let h='<div class="felt"></div>';
  for(let k=0;k<6;k++){const i=mod(base+k),[x,y]=SP[k],pos=`style="left:${x}%;top:${y}%"`;
@@ -373,7 +396,7 @@ function render(){
   const dare=i=>lobby||g.phase==='over'?'':(g.offer>=0?g.offer:g.doubled)===i?'Double!':g.caller===i&&g.need[i%2]===7?'7 sars!':'';
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
   const sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
-  const turn=!lobby&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
+  const turn=!lobby&&!dealing&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
   h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(lobby)h+=`<div class="mid"><strong>Six at the table</strong>${mode==='wait'?'Opening':'Empty seats are played by the computer'}</div>`;
  else{
@@ -410,7 +433,8 @@ function render(){
    if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
-    hand=[...src].sort((a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||val(b)-val(a)).map(c=>`<button class="card ${cls(c[1])} ${ok.includes(c)?'ok':my&&g.phase==='play'&&!(g.offer>=0)?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} aria-label="${say(c)}">${face(c)}</button>`).join('')}}}
+    hand=[...src].sort((a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||val(b)-val(a)).map(c=>`<button class="card ${cls(c[1])} ${ok.includes(c)?'ok':my&&g.phase==='play'&&!(g.offer>=0)?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} ${dealing?`style="animation:arrive .28s ease-out ${dealAt+STEP*(src.indexOf(c)*6+mod(m-g.dealer-1))+FLY*.75-Date.now()}ms both"`:''} aria-label="${say(c)}">${face(c)}</button>`).join('')}}}
+ if(dealing){st=g.dealer===m?'You are dealing the cards':`${nm(g.dealer)} is dealing the cards`;note='';act=''}
  if($('status').textContent!==st)$('status').textContent=st;$('note').textContent=note;$('note').hidden=!note;
  if($('act').innerHTML!==act)$('act').innerHTML=act;$('hand').innerHTML=hand;
  $('newBtn').hidden=!on||lobby||m<0||readOnly;$('modeBtn').textContent=solo()?'Go to the online table':'Play alone';
