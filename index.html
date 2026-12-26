@@ -85,12 +85,12 @@ dialog button{color:var(--ink)}
 <li>In the first round, whoever holds the Jack of diamonds is the sixth player, the dealer. The player on their right is asked first.</li>
 <li>Starting on the dealer's right, each player looks at all eight of their cards and either chooses the rung or passes.</li>
 <li>If a player chooses, their team needs six sars and the other team needs three. The round is worth 6 points.</li>
-<li>Players still to be asked can challenge that choice by naming their own rung for seven sars. The other team then needs only two.</li>
+<li>Players still to be asked can challenge that choice by naming their own rung for seven sars. The other team then needs only two, and the round is worth 7 points.</li>
 <li>If the first five players pass, the sixth, the dealer, must choose. Then their team needs five sars, the other team four, and the round is worth 10 points.</li>
 <li>Points count against you. A win first takes its points off your own team's score, and whatever is left is added to the losing team.</li>
 <li>The player who chose the rung leads. The first sar can't be led with a rung card, unless rung is all they have. Play goes to the right.</li>
 <li>Follow suit if you can. If you can't, play a rung or any other card. The highest rung wins the sar; with no rung, the highest card of the suit led. The winner leads next.</li>
-<li>During play, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
+<li>Until the first sar is finished, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
 <li>The same player keeps dealing until the losing points shift to the other team. Then the deal moves one seat to the right.</li>
 <li>When a team's losing points reach 42, that team gets a bital. The next player on the losing team deals, and the score starts again from zero.</li></ul>
 <div class="end"><button id="newBtn">Reset scores and bitals</button><button id="modeBtn"></button><button id="closeBtn">Close</button></div></dialog>
@@ -212,17 +212,17 @@ const Rung={
  call(p,s){const c=p.turn,last=c===p.dealer,bid=p.caller>=0;
   if(p.phase!=='rung'||(!s&&last&&!bid))return null;
   const n={...p,v:p.v+1,turn:mod(c+1)};
-  if(s){const mine=bid?7:last?5:6;n.rung=s;n.caller=c;n.need=[0,0];n.need[c%2]=mine;n.need[1-c%2]=9-mine;n.worth=mine===5?10:6}
+  if(s){const mine=bid?7:last?5:6;n.rung=s;n.caller=c;n.need=[0,0];n.need[c%2]=mine;n.need[1-c%2]=9-mine;n.worth=mine===5?10:mine}
   if(last||(s&&bid)){n.phase='play';n.turn=n.caller}
   return n},
- /* The chooser's opponents may challenge for double, once, but not when the last player had to choose.
+ /* The chooser's opponents may challenge for double, once, before the first sar is finished, but not when the last player had to choose.
     The chooser accepts (double points) or rejects (the challengers win at once). */
- canDouble(p,seat){return p.phase==='play'&&!(p.doubled>=0)&&!(p.offer>=0)&&seat>=0&&seat%2!==p.caller%2&&p.need[p.caller%2]!==5},
+ canDouble(p,seat){return p.phase==='play'&&!(p.sars[0]+p.sars[1])&&!(p.doubled>=0)&&!(p.offer>=0)&&seat>=0&&seat%2!==p.caller%2&&p.need[p.caller%2]!==5},
  double(p,seat){return Rung.canDouble(p,seat)?{...p,v:p.v+1,offer:seat}:null},
  answer(p,yes){if(p.phase!=='play'||!(p.offer>=0))return null;
   if(yes)return{...p,v:p.v+1,doubled:p.offer,offer:-1,worth:p.worth*2};
   return Rung.finish({...p,v:p.v+1,offer:-1,rejected:true,score:[...p.score]},p.offer%2)},
- botAnswer(p){const a=p.caller%2,mine=p.need[a]-p.sars[a],theirs=p.need[1-a]-p.sars[1-a];return !(theirs<=1&&mine>=3)},
+ botAnswer(p){const x=p.hands[p.caller].filter(c=>c[1]===p.rung);return x.length>=5||(x.length===4&&x.some(c=>c[0]==='A'))},
  finish(n,a){const b=1-a,off=Math.min(n.score[a],n.worth);n.phase='over';n.won=a;n.score[a]-=off;n.score[b]+=n.worth-off;
   if(n.score[b]>=42){n.bitalTo=b;n.bital=[...(n.bital||[0,0])];n.bital[b]++}
   return n},
@@ -360,7 +360,7 @@ function render(){
    const w=g.turn,my=m>=0&&w===m;
    if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
     st=bid?(my?`${nm(g.caller)} chose ${SN[g.rung]}. Challenge with 7 sars?`:`${nm(w)} can challenge with 7 sars`):my?(must?'Everyone passed. You must choose the rung.':'Choose the rung, or pass'):`${nm(w)} is choosing the rung`;
-    if(!note)note=bid?(my?'To challenge, tap your own rung. You need 7 sars and they need 2.':`${nm(g.caller)} chose ${SN[g.rung]} for 6 sars.`):must?'Last to choose: 5 sars to win, others need 4, for 10 points.':'';
+    if(!note)note=bid?(my?'To challenge, tap your own rung. You need 7 sars, they need 2, for 7 points.':`${nm(g.caller)} chose ${SN[g.rung]} for 6 sars.`):must?'Last to choose: 5 sars to win, others need 4, for 10 points.':'';
     if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')+(must?'':'<button data-call="">Pass</button>')}
    else if(g.phase==='play'){const full=g.trick.length===6,led=!full&&g.trick[0]?.c[1];
     if(my)st=(full?'You won the sar. ':'Your turn. ')+(led?(g.hands[m].some(c=>c[1]===led)?`Follow ${SN[led]}.`:`You have no ${SN[led]}, so play any card.`):g.trick.length?'Lead any card.':g.hands[m].some(c=>c[1]!==g.rung)?'Lead any card except rung.':'You only have rung, so lead one.');
