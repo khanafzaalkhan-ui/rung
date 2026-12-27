@@ -27,7 +27,9 @@ h1{font:400 34px/1 Rakkas,Georgia,serif;margin:0;flex:1}
 </style>
 <header><h1>6 Baaz</h1><div class="score t0" id="sc0"></div><div class="score t1" id="sc1"></div><button id="menuBtn">Menu</button></header>
 <style>
-main{flex:1 0 370px;position:relative;width:100%;max-width:900px;margin:0 auto}
+.stage{flex:1 0 370px;position:relative;display:flex;width:100%;max-width:900px;margin:0 auto}
+main{flex:1;position:relative}
+#botSw{position:absolute;left:8px;top:0;display:flex;align-items:center;gap:5px;padding:6px 11px;font-size:14px;font-weight:600;border:2px solid var(--ink);border-radius:24px;z-index:3}#botSw.off{opacity:.75;border-style:dashed}
 .felt{position:absolute;inset:5% 5%;border-radius:46%/44%;background:radial-gradient(circle at 50% 35%,#2c3f86,var(--table) 70%);box-shadow:0 0 0 5px var(--ink),0 0 0 19px #a82431,0 0 0 22px var(--ink),0 14px 0 22px #3f0810}
 .felt::after{content:"";position:absolute;inset:-14px;border-radius:inherit;border:9px dotted var(--ink);opacity:.8}
 .seat{position:absolute;transform:translate(-50%,-50%);width:92px;min-height:48px;padding:5px 2px;border-radius:12px;background:var(--deep);border:2.5px solid var(--team);text-align:center;line-height:1.2;font-size:13px;color:var(--soft)}
@@ -82,7 +84,7 @@ button.seat{font-weight:600}
 .mid{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
 </style>
-<main id="table"></main>
+<div class="stage"><main id="table"></main><button id="botSw"></button></div>
 <style>
 footer{padding:12px 12px max(12px,env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto;text-align:center}
 #status{margin:0 0 8px;font-size:18px;font-weight:600;min-height:26px}
@@ -109,7 +111,7 @@ dialog ul{margin:0;padding-left:20px}dialog li{margin:4px 0}
 dialog button{color:var(--ink)}
 .row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #2a0a0e22}.row span{flex:1;overflow-wrap:anywhere}
 .end{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-@media(max-height:700px){#hand .card{height:84px}h1{font-size:28px}main{flex-basis:320px}#act .suit{height:48px}}
+@media(max-height:700px){#hand .card{height:84px}h1{font-size:28px}.stage{flex-basis:320px}#act .suit{height:48px}}
 </style>
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
@@ -198,7 +200,7 @@ function openTable(code,relays,onLink){
    channel only introduces them. Smaller id calls, the other answers. */
 function openVoice(table,pid,myName,changed){
  const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
- const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+ const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.TURN||[])],...(window.ICE_ONLY?{iceTransportPolicy:window.ICE_ONLY}:{})};
  const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName()});
  const play=p=>{if(p.audio)p.audio.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if(p.audio&&!p.blocked){p.blocked=true;changed()}})};
  const nudge=()=>{for(const p of Object.values(peers))if(p.audio&&(p.audio.paused||p.blocked))play(p)};
@@ -211,19 +213,23 @@ function openVoice(table,pid,myName,changed){
   pc.ontrack=e=>{const a=p.audio||(p.audio=document.body.appendChild(document.createElement('audio')));a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=e.streams[0]||new MediaStream([e.track]);play(p)};
   const failed=()=>{if(p.pc!==pc)return;hang(p);p.fails=(p.fails||0)+1;changed()};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(p.wait);
-   if(s==='connected'){p.ok=true;p.fails=0;changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:20000)};
-  p.wait=setTimeout(failed,20000);return pc}
- const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
+   if(s==='connected'){p.ok=true;p.fails=0;changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:30000)};
+  /* addresses found after the introduction was sent follow on their own */
+  pc.onicecandidate=e=>{if(e.candidate&&pc.sent)say({t:'ice',to:k,sid:p.sid,c:e.candidate.toJSON()})};p.late=[];
+  p.wait=setTimeout(failed,30000);return pc}
+ const flush=p=>{for(const c of p.late||[])p.pc?.addIceCandidate(c).catch(()=>{});p.late=[]};
+ const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();let t=setTimeout(()=>/typ (srflx|relay)/.test(pc.localDescription?.sdp||'')?r():t=setTimeout(r,3500),2000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
  async function call(k){const p=peers[k],pc=wire(k),sid=p.sid=Math.random().toString(36).slice(2);
-  try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(p.pc===pc)say({t:'offer',to:k,sid,sdp:pc.localDescription.sdp})}catch{hang(p)}}
+  try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(p.pc===pc){pc.sent=true;say({t:'offer',to:k,sid,sdp:pc.localDescription.sdp})}}catch{hang(p)}}
  table.onSay(async m=>{
   if(!mic||typeof m.from!=='string'||m.from===id||(m.to&&m.to!==id))return;const k=m.from;
   if(m.t==='bye')return drop(k);
   if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
    if(fresh)here();if(id<k&&!p.pc)call(k);return}
   const p=peers[k]||(peers[k]={seen:Date.now(),pid:''});
-  if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc)say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}catch{hang(p)}}
-  else if(m.t==='answer'&&p.pc&&p.sid===m.sid&&p.pc.signalingState==='have-local-offer')try{await p.pc.setRemoteDescription({type:'answer',sdp:m.sdp})}catch{hang(p)}
+  if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});flush(p);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc){pc.sent=true;say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}}catch{hang(p)}}
+  else if(m.t==='answer'&&p.pc&&p.sid===m.sid&&p.pc.signalingState==='have-local-offer')try{await p.pc.setRemoteDescription({type:'answer',sdp:m.sdp});flush(p)}catch{hang(p)}
+  else if(m.t==='ice'&&p.pc&&p.sid===m.sid&&m.c){if(p.pc.remoteDescription)p.pc.addIceCandidate(m.c).catch(()=>{});else p.late.push(m.c)}
  });
  const v={peers,get on(){return!!mic},get muted(){return muted},
   async join(){
@@ -526,7 +532,9 @@ function talk(){
  if(g.trick.length===6&&p.trick.length===5){const t=g.winner%2;if(isBot(g.winner)&&rnd(5)<.5)speak(g.winner,'sar',pick);else if(rnd(6)<.35){const b=bots(t).filter(i=>i!==g.winner);if(b.length)speak(b[pick%b.length],'mate',pick)}return}
  const x=g.trick.at(-1);if(g.trick.length>1&&g.trick.length<6&&g.trick.length>p.trick.length%6&&x.c[1]===g.rung&&g.trick[0].c[1]!==g.rung&&rnd(7)<.6){const b=any(1-x.s%2);if(b>=0)speak(b,'cut',pick)}}
 function nag(a){const b=[1,3,5,2,4].map(k=>mod(a+k)).find(isBot);if(b!=null){speak(b,'slow',0,true);render()}}
-function botBtn(){$('botBtn').textContent='Bot voices: '+({ur:'Urdu',en:'English',off:'off'})[botTalk]}
+const SPK=on=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor" stroke-linejoin="round"/>${on?'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+function botBtn(){const on=botTalk!=='off';$('botSw').innerHTML=SPK(on)+'Bots';$('botSw').classList.toggle('off',!on);$('botSw').setAttribute('aria-label','Bot voices');$('botSw').setAttribute('aria-pressed',on);$('botBtn').textContent='Bot voices: '+({ur:'Urdu',en:'English',off:'off'})[botTalk]}
+$('botSw').onclick=()=>{if(botTalk==='off')botTalk=load('rung-botlang')||'ur';else{save('rung-botlang',botTalk);botTalk='off';bubble=null;synth?.cancel()}save('rung-bots',botTalk);botBtn();render()};
 $('botBtn').onclick=()=>{botTalk={ur:'en',en:'off',off:'ur'}[botTalk];save('rung-bots',botTalk);botBtn();if(botTalk==='off'){bubble=null;synth?.cancel()}render()};botBtn();
 
 function render(){
