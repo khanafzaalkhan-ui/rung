@@ -59,6 +59,14 @@ button.seat{font-weight:600}
 #deal{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 #deal div{position:absolute;left:-19px;top:-27px;width:38px;height:54px;border-radius:6px;border:3px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 2px,transparent 2.5px) 0 0/8px 8px,#a82431;box-shadow:0 2px 5px #0007;will-change:transform}
 @keyframes arrive{from{opacity:0;transform:translateY(-46px) rotate(-14deg) scale(.7)}}
+#party{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+#party i{position:absolute;left:0;top:0;width:9px;height:15px;border-radius:2px}
+#party .back{width:34px;height:48px;border-radius:6px;border:3px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 2px,transparent 2.5px) 0 0/8px 8px,#a82431;box-shadow:0 3px 8px #0008}
+.cheerb{position:absolute;transform:translate(-50%,-50%);width:min(300px,78vw);padding:14px 16px 16px;border-radius:16px;background:var(--team);color:#2a0a0e;text-align:center;border:4px solid #fffdf7;box-shadow:0 8px 24px #0009;line-height:1.2;font-size:15px;overflow-wrap:anywhere;animation:cheerin .45s cubic-bezier(.2,1.7,.4,1)}
+.cheerb strong{display:block;font:400 32px/1.05 Rakkas,Georgia,serif;margin-bottom:3px}
+@keyframes cheerin{from{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}}
+.seat.cheer{animation:hop .38s ease-in-out 1.9s 8 alternate}
+@keyframes hop{to{margin-top:-11px}}
 .deck{position:absolute;width:0;height:0}
 .deck i{position:absolute;left:-14px;top:-20px;width:28px;height:40px;border-radius:5px;border:2px solid #fffdf7;background:radial-gradient(circle at 50% 50%,var(--ink) 0 1.5px,transparent 2px) 0 0/6px 6px,#a82431;box-shadow:0 1px 3px #0008}
 .deck b{position:absolute;left:-12px;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--team);color:#2a0a0e;font-size:14px;line-height:25px;text-align:center}
@@ -101,7 +109,7 @@ dialog button{color:var(--ink)}
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
 <p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
-<div id="deal" aria-hidden="true"></div>
+<div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
 <h2>How this table plays</h2><ul>
 <li>Two teams of three, sitting alternately. The four twos are out, and all eight cards are dealt to everyone at the start.</li>
@@ -384,9 +392,10 @@ function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBi
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<48;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
+ else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<6;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
  else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}}
-function soundBtn(){$('sndBtn').textContent='Card sounds: '+(mute?'off':'on')}
+function soundBtn(){$('sndBtn').textContent='Game sounds: '+(mute?'off':'on')}
 $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn();if(mute){for(const s of dealing_)try{s.stop()}catch{}}else sound('play')};soundBtn();
 
 /* Dealing: cards fly one at a time from the dealer, starting on the dealer's right. Only a look; the hands are already set. */
@@ -425,9 +434,32 @@ function sars(base){
  if(sar&&!sar.done&&sar.k!==k)gather(base);
  if(g.trick.length===6&&sar?.k!==k){const seen=+r===g.round;sar={k,r:g.round,cards:g.trick,w:g.winner,done:!seen,landed:!seen};if(seen){const s=sar;s.t=setTimeout(()=>{if(sar===s&&!s.done){gather(mine()<0?0:mine());render()}},HOLD)}}}
 
+/* End of a round: the winning team is cheered; if the points have shifted, the deck is handed to the next dealer. */
+let phaseSeen='',partyT=[];
+const nextDealer=g=>g.bitalTo>=0?mod(g.dealer+(g.dealer%2===g.bitalTo?2:1)):mod(g.dealer+(g.score[1-g.dealer%2]>0?1:0));
+const team=(g,t)=>[0,1,2,3,4,5].filter(i=>i%2===t).map(nm).join(', ');
+function partyEnd(){partyT.forEach(clearTimeout);partyT=[];$('party').textContent=''}
+function banner(t,big,small,base,ms){const r=$('table').getBoundingClientRect(),d=document.createElement('div'),b=document.createElement('strong');d.className='cheerb t'+t;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height*.47+'px';b.textContent=big;d.append(b,small);$('party').append(d);partyT.push(setTimeout(()=>d.remove(),ms))}
+function confetti(t,n){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=$('table').getBoundingClientRect(),col=t?['#7fe0d6','#fff6e8','#3fa9d8']:['#ffc94d','#fff6e8','#ff8a1f'];
+ for(let k=0;k<n;k++){const c=$('party').appendChild(document.createElement('i')),left=k%2,x=r.left+(left?0:r.width),y=r.top+r.height*.75,tx=r.left+r.width*(left?.05+Math.random()*.75:.95-Math.random()*.75),up=r.top+r.height*Math.random()*.3,s=Math.random()*900-450;
+  c.style.background=col[k%3];c.animate([{transform:`translate(${x}px,${y}px)`,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${(x+tx*2)/3}px,${up}px) rotate(${s}deg)`,offset:.35,easing:'ease-in'},{transform:`translate(${tx}px,${innerHeight+30}px) rotate(${s*2.4}deg)`}],{duration:1700+Math.random()*900,delay:Math.random()*350,fill:'both'}).onfinish=()=>c.remove()}}
+function party(base){
+ partyEnd();if(document.hidden)return;
+ const g=game,m=mine(),w=g.won,start=g.rejected?250:HOLD+GAP*5+GLIDE+80,nd=nextDealer(g),moved=g.bitalTo<0&&nd%2!==g.dealer%2,live=f=>()=>{if(game?.round===g.round&&game.phase==='over'&&!document.hidden)f()};
+ partyT.push(setTimeout(live(()=>{sound('win');confetti(w,m>=0&&m%2===w?70:40);if(g.bitalTo<0)banner(w,m>=0&&m%2===w?'Your team wins!':`Team ${TEAM[w]} wins!`,team(g,w),base,moved?2100:2900)}),start));
+ if(moved)partyT.push(setTimeout(live(()=>{
+  sound('pass');confetti(w,40);banner(nd%2,'The deal moves!',nd===m?'You deal next':`${nm(nd)} of team ${TEAM[nd%2]} deals next`,base,2900);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=$('table').getBoundingClientRect(),at=(i,z,t)=>{const[x,y]=SP[mod(i-base)];return`translate(${r.left+r.width*x/100-17}px,${r.top+r.height*y/100-24}px) rotate(${t}deg) scale(${z})`};
+  for(let k=0;k<7;k++){const c=$('party').appendChild(document.createElement('i'));c.className='back';c.animate([{transform:at(g.dealer,.8,0),opacity:0},{transform:at(g.dealer,1.1,k*5-15),opacity:1,offset:.2},{transform:at(nd,1.1,k*7-21),opacity:1,offset:.75},{transform:at(nd,.8,0),opacity:0}],{duration:1500,delay:k*70,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove()}
+ }),start+2200))}
+
 function render(){
  const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
- if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r;sars(base)}
+ if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r;sars(base);
+  const ph=(g.round||0)+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'&&phaseSeen===g.round+':play')party(base);else if(g.phase!=='over')partyEnd();phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase==='rung'&&dealLeft()>0;
  for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.caller>=0&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
  let h='<div class="felt"></div>';
@@ -437,7 +469,7 @@ function render(){
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
   const sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
   const turn=!lobby&&!dealing&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
-  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
+  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}${!lobby&&g.phase==='over'&&g.won===i%2?' cheer':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(lobby)h+=`<div class="mid"><strong>Six at the table</strong>${mode==='wait'?'Opening':'Empty seats are played by the computer'}</div>`;
  else{
   if(g.rung)h+=`<div class="rung ${cls(g.rung)}" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
@@ -472,7 +504,7 @@ function render(){
      if(ask&&!readOnly)act='<button class="main" data-do="yes">Accept</button><button data-do="no">Reject</button>'}
     if(g.doubled>=0&&!note)note=`Challenge accepted: this round is worth ${g.worth} points.`;
     if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to challenge for ${g.worth*2}`:'Challenge for double points'}</button>`}
-   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}`;if(m>=0&&!readOnly)act='<button class="main" data-do="deal">'+(bt?'Start again from 0':'Deal the next round')+'</button>'}
+   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if(m>=0&&!readOnly)act='<button class="main" data-do="deal">'+(bt?'Start again from 0':'Deal the next round')+'</button>'}
    if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
