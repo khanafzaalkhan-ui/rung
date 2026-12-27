@@ -25,6 +25,7 @@ h1{font:400 34px/1 Rakkas,Georgia,serif;margin:0;flex:1}
 .score b{font-size:15px}.pips{display:flex;gap:3px;min-height:12px}
 .pips i{width:9px;height:12px;border-radius:2px;border:1.5px solid var(--team)}.pips i.on{background:var(--team)}
 </style>
+<button id="fresh" hidden>New version ready. Tap to refresh.</button>
 <header><h1>6 Baaz</h1><div class="score t0" id="sc0"></div><div class="score t1" id="sc1"></div><button id="menuBtn">Menu</button></header>
 <style>
 .stage{flex:1 0 370px;position:relative;display:flex;width:100%;max-width:900px;margin:0 auto}
@@ -95,6 +96,7 @@ footer{padding:12px 12px max(12px,env(safe-area-inset-bottom));max-width:760px;w
 input{font:inherit;height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--deep);color:var(--ink);padding:0 12px;width:190px}
 footer{position:relative}#voice button{position:absolute;top:-58px;left:12px;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:15px;font-weight:600;border:2px solid var(--ink);border-radius:24px;z-index:3}#voice #vEnd{left:auto;right:12px}#crowd{margin:0 0 8px;font-size:15px;color:var(--ink)}#voice .live{background:var(--ink);color:var(--deep)}#voice svg{width:20px;height:20px;flex:none}
 .seat .mic{position:absolute;right:-7px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--deep);display:grid;place-items:center}.mic svg{width:16px;height:16px}.mic.off{background:#9d6a6c;color:#fff}.mic.wait{opacity:.55}.mic.loud{background:#3ddc74;color:#08331a;box-shadow:0 0 0 5px #3ddc7455}
+#fresh{width:100%;border-radius:0;background:var(--gold);color:#2a0a0e;font-weight:700}
 #share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 #share a{display:grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--gold);color:#2a0a0e;font-weight:700;text-decoration:none}
 #hand{display:flex;justify-content:center;padding-top:12px}
@@ -201,7 +203,7 @@ function openTable(code,relays,onLink){
 function openVoice(table,pid,myName,changed){
  const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.TURN||[])],...(window.ICE_ONLY?{iceTransportPolicy:window.ICE_ONLY}:{})};
- const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName(),can:Object.keys(peers).filter(k=>peers[k].ok)});
+ const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName(),can:Object.keys(peers).filter(k=>peers[k].ok),hear:Object.keys(peers).filter(k=>(peers[k].ok||peers[k].via)&&!peers[k].blocked)});
  /* When two phones cannot reach each other, a friend's phone that reaches both passes the voice along.
     helping: voices this phone forwards, keyed "to|src". p.rpc: a forwarded voice arriving here. */
  const helping={};
@@ -219,10 +221,10 @@ function openVoice(table,pid,myName,changed){
   try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(helping[key]===o)say({t:'roffer',to,src,sid:o.sid,sdp:pc.localDescription.sdp})}catch{end()}}
  async function viaFriend(m){const p=peers[m.src];if(!p||p.ok||p.rpc)return;const pc=p.rpc=new RTCPeerConnection(ice),end=()=>{if(p.rpc===pc){unvia(p);changed()}};
   p.rwait=setTimeout(end,20000);pc.ontrack=e=>{p.raudio?.remove();p.raudio=speaker(e.streams[0],e.track);play(p)};
-  pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected'){clearTimeout(p.rwait);p.via=m.from;changed()}else if(c==='failed'||c==='disconnected')end()};
+  pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected'){clearTimeout(p.rwait);p.via=m.from;here();changed()}else if(c==='failed'||c==='disconnected')end()};
   try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.rpc===pc)say({t:'ranswer',to:m.from,src:m.src,sid:m.sid,sdp:pc.localDescription.sdp})}catch{end()}}
- const play=p=>{const a=p.audio||p.raudio;if(a)a.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if((p.audio||p.raudio)&&!p.blocked){p.blocked=true;changed()}})};
- const nudge=()=>{for(const p of Object.values(peers)){const a=p.audio||p.raudio;if(a&&(a.paused||p.blocked))play(p)}};
+ const play=p=>{for(const a of[p.audio,p.raudio])if(a)a.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if((p.audio||p.raudio)&&!p.blocked){p.blocked=true;changed()}})};
+ const nudge=()=>{for(const p of Object.values(peers))if(p.blocked||p.audio?.paused||p.raudio?.paused)play(p)};
  for(const e of['pointerup','keydown'])addEventListener(e,nudge,true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()});
  const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;if(p.ok){p.lost=Date.now();const k=Object.keys(peers).find(k=>peers[k]===p);unhelp((a,b)=>a===k||b===k)}p.track=null;p.ok=p.loud=p.blocked=false};
@@ -243,11 +245,11 @@ function openVoice(table,pid,myName,changed){
  table.onSay(async m=>{
   if(!mic||typeof m.from!=='string'||m.from===id||(m.to&&m.to!==id))return;const k=m.from;
   if(m.t==='bye')return drop(k);
-  if(m.t==='help')return help(k,String(m.src));
+  if(m.t==='help'){help(k,String(m.src));help(String(m.src),k);return}
   if(m.t==='unhelp')return unhelp((a,b)=>a===k&&b===m.src);
   if(m.t==='roffer')return viaFriend(m);
   if(m.t==='ranswer'){const o=helping[k+'|'+m.src];if(o&&o.sid===m.sid&&o.pc.signalingState==='have-local-offer')o.pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{});return}
-  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);p.can=Array.isArray(m.can)?m.can:null;const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
+  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);p.can=Array.isArray(m.can)?m.can:null;p.hear=Array.isArray(m.hear)?m.hear:null;const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
    if(fresh)here();if(id<k&&!p.pc)call(k);return}
   const p=peers[k]||(peers[k]={seen:Date.now(),pid:''});
   if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});flush(p);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc){pc.sent=true;say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}}catch{hang(p)}}
@@ -265,7 +267,7 @@ function openVoice(table,pid,myName,changed){
   /* for the Voice check in the menu */
   async report(){let level=null;const rows=[];
    for(const p of Object.values(peers)){let bytes=0,energy=0;try{const pc=p.via?p.rpc:p.pc;if(pc)for(const s of(await pc.getStats()).values()){if(s.type==='inbound-rtp'&&s.kind==='audio'){bytes=s.bytesReceived||0;energy=s.totalAudioEnergy||0}if(s.type==='media-source'&&s.audioLevel!=null)level=Math.max(level||0,s.audioLevel)}}catch{}
-    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({via:peers[p.via]?.pid,pid:p.pid,name:p.name,ok:p.ok||!!p.via,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
+    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({old:!!p.pid&&!p.hear,hears:!!p.hear?.includes(id),via:peers[p.via]?.pid,pid:p.pid,name:p.name,ok:p.ok||!!p.via,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
    return{level,rows}},
   mute(){muted=!muted;for(const t of mic.getAudioTracks())t.enabled=!muted;here();changed()},
   leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);unhelp(()=>true);for(const k in peers){hang(peers[k]);unvia(peers[k]);delete peers[k]}for(const t of mic.getTracks())t.stop();mic=null;changed()}};
@@ -359,6 +361,8 @@ function paintVoice(){
 $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=true;
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='83a1002c8f')$('fresh').hidden=false}catch{}}
+$('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
 async function voiceCheck(){
@@ -368,7 +372,7 @@ async function voiceCheck(){
  else{const r=await voice.report(),nameOf=p=>seats?.find(s=>s.id===p.pid)?.name||p.name||'A player';
   out.push('Your microphone: '+(voice.muted?'muted':r.level==null?'on, waiting for someone to join':r.level>.004?'working, it hears you':'on, but silent. Say something.'));
   if(!r.rows.length)out.push('No one else is in voice yet. Each player must tap Voice.');
-  for(const p of r.rows)out.push(nameOf(p)+': '+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
+  for(const p of r.rows)out.push(nameOf(p)+': '+(p.old?'has an old version of the game. Ask them to refresh the page. For now: ':'')+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:'')+(p.ok&&!p.old?(p.hears?'. They can hear you.':'. They cannot hear you yet.'):''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
  $('vCheck').replaceChildren(...out.map(t=>{const d=document.createElement('div');d.className='row';d.textContent=t;return d}))}
 $('menuBtn').addEventListener('click',()=>{voiceCheck();clearInterval(checking);checking=setInterval(()=>$('menu').open?voiceCheck():clearInterval(checking),1500)});
 $('vEnd').onclick=()=>{voice.leave();msg='';render()};
