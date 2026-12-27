@@ -201,19 +201,38 @@ function openTable(code,relays,onLink){
 function openVoice(table,pid,myName,changed){
  const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.TURN||[])],...(window.ICE_ONLY?{iceTransportPolicy:window.ICE_ONLY}:{})};
- const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName()});
- const play=p=>{if(p.audio)p.audio.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if(p.audio&&!p.blocked){p.blocked=true;changed()}})};
- const nudge=()=>{for(const p of Object.values(peers))if(p.audio&&(p.audio.paused||p.blocked))play(p)};
+ const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName(),can:Object.keys(peers).filter(k=>peers[k].ok)});
+ /* When two phones cannot reach each other, a friend's phone that reaches both passes the voice along.
+    helping: voices this phone forwards, keyed "to|src". p.rpc: a forwarded voice arriving here. */
+ const helping={};
+ const unhelp=t=>{for(const x of Object.keys(helping))if(t(...x.split('|'))){const o=helping[x];clearTimeout(o.wait);o.pc.onconnectionstatechange=null;o.pc.close();delete helping[x]}};
+ const unvia=p=>{clearTimeout(p.rwait);if(p.rpc){p.rpc.onconnectionstatechange=p.rpc.ontrack=null;p.rpc.close();p.rpc=null}p.raudio?.remove();p.raudio=null;p.via='';};
+ const speaker=(s,t)=>{const a=document.body.appendChild(document.createElement('audio'));a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=s||new MediaStream([t]);return a};
+ function seekHelp(){const now=Date.now();for(const[k,p]of Object.entries(peers)){
+   if(p.ok||p.rpc||!p.pid||now-(p.lost||(p.lost=now))<8000)continue;
+   const can=Object.keys(peers).filter(h=>h!==k&&peers[h].ok&&peers[h].can?.includes(k)).sort();if(!can.length)continue;
+   p.turn=(p.turn??-1)+1;say({t:'help',to:can[p.turn%can.length],src:k})}}
+ async function help(to,src){const key=to+'|'+src,s=peers[src];if(helping[key]||!s?.ok||!s.track||!peers[to]?.ok||Object.keys(helping).length>=8)return;
+  const pc=new RTCPeerConnection(ice),o=helping[key]={pc,sid:Math.random().toString(36).slice(2)},end=()=>{if(helping[key]===o)unhelp((a,b)=>a===to&&b===src)};
+  pc.addTrack(s.track,new MediaStream([s.track]));o.wait=setTimeout(end,20000);
+  pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected')clearTimeout(o.wait);else if(c==='failed'||c==='disconnected')end()};
+  try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(helping[key]===o)say({t:'roffer',to,src,sid:o.sid,sdp:pc.localDescription.sdp})}catch{end()}}
+ async function viaFriend(m){const p=peers[m.src];if(!p||p.ok||p.rpc)return;const pc=p.rpc=new RTCPeerConnection(ice),end=()=>{if(p.rpc===pc){unvia(p);changed()}};
+  p.rwait=setTimeout(end,20000);pc.ontrack=e=>{p.raudio?.remove();p.raudio=speaker(e.streams[0],e.track);play(p)};
+  pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected'){clearTimeout(p.rwait);p.via=m.from;changed()}else if(c==='failed'||c==='disconnected')end()};
+  try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.rpc===pc)say({t:'ranswer',to:m.from,src:m.src,sid:m.sid,sdp:pc.localDescription.sdp})}catch{end()}}
+ const play=p=>{const a=p.audio||p.raudio;if(a)a.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if((p.audio||p.raudio)&&!p.blocked){p.blocked=true;changed()}})};
+ const nudge=()=>{for(const p of Object.values(peers)){const a=p.audio||p.raudio;if(a&&(a.paused||p.blocked))play(p)}};
  for(const e of['pointerup','keydown'])addEventListener(e,nudge,true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()});
- const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;p.ok=p.loud=p.blocked=false};
- const drop=k=>{if(peers[k]){hang(peers[k]);delete peers[k];changed()}};
+ const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;if(p.ok){p.lost=Date.now();const k=Object.keys(peers).find(k=>peers[k]===p);unhelp((a,b)=>a===k||b===k)}p.track=null;p.ok=p.loud=p.blocked=false};
+ const drop=k=>{if(peers[k]){hang(peers[k]);unvia(peers[k]);unhelp((a,b)=>a===k||b===k);delete peers[k];changed()}};
  function wire(k){const p=peers[k];hang(p);const pc=p.pc=new RTCPeerConnection(ice);
   for(const t of mic.getTracks())pc.addTrack(t,mic);
-  pc.ontrack=e=>{const a=p.audio||(p.audio=document.body.appendChild(document.createElement('audio')));a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=e.streams[0]||new MediaStream([e.track]);play(p)};
+  pc.ontrack=e=>{p.track=e.track;p.audio?.remove();p.audio=speaker(e.streams[0],e.track);play(p)};
   const failed=()=>{if(p.pc!==pc)return;hang(p);p.fails=(p.fails||0)+1;changed()};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(p.wait);
-   if(s==='connected'){p.ok=true;p.fails=0;changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:30000)};
+   if(s==='connected'){p.ok=true;p.fails=0;p.lost=0;if(p.rpc){say({t:'unhelp',to:p.via,src:k});unvia(p)}here();changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:30000)};
   /* addresses found after the introduction was sent follow on their own */
   pc.onicecandidate=e=>{if(e.candidate&&pc.sent)say({t:'ice',to:k,sid:p.sid,c:e.candidate.toJSON()})};p.late=[];
   p.wait=setTimeout(failed,30000);return pc}
@@ -224,7 +243,11 @@ function openVoice(table,pid,myName,changed){
  table.onSay(async m=>{
   if(!mic||typeof m.from!=='string'||m.from===id||(m.to&&m.to!==id))return;const k=m.from;
   if(m.t==='bye')return drop(k);
-  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
+  if(m.t==='help')return help(k,String(m.src));
+  if(m.t==='unhelp')return unhelp((a,b)=>a===k&&b===m.src);
+  if(m.t==='roffer')return viaFriend(m);
+  if(m.t==='ranswer'){const o=helping[k+'|'+m.src];if(o&&o.sid===m.sid&&o.pc.signalingState==='have-local-offer')o.pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{});return}
+  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);p.can=Array.isArray(m.can)?m.can:null;const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
    if(fresh)here();if(id<k&&!p.pc)call(k);return}
   const p=peers[k]||(peers[k]={seen:Date.now(),pid:''});
   if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});flush(p);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc){pc.sent=true;say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}}catch{hang(p)}}
@@ -236,16 +259,16 @@ function openVoice(table,pid,myName,changed){
    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw{name:'NoSupport'};
    mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
    muted=false;mic.getAudioTracks()[0].onended=()=>v.leave();
-   here();beat=setInterval(()=>{here();for(const k in peers)if(Date.now()-peers[k].seen>17000)drop(k)},5000);
-   meter=setInterval(()=>{let c=false;for(const p of Object.values(peers)){let l=0;try{l=p.pc?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel||0}catch{}const b=p.ok&&!p.muted&&l>.02;if(b!==!!p.loud){p.loud=b;c=true}}if(c)changed(true)},250);
+   here();beat=setInterval(()=>{here();for(const k in peers)if(Date.now()-peers[k].seen>17000)drop(k);seekHelp()},5000);
+   meter=setInterval(()=>{let c=false;for(const p of Object.values(peers)){let l=0;try{l=(p.via?p.rpc:p.pc)?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel||0}catch{}const b=(p.ok||p.via)&&!p.muted&&l>.02;if(b!==!!p.loud){p.loud=b;c=true}}if(c)changed(true)},250);
    changed()},
   /* for the Voice check in the menu */
   async report(){let level=null;const rows=[];
-   for(const p of Object.values(peers)){let bytes=0,energy=0;try{if(p.pc)for(const s of(await p.pc.getStats()).values()){if(s.type==='inbound-rtp'&&s.kind==='audio'){bytes=s.bytesReceived||0;energy=s.totalAudioEnergy||0}if(s.type==='media-source'&&s.audioLevel!=null)level=Math.max(level||0,s.audioLevel)}}catch{}
-    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({pid:p.pid,name:p.name,ok:p.ok,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
+   for(const p of Object.values(peers)){let bytes=0,energy=0;try{const pc=p.via?p.rpc:p.pc;if(pc)for(const s of(await pc.getStats()).values()){if(s.type==='inbound-rtp'&&s.kind==='audio'){bytes=s.bytesReceived||0;energy=s.totalAudioEnergy||0}if(s.type==='media-source'&&s.audioLevel!=null)level=Math.max(level||0,s.audioLevel)}}catch{}
+    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({via:peers[p.via]?.pid,pid:p.pid,name:p.name,ok:p.ok||!!p.via,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
    return{level,rows}},
   mute(){muted=!muted;for(const t of mic.getAudioTracks())t.enabled=!muted;here();changed()},
-  leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);for(const k in peers){hang(peers[k]);delete peers[k]}for(const t of mic.getTracks())t.stop();mic=null;changed()}};
+  leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);unhelp(()=>true);for(const k in peers){hang(peers[k]);unvia(peers[k]);delete peers[k]}for(const t of mic.getTracks())t.stop();mic=null;changed()}};
  addEventListener('pagehide',()=>v.leave());
  return v}
 </script>
@@ -332,7 +355,7 @@ function paintVoice(){
  document.querySelectorAll('.seat .mic').forEach(x=>x.remove());const extra=on?Object.values(voice.peers).filter(p=>!seats.some(s=>s.id===p.pid)).map(p=>p.name||'A guest'):[];$('crowd').hidden=!extra.length;$('crowd').textContent=extra.length?'Watching, in voice: '+extra.join(', '):'';if(!on)return;
  for(const el of document.querySelectorAll('.seat[data-i]')){const i=+el.dataset.i,s=seats[i];if(!s.id)continue;
   const p=s.id===me?{ok:true,muted:voice.muted}:Object.values(voice.peers).find(p=>p.pid===s.id);if(!p)continue;
-  const b=document.createElement('span');b.className='mic'+(p.muted?' off':'')+(p.ok?'':' wait')+(p.loud?' loud':'');b.innerHTML=MIC(p.muted);b.setAttribute('role','img');b.setAttribute('aria-label',p.muted?'Muted':p.ok?'In voice chat':'Connecting to voice');el.append(b)}}
+  const b=document.createElement('span');b.className='mic'+(p.muted?' off':'')+(p.ok||p.via?'':' wait')+(p.loud?' loud':'');b.innerHTML=MIC(p.muted);b.setAttribute('role','img');b.setAttribute('aria-label',p.muted?'Muted':p.ok||p.via?'In voice chat':'Connecting to voice');el.append(b)}}
 $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=true;
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
@@ -345,7 +368,7 @@ async function voiceCheck(){
  else{const r=await voice.report(),nameOf=p=>seats?.find(s=>s.id===p.pid)?.name||p.name||'A player';
   out.push('Your microphone: '+(voice.muted?'muted':r.level==null?'on, waiting for someone to join':r.level>.004?'working, it hears you':'on, but silent. Say something.'));
   if(!r.rows.length)out.push('No one else is in voice yet. Each player must tap Voice.');
-  for(const p of r.rows)out.push(nameOf(p)+': '+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now'):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
+  for(const p of r.rows)out.push(nameOf(p)+': '+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
  $('vCheck').replaceChildren(...out.map(t=>{const d=document.createElement('div');d.className='row';d.textContent=t;return d}))}
 $('menuBtn').addEventListener('click',()=>{voiceCheck();clearInterval(checking);checking=setInterval(()=>$('menu').open?voiceCheck():clearInterval(checking),1500)});
 $('vEnd').onclick=()=>{voice.leave();msg='';render()};
@@ -614,7 +637,7 @@ render();
  if(!window.crypto?.subtle){msg='Online play needs a web address that starts with https. You can still play alone.';render();return}
  const got=()=>{if(solo()||!server||!live.seats)return;clearTimeout(slow);if(mode==='wait'){mode='online';msg=''}seats=live.seats;if(!busy)game=server;render()};
  db=openTable(code,window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],up=>{if(offline!==!up){offline=!up;render()}});
- voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
+ voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
