@@ -116,7 +116,7 @@ dialog button{color:var(--ink)}
 <p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
 <div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
-<h2>How this table plays</h2><ul>
+<h2>Voice check</h2><div id="vCheck"></div><h2>How this table plays</h2><ul>
 <li>Two teams of three, sitting alternately. The four twos are out, and all eight cards are dealt to everyone at the start.</li>
 <li>In the first round, whoever holds the Jack of diamonds is the sixth player, the dealer. The player on their right is asked first.</li>
 <li>Starting on the dealer's right, each player looks at all eight of their cards and either chooses the rung or passes.</li>
@@ -200,11 +200,15 @@ function openVoice(table,pid,myName,changed){
  const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
  const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName()});
- const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;p.ok=p.loud=false};
+ const play=p=>{if(p.audio)p.audio.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if(p.audio&&!p.blocked){p.blocked=true;changed()}})};
+ const nudge=()=>{for(const p of Object.values(peers))if(p.audio&&(p.audio.paused||p.blocked))play(p)};
+ for(const e of['pointerup','keydown'])addEventListener(e,nudge,true);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()});
+ const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;p.ok=p.loud=p.blocked=false};
  const drop=k=>{if(peers[k]){hang(peers[k]);delete peers[k];changed()}};
  function wire(k){const p=peers[k];hang(p);const pc=p.pc=new RTCPeerConnection(ice);
   for(const t of mic.getTracks())pc.addTrack(t,mic);
-  pc.ontrack=e=>{const a=p.audio||(p.audio=document.body.appendChild(document.createElement('audio')));a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>{})};
+  pc.ontrack=e=>{const a=p.audio||(p.audio=document.body.appendChild(document.createElement('audio')));a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=e.streams[0]||new MediaStream([e.track]);play(p)};
   const failed=()=>{if(p.pc!==pc)return;hang(p);p.fails=(p.fails||0)+1;changed()};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(p.wait);
    if(s==='connected'){p.ok=true;p.fails=0;changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:20000)};
@@ -229,6 +233,11 @@ function openVoice(table,pid,myName,changed){
    here();beat=setInterval(()=>{here();for(const k in peers)if(Date.now()-peers[k].seen>17000)drop(k)},5000);
    meter=setInterval(()=>{let c=false;for(const p of Object.values(peers)){let l=0;try{l=p.pc?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel||0}catch{}const b=p.ok&&!p.muted&&l>.02;if(b!==!!p.loud){p.loud=b;c=true}}if(c)changed(true)},250);
    changed()},
+  /* for the Voice check in the menu */
+  async report(){let level=null;const rows=[];
+   for(const p of Object.values(peers)){let bytes=0,energy=0;try{if(p.pc)for(const s of(await p.pc.getStats()).values()){if(s.type==='inbound-rtp'&&s.kind==='audio'){bytes=s.bytesReceived||0;energy=s.totalAudioEnergy||0}if(s.type==='media-source'&&s.audioLevel!=null)level=Math.max(level||0,s.audioLevel)}}catch{}
+    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({pid:p.pid,name:p.name,ok:p.ok,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
+   return{level,rows}},
   mute(){muted=!muted;for(const t of mic.getAudioTracks())t.enabled=!muted;here();changed()},
   leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);for(const k in peers){hang(peers[k]);delete peers[k]}for(const t of mic.getTracks())t.stop();mic=null;changed()}};
  addEventListener('pagehide',()=>v.leave());
@@ -321,6 +330,18 @@ function paintVoice(){
 $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=true;
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
+window.inVoice=()=>!!voice?.on;
+let checking=0;
+async function voiceCheck(){
+ const out=[];
+ if(!voice)out.push('Join the online table first.');
+ else if(!voice.on)out.push('You are not in voice. Close this menu and tap Voice.');
+ else{const r=await voice.report(),nameOf=p=>seats?.find(s=>s.id===p.pid)?.name||p.name||'A player';
+  out.push('Your microphone: '+(voice.muted?'muted':r.level==null?'on, waiting for someone to join':r.level>.004?'working, it hears you':'on, but silent. Say something.'));
+  if(!r.rows.length)out.push('No one else is in voice yet. Each player must tap Voice.');
+  for(const p of r.rows)out.push(nameOf(p)+': '+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now'):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
+ $('vCheck').replaceChildren(...out.map(t=>{const d=document.createElement('div');d.className='row';d.textContent=t;return d}))}
+$('menuBtn').addEventListener('click',()=>{voiceCheck();clearInterval(checking);checking=setInterval(()=>$('menu').open?voiceCheck():clearInterval(checking),1500)});
 $('vEnd').onclick=()=>{voice.leave();msg='';render()};
 let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',readOnly=false,timer=0,timerKey='',tries=0,lastV=-1;
 let sure=-1,want=null; /* want: a move of mine that must survive two people acting at once */
@@ -481,7 +502,8 @@ const LINES={ // shown, Urdu, Hindi script, English
  slow:[['Jaldi karo bhai, patta phenko!','جلدی کرو بھائی، پتا پھینکو!','जल्दी करो भाई, पत्ता फेंको!','Hurry up, play a card!']]};
 const SUIT={S:['Hukum','حکم','हुकुम','Spades'],H:['Paan','پان','पान','Hearts'],C:['Chirya','چڑیا','चिड़िया','Clubs'],D:['Eent','اینٹ','ईंट','Diamonds']};
 let botTalk=load('rung-bots')||'ur',talkPrev=null,bubble=null,talkT=0;
-const synth=window.speechSynthesis;let primed=false;
+const synth=window.speechSynthesis;let primed=false,uttering=[];
+try{synth?.getVoices();synth?.addEventListener?.('voiceschanged',()=>synth.getVoices())}catch{} /* phones load their voices late */
 function prime(){if(primed||!synth||botTalk==='off')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}}
 addEventListener('pointerup',prime,true);
 function speak(i,kind,pick,big){
@@ -489,8 +511,8 @@ function speak(i,kind,pick,big){
  const set=LINES[kind],L=set[pick%set.length].map(t=>t.replace('{S}',SUIT[game.rung]?.[0]).replace('{U}',SUIT[game.rung]?.[1]).replace('{H}',SUIT[game.rung]?.[2]).replace('{E}',SUIT[game.rung]?.[3]));
  bubble={i,text:botTalk==='en'?L[3]:L[0],until:Date.now()+2600};clearTimeout(talkT);talkT=setTimeout(()=>{bubble=null;render()},2650);
  if(!synth)return;
- try{const vs=synth.getVoices(),by=p=>vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p)),v=botTalk==='en'?by('en-in')||by('en'):by('ur')||by('hi')||by('en'),code=v?v.lang.slice(0,2).toLowerCase():'en';
-  const u=new SpeechSynthesisUtterance(code==='ur'?L[1]:code==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}u.pitch=[.75,1.25,.95,1.5,.6,1.1][i];u.rate=[1,1.1,.95,1.12,.92,1.05][i];if(big)synth.cancel();synth.speak(u)}catch{}}
+ try{const vs=synth.getVoices(),by=p=>vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p)),v=botTalk==='en'?by('en-in')||by('en'):by('ur')||by('hi')||by('en'),code=v?v.lang.slice(0,2).toLowerCase():vs.length||botTalk==='en'?'en':'hi';
+  const u=new SpeechSynthesisUtterance(code==='ur'?L[1]:code==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}else u.lang=code==='hi'?'hi-IN':'en-IN';u.volume=window.inVoice?.()?.55:1;u.pitch=[.75,1.25,.95,1.5,.6,1.1][i];u.rate=[1,1.1,.95,1.12,.92,1.05][i];/* no cancel() here: on many phones it silences the next line too */uttering=[...uttering.slice(-3),u];if(synth.paused)synth.resume();synth.speak(u)}catch{}}
 function talk(){
  const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands||g===p||g.v<=p.v)return;
  const rnd=k=>((g.round*31+g.v*17+k*7919)*2654435761>>>0)/4294967296,pick=Math.floor(rnd(3)*12),bots=t=>[0,1,2,3,4,5].filter(i=>isBot(i)&&(t<0||i%2===t)),any=t=>{const b=bots(t);return b.length?b[Math.floor(rnd(1)*b.length)]:-1};
@@ -584,7 +606,7 @@ render();
  if(!window.crypto?.subtle){msg='Online play needs a web address that starts with https. You can still play alone.';render();return}
  const got=()=>{if(solo()||!server||!live.seats)return;clearTimeout(slow);if(mode==='wait'){mode='online';msg=''}seats=live.seats;if(!busy)game=server;render()};
  db=openTable(code,window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],up=>{if(offline!==!up){offline=!up;render()}});
- voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
+ voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
