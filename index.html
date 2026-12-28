@@ -151,6 +151,8 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 .info{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid #17696a;background:#fffdf7;color:#17696a;font:italic 700 20px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;flex:none;position:relative}.info::after{content:"";position:absolute;inset:-7px}
 .rulesbox h2{margin:0 0 10px}.rulesbox ul{margin:0 0 16px;padding-left:20px;display:grid;gap:9px;line-height:1.42}.rulesbox{padding-bottom:0!important}.rulesbox .main{width:100%;position:sticky;bottom:16px;margin-bottom:16px;box-shadow:0 8px 0 10px #fffdf7}
 .stage>.info{position:absolute;right:12px;top:10px;z-index:3}.bd header h1{margin-right:0}.bd header .info{margin-right:auto}.bd header{background-position:70% 50%!important;background-size:88px auto!important}
+.rulesbox .lang{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;direction:ltr}.rulesbox .lang button{border-radius:12px 0 0 12px;min-height:44px;padding:4px 8px}.rulesbox .lang button+button{border-radius:0 12px 12px 0;border-left:0}.rulesbox .lang .on{background:#ffc94d;border-color:#e3ab2b;font-weight:700}
+.rulesbox :lang(ur){font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}.rulesbox:lang(ur) ul{padding:0 20px 0 0;line-height:2.25;font-size:16px;gap:6px}.rulesbox:lang(ur) h2{line-height:2;margin-bottom:4px;font-weight:700}.rulesbox:lang(ur) .main{line-height:1.7}.rulesbox [lang=en]{font-family:Hind,system-ui,sans-serif}
 </style>
 <div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
@@ -394,9 +396,12 @@ function oneSeat(code,me,db){
    b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
 /* which game a table code is for; the 6 Baaz page does not load the other games */
 function whichTable(c){const m=/^z([rthbklxc])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
-/* the small i button: all the rules of one game */
-function showRules(name,list){const d=document.createElement('dialog'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button');d.className='rulesbox';h.textContent=name+': the rules';for(const t of list){const l=document.createElement('li');l.textContent=t;u.append(l)}b.textContent='Close';b.className='main';b.onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>d.remove());d.append(h,u,b);document.body.append(d);d.showModal();d.scrollTop=0}
-function rulesButton(place,name,list,after){const b=document.createElement('button');b.type='button';b.className='info';b.textContent='i';b.setAttribute('aria-label','Rules of '+name);b.onclick=e=>{e.stopPropagation();showRules(name,list())};after?place.after(b):place.append(b);return b}
+/* the small i button: all the rules of one game, in English or Urdu. key: which game; atTable: also the lines about this table */
+function showRules(name,list,key,idle,atTable){const d=document.createElement('dialog'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button'),sw=document.createElement('div'),L={en:'English',ur:'اردو'};d.className='rulesbox';sw.className='lang';
+ const paint=l=>{const ur=l==='ur',R=RULES_UR[key];d.lang=l;d.dir=ur?'rtl':'ltr';h.textContent=ur?R.name+' کے اصول':name+': the rules';b.textContent=ur?'بند کریں':'Close';u.replaceChildren(...(ur?[...R.rules,...(key==='6'?[]:[RULES_UR_IDLE(idle)]),...(atTable?[RULES_UR_PRIVATE]:[])]:list).map(t=>{const x=document.createElement('li');x.textContent=t;return x}));for(const e of sw.children){const on=e.lang===l;e.className=on?'on':'';e.setAttribute('aria-pressed',on)}d.scrollTop=0};
+ for(const l of['en','ur']){const e=document.createElement('button');e.type='button';e.lang=l;e.textContent=L[l];e.onclick=()=>{keep.set('baaz-rules-lang',l);paint(l)};sw.append(e)}
+ b.className='main';b.onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>d.remove());d.append(sw,h,u,b);document.body.append(d);d.showModal();paint(keep.get('baaz-rules-lang')==='ur'?'ur':'en')}
+function rulesButton(place,name,list,after,key,idle,atTable){const b=document.createElement('button');b.type='button';b.className='info';b.textContent='i';b.setAttribute('aria-label','Rules of '+name);b.onclick=e=>{e.stopPropagation();showRules(name,list(),key,idle,atTable)};after?place.after(b):place.append(b);return b}
 /* A player's picture: kept on their phone, and shown to the people at the table they sit at. */
 const PIC=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{80,12000}$/,myPic=()=>{const p=keep.get('baaz-pic');return typeof p==='string'&&PIC.test(p)?p:''};
 function pictures(db,me,seated,changed){const all={};let sent=null;
@@ -405,6 +410,90 @@ function pictures(db,me,seated,changed){const all={};let sent=null;
 const portrait=(pic,name,where)=>`<span class="pic ${where}">${pic?`<img src="${pic}" alt="">`:String(name||'?').trim().charAt(0).toUpperCase().replace(/[&<>"']/g,'')||'?'}</span>`;
 /* any photo becomes a small square, so it travels quickly */
 async function shrink(file){const b=await createImageBitmap(file),s=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2.6,s,s,0,0,112,112);for(const q of[.8,.65,.5,.35]){const u=c.toDataURL('image/jpeg',q);if(u.length<9000&&PIC.test(u))return u}throw new Error('too large')}
+/* The rules in Urdu, line by line in the same order as the English ones. build2.py stops if the English changes and this does not. */
+const RULES_UR={
+ '6':{name:'چھ باز',rules:[
+  'تین تین کھلاڑیوں کی دو ٹیمیں، جن کے کھلاڑی ایک چھوڑ کر ایک بیٹھتے ہیں۔ چاروں دُکیاں نکال دی جاتی ہیں اور شروع میں ہی ہر کھلاڑی کو آٹھ پتے مل جاتے ہیں۔',
+  'پہلے راؤنڈ میں جس کے پاس اینٹ کا غلام ہو وہ چھٹا کھلاڑی ہے، اور پتے وہی بانٹتا ہے۔ سب سے پہلے اس کے دائیں والے سے پوچھا جاتا ہے۔',
+  'بانٹنے والے کے دائیں سے شروع ہو کر ہر کھلاڑی اپنے آٹھوں پتے دیکھ کر رنگ بولتا ہے یا پاس کرتا ہے۔',
+  'اگر کوئی رنگ بولے تو اس کی ٹیم کو چھ سر چاہئیں اور دوسری ٹیم کو تین۔ یہ راؤنڈ 6 پوائنٹ کا ہے۔',
+  'جن کی باری ابھی باقی ہے وہ اپنا رنگ بول کر سات سر کا چیلنج دے سکتے ہیں۔ پھر دوسری ٹیم کو صرف دو سر چاہئیں اور راؤنڈ 7 پوائنٹ کا ہو جاتا ہے۔',
+  'اگر پہلے پانچ کھلاڑی پاس کر دیں تو چھٹے کو، جس نے پتے بانٹے ہیں، رنگ بولنا ہی پڑتا ہے۔ پھر اس کی ٹیم کو پانچ سر چاہئیں، دوسری کو چار، اور راؤنڈ 10 پوائنٹ کا ہے۔',
+  'پوائنٹ ہار کے ہوتے ہیں۔ جیتنے پر پوائنٹ پہلے آپ کی اپنی ٹیم کے کھاتے سے کم ہوتے ہیں، اور جو بچ جائیں وہ ہارنے والی ٹیم پر چڑھ جاتے ہیں۔',
+  'جس نے رنگ بولا وہ پہلا پتا چلتا ہے۔ پہلا سر رنگ کے پتے سے شروع نہیں ہو سکتا، سوائے اس کے کہ اس کے پاس صرف رنگ ہی ہو۔ باری دائیں طرف چلتی ہے۔',
+  'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ نہ ہو تو رنگ لگائیں یا کوئی بھی پتا پھینکیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔ جیتنے والا اگلا پتا چلتا ہے۔',
+  'راؤنڈ کے دوران کسی بھی وقت، رنگ بولنے والے کی مخالف ٹیم کا کوئی بھی کھلاڑی ایک بار ڈبل پوائنٹ کا چیلنج دے سکتا ہے۔ رنگ بولنے والا اسے مانتا ہے یا انکار کرتا ہے۔ مان لے تو راؤنڈ ڈبل، انکار کرے تو چیلنج دینے والی ٹیم اسی وقت جیت جاتی ہے۔ اگر چھٹے کھلاڑی کو رنگ بولنا پڑا ہو تو یہ چیلنج نہیں ہو سکتا۔',
+  'ایک ہی کھلاڑی پتے بانٹتا رہتا ہے جب تک ہار کے پوائنٹ دوسری ٹیم پر نہ چلے جائیں۔ پھر بانٹنے کی باری ایک سیٹ دائیں چلی جاتی ہے۔',
+  'اگلا راؤنڈ بانٹنے کا بٹن صرف اسی کو ملتا ہے جس کی بانٹنے کی باری ہے۔ بوٹ خود بانٹ دیتا ہے۔',
+  'اگر کوئی کھلاڑی اپنی باری پر، یا پتے بانٹنے کی باری پر، 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کھیل کے دوران کسی بھی بوٹ کی سیٹ لے سکتے ہیں، باقی سب دیکھ سکتے ہیں۔',
+  'جب کسی ٹیم کے ہار کے پوائنٹ 42 ہو جائیں تو اس پر بِٹل ہو جاتا ہے۔ بانٹنے والا اگلے بِٹل تک بدصورت ماسک پہنتا ہے۔ پھر اس کا اگلا ساتھی بانٹتا ہے اور اسکور دوبارہ صفر سے شروع ہوتا ہے۔']},
+ r:{name:'رنگ',rules:[
+  'چار کھلاڑی، دو ٹیمیں، ساتھی آمنے سامنے۔ ہر ایک کو 13 پتے ملتے ہیں۔',
+  'بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتے دیکھ کر رنگ بولتا ہے، پھر پہلا پتا چلتا ہے۔',
+  'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔',
+  'سر بیچ میں جمع ہوتے رہتے ہیں۔ انہیں اٹھانے کے لیے ایک ہی کھلاڑی کو لگاتار دو سر جیتنے ہوتے ہیں، ورنہ وہ میز پر ہی رہتے ہیں۔',
+  'اِکّے سے سر نہیں اٹھائے جا سکتے۔ اگر لگاتار دوسرا سر اِکّے سے جیتا ہو تو سر میز پر رہتے ہیں، اور اگلا سر کسی اور پتے سے جیت کر اٹھائے جا سکتے ہیں۔',
+  'اِکّے پر اِکّا: اگر آپ اِکّے سے سینئر ہیں اور سر اٹھانے کے لیے پھر اِکّا چلیں تو وہ اِکّا دُکّی کے برابر ہے۔ جب تک سر اٹھانے کا وقت نہ آئے، اِکّے کی پوری قیمت رہتی ہے۔',
+  'سر اٹھانا پانچویں سر سے شروع ہوتا ہے۔ ایک بار اٹھانے کے بعد پھر سے لگاتار دو سر جیتنے ہوں گے۔ آخری سر جیتنے والا باقی سب اٹھا لیتا ہے، چاہے اِکّے سے جیتے۔',
+  'پورے 13 سر کھیلے جاتے ہیں۔ جس ٹیم کے سر زیادہ ہوں وہ راؤنڈ جیتتی ہے۔',
+  'جی سی: اگر وہ ٹیم جس نے رنگ نہیں بولا پورے 13 سر لے جائے تو دوسری ٹیم پر جی سی ہو جاتی ہے۔',
+  'پہلی گیم: پتے ایک ایک کر کے کھولے جاتے ہیں، اور جسے پہلا غلام ملے وہ پتے بانٹتا ہے۔',
+  'اس کے بعد ہارنے والی ٹیم بانٹتی ہے: وہی بانٹنے والا دوبارہ، یا رنگ بولنے والا اگر اس کی ٹیم ہاری ہو۔ اگر ہارنے والی ٹیم کا ایک بھی سر نہ ہو تو اس کھلاڑی کا ساتھی بانٹتا ہے۔']},
+ t:{name:'رنگ (تین کھلاڑی)',rules:[
+  'تین کھلاڑی، ہر کوئی اکیلا۔ ایک دُکّی نکال دی جاتی ہے، اس لیے ہر ایک کو 17 پتے ملتے ہیں۔',
+  'بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتے دیکھ کر رنگ بولتا ہے، پھر پہلا پتا چلتا ہے۔',
+  'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔',
+  'سر بیچ میں جمع ہوتے رہتے ہیں۔ انہیں اٹھانے کے لیے ایک ہی کھلاڑی کو لگاتار دو سر جیتنے ہوتے ہیں، ورنہ وہ میز پر ہی رہتے ہیں۔',
+  'اِکّے سے سر نہیں اٹھائے جا سکتے۔ اگر لگاتار دوسرا سر اِکّے سے جیتا ہو تو سر میز پر رہتے ہیں، اور اگلا سر کسی اور پتے سے جیت کر اٹھائے جا سکتے ہیں۔',
+  'اِکّے پر اِکّا: اگر آپ اِکّے سے سینئر ہیں اور سر اٹھانے کے لیے پھر اِکّا چلیں تو وہ اِکّا دُکّی کے برابر ہے۔ جب تک سر اٹھانے کا وقت نہ آئے، اِکّے کی پوری قیمت رہتی ہے۔',
+  'سر اٹھانا ساتویں سر سے شروع ہوتا ہے۔ ایک بار اٹھانے کے بعد پھر سے لگاتار دو سر جیتنے ہوں گے۔ آخری سر جیتنے والا باقی سب اٹھا لیتا ہے، چاہے اِکّے سے جیتے۔',
+  'پورے 17 سر کھیلے جاتے ہیں۔ جس کے سر سب سے زیادہ ہوں وہ راؤنڈ جیتتا ہے۔',
+  'پہلی گیم میں جسے پہلا غلام ملے وہ پتے بانٹتا ہے۔ اس کے بعد جس کے سر سب سے کم ہوں وہ بانٹتا ہے۔']},
+ h:{name:'ٹھلا',rules:[
+  'پورے 52 پتے بانٹے جاتے ہیں۔ حکم کا اِکّا کھیل شروع کرتا ہے۔',
+  'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ اگر سب وہی دیں تو یہ پتے ایک طرف پھینک دیے جاتے ہیں اور سب سے بڑے پتے والا اگلا پتا چلتا ہے۔',
+  'اگر آپ کے پاس وہ پتا نہ ہو تو کوئی بھی پتا پھینکیں: یہی ٹھلا ہے۔ باری وہیں رک جاتی ہے، اور چلے گئے پتے کا سب سے بڑا پتا جس نے دیا ہو وہ سارے پتے اٹھاتا ہے اور اگلا پتا چلتا ہے۔',
+  'سب سے پہلی باری میں کوئی پتے نہیں اٹھاتا۔',
+  'جس کے پتے ختم ہو جائیں وہ بچ گیا۔ آخر میں جس کے ہاتھ میں پتے رہ جائیں وہ ہارتا ہے اور ماسک پہنتا ہے۔']},
+ b:{name:'بلف',rules:[
+  'پورے 52 پتے بانٹے جاتے ہیں۔ پہلا کھلاڑی دو سے چار پتے الٹے رکھتا ہے اور بتاتا ہے کہ وہ کیا ہیں۔ ایک اکیلا پتا صرف تب رکھ سکتے ہیں جب وہ آپ کا آخری پتا ہو۔',
+  'باقی کھلاڑی اپنی باری پر دو سے چار پتے رکھ کر وہی نمبر بولتے ہیں، یا پاس کرتے ہیں۔ یہ بات جھوٹ بھی ہو سکتی ہے۔',
+  'اگلے کھلاڑی کے چلنے تک کوئی بھی آخری رکھے گئے پتوں پر بلف پکڑ سکتا ہے۔',
+  'اگر جھوٹ نکلا تو جھوٹ بولنے والا ساری ڈھیری اٹھاتا ہے اور پکڑنے والا شروع کرتا ہے۔ اگر سچ نکلا تو پکڑنے والا اٹھاتا ہے اور سچ بولنے والا شروع کرتا ہے۔',
+  'اگر سب پاس کر دیں تو ڈھیری ہٹا دی جاتی ہے، اور جس نے آخری بار پتے رکھے تھے وہ دوبارہ شروع کرتا ہے۔',
+  'جس کے پتے سب سے پہلے ختم ہوں وہ جیتتا ہے، سوائے اس کے کہ اس کا آخری دعویٰ بلف پکڑا جائے۔']},
+ k:{name:'دی لاسٹ کارڈ',rules:[
+  'دو کھلاڑی، ہر ایک کو سات پتے۔ ایک پتا بیچ میں سیدھا رکھا جاتا ہے۔',
+  'اپنی باری پر ایک ایسا پتا چلیں جو بیچ والے پتے کا ہم رنگ (جیسے پان پر پان) یا اسی نمبر کا ہو۔',
+  'اگر چلنے کو کچھ نہ ہو تو گڈی سے ایک پتا اٹھائیں۔ اگر اب کوئی پتا لگ سکتا ہو تو چل سکتے ہیں، ورنہ باری دوسرے کی۔',
+  'دُکّی: دوسرا کھلاڑی دو پتے اٹھاتا ہے اور اس کی باری جاتی ہے، سوائے اس کے کہ وہ بھی دُکّی چلے۔ پھر واپس چار، پھر چھ، اور اسی طرح بڑھتا جاتا ہے۔',
+  'اَٹھا: دوسرے کھلاڑی کی باری جاتی ہے، اور آپ دوبارہ چلتے ہیں۔',
+  'اِکّا: کسی بھی پتے پر چل سکتے ہیں، سوائے اس دُکّی کے جس کا جواب دینا ہو۔ اِکّا چلنے والا اگلا نشان چنتا ہے: حکم، پان، اینٹ یا چڑیا۔',
+  'جب آپ کے پاس ایک پتا رہ جائے تو دوسرے کھلاڑی کے چلنے سے پہلے "Last card!" دبائیں۔ بھول گئے تو دو پتے اٹھانے پڑیں گے۔',
+  'جس کے سارے پتے پہلے ختم ہوں وہ جیتتا ہے۔ ہارنے والا اگلی گیم شروع کرتا ہے۔']},
+ l:{name:'لڈو',rules:[
+  'دو سے چار کھلاڑی، ہر ایک کی چار گوٹیاں۔ شروع کرنے سے پہلے چنیں: ایک دانہ یا دو دانے، اور چار کھلاڑی ہوں تو سب اکیلے یا جوڑیوں میں۔ ساتھی آمنے سامنے کے کونوں میں بیٹھتے ہیں۔',
+  'گوٹی نکالنے کے لیے چھکا چاہیے۔ گوٹیاں گھڑی کی سمت میں چکر لگاتی ہیں، پھر اپنی رنگین لائن میں جاتی ہیں۔ گھر پہنچنے کے لیے بالکل پورا نمبر چاہیے، اور جب تک آپ کی لائن بند ہے، چکر کے آخر تک پہنچنے کے لیے بھی پورا نمبر چاہیے۔',
+  'دوسرے کی گوٹی پر آ جائیں تو وہ مر کر واپس چلی جاتی ہے۔ دو گوٹیاں ساتھ ہوں تب بھی محفوظ نہیں: دونوں واپس جاتی ہیں، مگر ایک ہی چھکے سے دونوں اکٹھی نکل آتی ہیں۔',
+  'اپنی رنگین لائن میں جانے سے پہلے کم از کم ایک گوٹی مارنا ضروری ہے۔ تب تک لائن بند رہتی ہے اور آپ کی گوٹیاں چکر کے آخر پر انتظار کرتی ہیں۔ پہلی گوٹی مارنے پر آپ کے گھر پر "KILLER" کا ٹیگ لگ جاتا ہے۔ اگر مخالف آپ کو ماریں اور آپ کی چاروں گوٹیاں واپس شروع میں پہنچ جائیں تو ٹیگ ہٹ جاتا ہے اور پھر سے مارنا پڑتا ہے۔',
+  'اگر آپ گوٹی مار سکتے ہیں مگر کوئی اور گوٹی چلیں، تو جو گوٹی مار سکتی تھی وہ خود واپس چلی جاتی ہے۔ دو دانوں میں یہ ہر نمبر پر الگ لاگو ہے۔',
+  'رنگین شروع والے خانوں اور رنگین ستاروں پر کوئی گوٹی نہیں ماری جا سکتی۔',
+  'ایک دانے کے کھیل میں چھکا آنے پر دوبارہ باری ملتی ہے، اور گوٹی مارنے پر بھی۔ گوٹی گھر پہنچانے پر دوبارہ باری نہیں ملتی۔ ایک دانے کے کھیل میں لگاتار تین چھکے آئیں تو باری چلی جاتی ہے۔',
+  'دو دانوں میں ہر نمبر کسی بھی گوٹی پر، کسی بھی ترتیب سے چلا سکتے ہیں۔ دوبارہ باری صرف تب ملتی ہے جب دونوں دانوں پر چھکا ہو۔ اگر آپ کی آخری گوٹی ایک نمبر سے گھر پہنچ جائے تو دوسرا نمبر استعمال نہیں ہوتا۔ جب گھر پہنچانے والی آپ کی ساری باقی گوٹیاں رنگین لائن میں ہوں تو صرف ایک دانہ پھینکا جاتا ہے۔',
+  'جوڑیوں میں ساتھی ایک دوسرے کی گوٹی نہیں مارتے۔ جب آپ کی ساری گوٹیاں گھر پہنچ جائیں تو کسی بھی دانے پر چھکا آنے سے آپ مددگار بن جاتے ہیں اور آپ کے گھر پر "HELPING HAND" کا ٹیگ لگ جاتا ہے۔ اگلی بار دانہ پھینکنے سے آپ کے نمبر ساتھی کی گوٹیاں چلاتے ہیں۔ جب آٹھوں گوٹیاں گھر پہنچ جائیں تو جوڑی جیت جاتی ہے۔',
+  'اکیلے کھیل میں جو سب سے پہلے اپنی چاروں گوٹیاں گھر پہنچائے وہ جیتتا ہے۔',
+  'اگر جیتنے والے گھر پہنچ جائیں اور کسی دوسرے فریق نے ایک بھی گوٹی نہ ماری ہو تو یہ اس کی بڑی ہار ہے، اور وہ کھلاڑی ماسک پہنتے ہیں۔ اگر کسی نے بھی گوٹی نہ ماری ہو اور کوئی چل نہ سکتا ہو تو کھیل برابر ہے۔']},
+ x:{name:'ٹک ٹیک ٹو',rules:[
+  'دو کھلاڑی باری باری ایک خانے میں نشان لگاتے ہیں: ایک کراس، دوسرا گول۔',
+  'سیدھی، کھڑی یا ترچھی لائن میں تین نشان لگانے والا جیتتا ہے۔ سارے خانے بھر جائیں تو کھیل برابر ہے۔',
+  'کراس والا شروع کرتا ہے، اور ہر گیم میں کھلاڑی نشان بدل لیتے ہیں۔']},
+ c:{name:'شطرنج',rules:[
+  'پورے اصول ہیں: کیسلنگ، آں پاساں اور پیادے کی ترقی سب چلتے ہیں، اور صرف درست چال ہی چلی جا سکتی ہے۔',
+  'کسی مہرے کو چھوئیں تو نظر آئے گا کہ وہ کہاں جا سکتا ہے، پھر اس خانے کو چھوئیں۔',
+  'شہ مات سے جیت ہوتی ہے۔ کھیل برابر ہے اگر کوئی چال باقی نہ ہو مگر بادشاہ پر شہ نہ ہو، ایک ہی صورت تین بار بن جائے، پچاس چالوں تک نہ کوئی مہرہ مارا جائے نہ پیادہ چلے، یا دونوں مان جائیں۔',
+  'شروع کرنے سے پہلے چنیں: بغیر ٹائمر، یا 10 منٹ کی گیم۔ 10 منٹ کی گیم میں ہر کھلاڑی کے پاس اپنی ساری چالوں کے لیے 5 منٹ ہیں۔ گھڑی آپ کی باری پر چلتی ہے، اور جس کا وقت ختم ہو وہ ہار جاتا ہے۔ اگر دوسرے کے پاس صرف بادشاہ بچا ہو تو کھیل برابر ہے۔',
+  'سفید پہلے چلتا ہے، اور ہر گیم میں کھلاڑی رنگ بدل لیتے ہیں۔']}};
+const RULES_UR_IDLE=t=>`اگر کوئی کھلاڑی اپنی باری پر ${t==='1 minute'?'ایک منٹ':'30 سیکنڈ'} تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔`,RULES_UR_PRIVATE='اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔';
 /* Signing in with a phone number or email and a password, so the app, the browser and other phones are the same player.
    There is no server: the two together make a secret key on the phone, and the player's name, photo and seat are kept encrypted under it.
    The number, the email and the password themselves are never sent anywhere. */
@@ -622,7 +711,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bf61ff44bc')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='86c26b5004')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -917,4 +1006,4 @@ render();
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();
 }
-</script><script>rulesButton(document.querySelector('.stage'),'6 Baaz',()=>[...document.querySelectorAll('#menu ul li')].map(e=>e.textContent))</script></body></html>
+</script><script>rulesButton(document.querySelector('.stage'),'6 Baaz',()=>[...document.querySelectorAll('#menu ul li')].map(e=>e.textContent),false,'6','30 seconds',true)</script></body></html>
