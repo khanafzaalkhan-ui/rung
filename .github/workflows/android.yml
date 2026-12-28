@@ -1,0 +1,24 @@
+name: Build Android app
+on:
+  push:
+    branches: [android-app]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+      - run: gradle --no-daemon assembleRelease bundleRelease > build.log 2>&1 || (tail -60 build.log; echo failed > status.txt)
+      - name: Hand the unsigned files back
+        if: always()
+        run: |
+          mkdir out; cp app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab out/ 2>/dev/null || true; tail -80 build.log > out/build.log
+          cd out; git init -q -b app-build; git config user.name build; git config user.email build@users.noreply.github.com
+          git add -A; git commit -qm "Unsigned build of $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" app-build

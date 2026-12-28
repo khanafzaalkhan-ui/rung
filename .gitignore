@@ -1,0 +1,6 @@
+build/
+.gradle/
+*.jks
+*.keystore
+*.p12
+signed/
