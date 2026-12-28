@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9e6f357aa5')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='2b20490a53')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -160,7 +160,7 @@ function party(){partyEnd();if(document.hidden)return;const g=game,m=mine(),wait
  celebrate(K,g,N,later,wait,sound);
  later(()=>{if(K==='h'){showLoser=true;render();if(g.loser>=0&&g.loser!==m){sound('win');confetti(1,40)}return}
   if(g.won<0)return banner(0,BD?'A draw!':'Level!',BD?'Nobody wins this game':'Nobody wins this round',0,2900);
-  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':'Checkmate':'Well played':'All cards gone',0,3000)},wait)}
+  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':'Checkmate':g.big?.length?'A big win!':'Well played':'All cards gone',0,3000)},wait)}
 
 const LINES={rung:[['Mera rung {S}!','میرا رنگ {U}!','मेरा रंग {H}!','My rung is {E}!'],['{S} rung hai, sambhal ke!','{U} رنگ ہے، سنبھل کے!','{H} रंग है, संभल के!','{E} is rung. Watch out!']],
  sar:[['Yeh sar mera!','یہ سر میرا!','ये सर मेरा!','That one is mine!'],['Wah! Kya patta tha!','واہ! کیا پتا تھا!','वाह! क्या पत्ता था!','Wow, what a card!'],['Aise khelte hain!','ایسے کھیلتے ہیں!','ऐसे खेलते हैं!','That is how you play!']],
@@ -244,7 +244,7 @@ function render(){
   const canSit=!solo()&&isBot(i)&&(lobby||m<0),cards=lobby||BD?0:g.hands[i].length,sc=!lobby&&g.score[side]?K==='h'?`, lost ${+g.score[side]}`:`, won ${+g.score[side]}`:'';
   let sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?K==='r'?`Team ${TEAM[i%2]}`:canSit?'Empty':'Ready':canSit?'Sit here':BD?over&&i===next(g)?'Starts next':W.sub(g,i)+sc:over&&i===next(g)?'Deals next':K==='h'&&g.out.includes(i)?'Safe'+sc:RUNG?`${i===g.caller?'Caller, ':''}${K==='t'?`${g.got[i]} sar${g.got[i]===1?'':'s'}${sc}`:cards+' cards'}`:`${cards} card${cards===1?'':'s'}${sc}`;
   if(i===m&&seats[i].name)sub='You, '+sub.replace(/^[A-Z]/,x=>x.toLowerCase());
-  const turn=!lobby&&!dealing&&!over&&g.turn===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g)),mask=K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
+  const turn=!lobby&&!dealing&&!over&&g.turn===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g)),mask=K==='l'?over&&!lobby&&g.big?.includes(i):K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
   h+=`<${tag} data-i="${i}" class="seat t${side}${turn?' turn':''}${win?' cheer':''}${liar?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x>=25&&x<=75?x===50?'side':'down':y<50?'up':'down'}" style="${x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${liar?`<span class="tag">${liar}</span>`:''}${BD&&!lobby&&W.extra?W.extra(g,i):''}${!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,BD?'right':k===0?'left':y<15?'right':''):''}${mask?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(BD);
  else if(!lobby&&K!=='b'){
