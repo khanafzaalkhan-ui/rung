@@ -12,9 +12,9 @@ if(!T||T.key==='6'){location.replace(T?'index.html#'+code:'home.html');throw new
 addEventListener('hashchange',()=>location.reload());rememberTable(code);
 const K=T.key,BD=!!T.board,N=T.n,E=BD?{l:Ludo,x:Tic,c:Knight}[K]:T.E,W=BD?{l:LudoView,x:TicView,c:ChessView}[K]:null,RUNG=K==='r'||K==='t',mod=n=>((n%N)+N)%N,TOTAL=K==='t'?51:K==='k'?14:52,LC=K==='k';let aceUp='';
 if(BD)document.body.classList.add('bd');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'1 minute':'30 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
-rulesButton(BD?$('title'):document.querySelector('.stage'),T.name,()=>[...document.querySelectorAll('#rules li')].map(e=>e.textContent),BD,K,T.idle?'1 minute':'30 seconds',true);
+rulesButton(BD?$('title'):document.querySelector('.stage'),T.name,()=>[...document.querySelectorAll('#rules li')].map(LANG.en),BD,K,T.idle?'1 minute':'30 seconds',true);
 const link=new URL('./',location.href).href+'#'+code;
-$('wa').href='https://wa.me/?text='+encodeURIComponent(`Come and play ${T.name} with us on Online Baithak: ${link}`);
+const invite=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(LANG.ur?`آؤ، آن لائن بیٹھک پر ہمارے ساتھ ${LANG.game(T.name)} کھیلو: ${link}`:`Come and play ${T.name} with us on Online Baithak: ${link}`);invite();addEventListener('langchange',()=>{invite();bubble=null;render()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{msg=link;render()}setTimeout(()=>$('copy').textContent='Copy link',2500)};
 $('homeBtn').onclick=()=>location.href='home.html';
 /* where chairs and played cards go, the viewer first and then round to the right */
@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='86c26b5004')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='a0015b6a77')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -213,7 +213,7 @@ addEventListener('pointerup',prime,true);
 function speak(i,kind,pick,big){
  if(botTalk==='off'||document.hidden||(bubble&&!big&&bubble.until>Date.now()))return;const s=SUIT[game.rung]||[],n=NUM[game.last?.cards?.length]||[],r=RNK[game.rank]||[],set=LINES[kind];
  const L=set[pick%set.length].map((t,k)=>t.replace(/\{[SUHE]\}/,s[k]).replace(/\{N[UH4]?\}/,n[k]).replace(/\{R[UH4]?\}/,(r[k]||'')+(k===3&&game.last?.cards?.length>1?(game.rank==='6'?'es':'s'):'')));
- bubble={i,text:botTalk==='en'?L[3]:L[0],until:Date.now()+2600};clearTimeout(talkT);talkT=setTimeout(()=>{bubble=null;render()},2650);if(!synth)return;
+ bubble={i,text:botTalk==='en'?L[3]:L[LANG.ur?1:0],until:Date.now()+2600};clearTimeout(talkT);talkT=setTimeout(()=>{bubble=null;render()},2650);if(!synth)return;
  try{const vs=synth.getVoices(),by=p=>vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p)),v=botTalk==='en'?by('en-in')||by('en'):by('ur')||by('hi')||by('en'),lang=v?v.lang.slice(0,2).toLowerCase():vs.length||botTalk==='en'?'en':'hi';
   const u=new SpeechSynthesisUtterance(lang==='ur'?L[1]:lang==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='hi'?'hi-IN':'en-IN';u.volume=window.inVoice?.()?.55:1;u.pitch=[.75,1.25,.95,1.5,.6,1.1][i];u.rate=[1,1.1,.95,1.12,.92,1.05][i];uttering=[...uttering.slice(-3),u];if(synth.paused)synth.resume();synth.speak(u)}catch{}}
 function talk(){const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands&&!BD||g===p||g.v<=p.v)return;banter(K,g,p,sound);
@@ -315,7 +315,7 @@ function render(){
   if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
   if(dealing){note='';act=''}
   if(m>=0&&!BD)hand=handHtml(g,m,dealing)}
- if($('status').textContent!==st)$('status').textContent=st;$('note').textContent=note;$('note').hidden=!note;if($('act').innerHTML!==act)$('act').innerHTML=act;$('hand').innerHTML=hand;
+ if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${K==='r'?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
  paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();if(want&&!busy)setTimeout(push,350);drive()}

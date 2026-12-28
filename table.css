@@ -145,6 +145,32 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 .stage>.info{position:absolute;right:12px;top:10px;z-index:3}.bd header h1{margin-right:0}.bd header .info{margin-right:auto}.bd header{background-position:70% 50%!important;background-size:88px auto!important}
 .rulesbox .lang{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;direction:ltr}.rulesbox .lang button{border-radius:12px 0 0 12px;min-height:44px;padding:4px 8px}.rulesbox .lang button+button{border-radius:0 12px 12px 0;border-left:0}.rulesbox .lang .on{background:#ffc94d;border-color:#e3ab2b;font-weight:700}
 .rulesbox :lang(ur){font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}.rulesbox:lang(ur) ul{padding:0 20px 0 0;line-height:2.25;font-size:16px;gap:6px}.rulesbox:lang(ur) h2{line-height:2;margin-bottom:4px;font-weight:700}.rulesbox:lang(ur) .main{line-height:1.7}.rulesbox [lang=en]{font-family:Hind,system-ui,sans-serif}
+/* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
+.langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
+dialog .langsw{margin:0 0 16px;width:100%}
+html:lang(ur){--nas:Hind,'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic',system-ui,sans-serif;--nsk:Hind,'Noto Naskh Arabic',system-ui,sans-serif}
+html:lang(ur) body{font-family:var(--nas);line-height:1.95}
+html:lang(ur) :is(h1,h2){font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-weight:700;line-height:1.9}
+html:lang(ur) h2{font-size:22px;margin-top:18px;margin-bottom:4px}
+html:lang(ur) :is(button,.btn){line-height:1.75;padding-top:7px;padding-bottom:1px}html:lang(ur) #share a{line-height:1.75;padding-top:7px;padding-bottom:1px}html:lang(ur) button.main{padding-top:10px}html:lang(ur) .langsw button{padding:5px 8px 0}html:lang(ur) .langsw button:first-child{padding:2px 8px}
+html:lang(ur) dialog{direction:rtl}html:lang(ur) dialog ul{padding:0 20px 0 0}html:lang(ur) .rulesbox[lang=en]{direction:ltr;font-family:Hind,system-ui,sans-serif;line-height:1.4}html:lang(ur) .rulesbox[lang=en] ul{padding:0 0 0 20px}html:lang(ur) .rulesbox[lang=en] h2{font:400 26px/1.1 Rakkas,Georgia,serif;margin:0 0 10px}html:lang(ur) .rulesbox[lang=en] .main{font-family:Hind,system-ui,sans-serif}
+/* the table */
+html:lang(ur) :is(#status,#note,#crowd,#nameRow,.seat,.cheerb,.claim,.show>b,.show>span,.burst,.shame,.jeer b,.oneseat,#act button){direction:rtl}
+html:lang(ur) #status{line-height:1.9;min-height:34px;margin-bottom:4px}html:lang(ur) #note{line-height:1.9}
+html:lang(ur) header h1{font-size:19px;line-height:1.7;padding-bottom:4px}html:lang(ur) header .score{font-family:var(--nsk);line-height:1.35}
+html:lang(ur) .seat{font-family:var(--nsk);line-height:1.3;font-size:12.5px;padding-top:4px;padding-bottom:4px}html:lang(ur) .seat b{line-height:1.3}
+html:lang(ur) .tag{font-family:var(--nsk);line-height:1.25;padding:3px 9px 4px}
+html:lang(ur) :is(.claim,.show,.burst,.jeer b,.say){font-family:var(--nas);line-height:1.8}html:lang(ur) :is(.claim b,.show>b,.burst strong){font:700 21px/1.9 'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}
+html:lang(ur) :is(.cheerb strong,.shame){font:700 23px/1.9 'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}html:lang(ur) .cheerb{padding:6px 14px 12px;line-height:1.9}html:lang(ur) .shame{font-size:20px}
+html:lang(ur) .say{padding:2px 11px 5px}html:lang(ur) .jeer b{padding:1px 11px 4px}html:lang(ur) #botSw{padding:1px 11px 3px;font-family:var(--nsk)}
+html:lang(ur) .took,html:lang(ur) .ctime{direction:ltr}html:lang(ur) .ludo text{font-family:'Noto Naskh Arabic',system-ui,sans-serif}html:lang(ur) .opts{direction:ltr}html:lang(ur) .opts button{direction:rtl;padding:5px 4px 0;font-size:14px}
+html:lang(ur) :is(.card,.rk,.suit){line-height:1;font-family:Hind,system-ui,sans-serif}
+/* the main page */
+html:lang(ur) :is(.home,.home header,#form){direction:rtl}html:lang(ur) .home header h1{font-size:27px;line-height:2.1;padding-top:6px}html:lang(ur) #ad{direction:ltr}
+html:lang(ur) :is(.tbl,.game){text-align:right;line-height:1.85;padding-top:9px;padding-bottom:3px}html:lang(ur) .game strong{font-size:17px}html:lang(ur) .tbl strong{font-size:18px;gap:0 10px}html:lang(ur) .who b{line-height:1.6}html:lang(ur) .tbl i{line-height:1.8;font-family:var(--nsk)}
+html:lang(ur) .gamerow .game{padding-right:14px;padding-left:58px}html:lang(ur) .gamerow .info{right:auto;left:13px}html:lang(ur) #games h3{font-family:var(--nas);line-height:1.9;margin-bottom:0}
+html:lang(ur) :is(#whoId,#pass){direction:ltr;text-align:right}html:lang(ur) .info{line-height:1;padding:0;font-family:Georgia,'Times New Roman',serif}html:lang(ur) footer a+a{margin:0 18px 0 0}html:lang(ur) footer #say{margin-right:0}
+html:lang(ur) .gate header h1,html:lang(ur).gate header h1{font-size:32px}
 /* board games */
 .bd .felt,.bd #botSw{display:none}.bd .stage{flex:0 0 auto;max-width:520px;height:calc(min(100vw,520px) + 100px);background:none}
 .bd #table{position:absolute;inset:0;pointer-events:none}.bd #table>*{pointer-events:auto}
@@ -159,7 +185,7 @@ body:not(.bd) #board{display:none}
 .chess{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);width:100%;height:100%;border-radius:4px;overflow:hidden}.chess button{position:relative;border:0;border-radius:0;padding:0;min-height:0;min-width:0}.lt{background:#f3dfb8}.dk{background:#b58352}.chess .last{background:#e9c65a}.chess .pick{background:#5fb7a9}.chess .chk{background:radial-gradient(#ff5a36,#d8431f)}
 .chess i{position:absolute;inset:3%;z-index:1}.man{display:block;width:100%;height:100%;stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}.wh{fill:#fffdf6;stroke:#2b2118}.bl{fill:#2f2a28;stroke:#0d0a08}.man .ln{fill:none}.bl .ln{stroke:#d9cbb2}.wh .dot{fill:#2b2118;stroke:none}.bl .dot{fill:#d9cbb2;stroke:none}
 .slide{animation:glide .3s ease-out both;z-index:3!important}.chess .go::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#17696acc}.chess .hitable::after{content:"";position:absolute;inset:5%;border-radius:50%;border:4px solid #17696a;z-index:2}.chess u{position:absolute;font:600 10px/1 Hind,sans-serif;text-decoration:none;color:#5b3a1c}.chess .f{right:3px;bottom:2px}.chess .r{left:3px;top:2px}.chess .dk u{color:#fff3dc}
-.took{position:absolute;left:calc(100% + 32px);top:50%;transform:translateY(-50%);display:flex;width:max-content;max-width:120px;flex-wrap:wrap}.took .man{width:16px;height:16px;margin-right:-4px}.up{width:58px;height:58px;padding:4px}
+.took{position:absolute;left:calc(100% + 32px);top:50%;transform:translateY(-50%);display:flex;width:max-content;max-width:120px;flex-wrap:wrap}.took .man{width:16px;height:16px;margin-right:-4px}button.up{width:58px;height:58px;padding:4px}
 .bd .cheerb{z-index:8}
 @media(min-width:700px){.bd .stage{height:620px}}
 .opts{display:flex;width:100%;max-width:340px;margin:0 auto}.opts button{flex:1;border-radius:0;border-right-width:0;padding:8px 6px;font-size:15px}.opts button:first-child{border-radius:12px 0 0 12px}.opts button:last-child{border-radius:0 12px 12px 0;border-right-width:1.5px}.opts .on{background:#ffc94d;border-color:#e3ab2b;font-weight:700}
