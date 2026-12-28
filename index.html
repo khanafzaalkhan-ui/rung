@@ -217,6 +217,9 @@ The bot is playing for you. Tap anywhere to take over again.|آپ کی جگہ ب
 Voice|وائس
 Mic on|مائیک آن
 Muted|مائیک بند
+No mic|مائیک نہیں
+Your microphone: taken by a call or another app. It comes back by itself when it is free.|آپ کا مائیک: کسی کال یا دوسری ایپ کے پاس ہے۔ خالی ہوتے ہی خود واپس آ جائے گا۔
+The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.|مائیک کی اجازت نہیں ہے۔ فون کی سیٹنگ میں Apps، پھر Online Baithak، پھر Permissions کھولیں، Microphone کی اجازت دیں، پھر "وائس" دوبارہ دبائیں۔
 Leave|چھوڑیں
 Leave voice chat|وائس چیٹ چھوڑیں
 Join voice chat|وائس چیٹ میں آئیں
@@ -536,7 +539,7 @@ function phrase(s){if(exact.has(s))return exact.get(s);for(const[re,f]of forms){
 /* names in a row: only when the game itself wrote some of them */
 const people=s=>{const L=s.split(', ');return L.length>1&&L.length<7&&L.every(x=>x.length<=14)&&L.some(x=>/^(You|Bot \d)$/.test(x))?L.map(who).join('، '):null};
 /* the voice check in the menu: "Name: how the connection is" */
-const HOW={'connected, but this phone blocked the sound. Tap the table once.':'جڑ گئے، مگر اس فون نے آواز روک دی ہے۔ میز کو ایک بار چھوئیں۔','connected, muted':'جڑ گئے، مائیک بند ہے','connected, but no sound is arriving':'جڑ گئے، مگر آواز نہیں آ رہی','connected, you should hear them':'جڑ گئے، آپ کو آواز آنی چاہیے','connected, quiet now':'جڑ گئے، ابھی خاموش ہیں',connecting:'جڑ رہے ہیں'};
+const HOW={'connected, but this phone blocked the sound. Tap the table once.':'جڑ گئے، مگر اس فون نے آواز روک دی ہے۔ میز کو ایک بار چھوئیں۔','connected through the table, a little late':'میز کے ذریعے جڑ گئے، آواز ذرا دیر سے آئے گی','connected through the table, quiet now':'میز کے ذریعے جڑ گئے، ابھی خاموش ہیں','connected, muted':'جڑ گئے، مائیک بند ہے','connected, but no sound is arriving':'جڑ گئے، مگر آواز نہیں آ رہی','connected, you should hear them':'جڑ گئے، آپ کو آواز آنی چاہیے','connected, quiet now':'جڑ گئے، ابھی خاموش ہیں',connecting:'جڑ رہے ہیں'};
 function voiceRow(s){const m=/^(.{1,16}?): (has an old version of the game\. Ask them to refresh the page\. For now: )?(connect.+|cannot connect.+)$/.exec(s);if(!m)return null;let r=m[3],end='';for(const[a,b]of[['. They can hear you.','۔ انہیں آپ کی آواز آ رہی ہے۔'],['. They cannot hear you yet.','۔ انہیں ابھی آپ کی آواز نہیں آ رہی۔']])if(r.endsWith(a)){r=r.slice(0,-a.length);end=b}
  const t=/^(.*), through (.{1,16})$/.exec(r);if(t){r=t[1];end='، '+who(t[2])+' کے ذریعے'+end}const f=/^cannot connect \(tried (\d+) times?\)\. Try Wi-Fi\.$/.exec(r),u=f?`نہیں جڑ سکے (${f[1]} بار کوشش کی)۔ وائی فائی آزمائیں۔`:HOW[r];return u&&who(m[1])+': '+(m[2]?'ان کے پاس گیم کا پرانا ورژن ہے۔ انہیں پیج تازہ کرنے کو کہیں۔ فی الحال: ':'')+u+end}
 /* a line may hold several sentences, one after the other */
@@ -785,7 +788,7 @@ safe-buffer/index.js:
 /* Online table without accounts. Every page keeps a copy of the table and swaps
    encrypted updates through two public message relays; the newest update wins. */
 function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry; quiet: rely on what the relays keep, do not repeat everything to each newcomer */
- const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
+ const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[],beamSubs=[];let key,topic,ready=false,chain=Promise.resolve();
  const uid=Math.random().toString(36).slice(2,10),b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const snap=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>docs[p]?.d,metadata:{fromCache:!ready,hasPendingWrites:false}});
  const tell=p=>{if(!ready)return;for(const s of docSubs)if(!p||s.p===p)s.f(snap(s.p));for(const s of colSubs)if(!p||p.startsWith(s.p+'/'))s.f({docs:Object.keys(docs).filter(k=>k.startsWith(s.p+'/')).map(snap),metadata:{fromCache:false}})};
@@ -804,13 +807,15 @@ function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry
   docs[o.p]={n:o.n,by:o.by,d:o.d};tell(o.p);
   /* pass it on to a relay that has not carried it, for players who reach only that one */
   setTimeout(async()=>{for(const l of links)if(l.connected&&l.seen[o.p]!==ver(o.p))l.publish(topic+'/d/'+slug(o.p),await seal({p:o.p,...docs[o.p]}),{qos:1,retain:true})},80+Math.random()*250)};
+ /* small sealed packets of sound, sent once and never kept */
+ const beamed=async m=>{if(!beamSubs.length||m.length<29)return;try{const u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12)},key,m.slice(12)));for(const f of beamSubs)f(u)}catch{}};
  const start=(async()=>{
   const dig=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
   key=await crypto.subtle.importKey('raw',await dig('rung key '+code),'AES-GCM',false,['encrypt','decrypt']);
   topic='rung6/'+[...await dig('rung topic '+code)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
   for(const r of relays){const l=mqtt.connect(r,{clientId:'rung'+uid,clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});l.seen={};links.push(l);
    l.on('connect',()=>l.subscribe(quiet?.only?topic+'/d/'+slug(quiet.only):topic+'/#',{qos:1},()=>{hello(l);if(!quiet)Object.keys(docs).forEach(send);if(!ready)setTimeout(()=>{if(!ready){ready=true;tell()}},1800);onLink(true)}));
-   l.on('message',(t,m)=>{const s=m.toString();chain=chain.then(()=>take(s,l))});
+   l.on('message',(t,m)=>{if(t===topic+'/a')return beamed(m);const s=m.toString();chain=chain.then(()=>take(s,l))});
    l.on('close',()=>setTimeout(()=>onLink(up()),2500));l.on('error',()=>{})}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const l of links)l.connected?hello(l):l.reconnect()});
  })();
@@ -823,13 +828,45 @@ function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry
   close(){for(const l of links)l.end(true)},
   onSay:f=>saySubs.push(f),
   async say(o){const m=await seal({...o,v:uid+Math.random().toString(36).slice(2,10)});for(const l of links)if(l.connected)l.publish(topic+'/v',m,{qos:1})},
+  onBeam:f=>beamSubs.push(f),
+  async beam(u){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u)),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);/* a slow line drops sound rather than playing it late */for(const l of links)if(l.connected&&!(l.stream?.writableLength>12000))l.publish(topic+'/a',m,{qos:0})},
   collection:p=>({onSnapshot(f){colSubs.push({p,f});if(ready)tell()}})}}
+/* Sound through the table's own connection, for phones that cannot reach each other directly.
+   Only spoken parts are sent, in packets of about 160 ms: Opus where the browser can, otherwise a simple 4 bit code that every browser can do. */
+const ADP=(()=>{const S=[7];while(S.length<89)S.push(Math.min(32767,Math.max(S.at(-1)+1,Math.round(S.at(-1)*1.1))));const T=[-1,-1,-1,-1,2,4,6,8],lim=(x,a,b)=>x<a?a:x>b?b:x;
+ const step=(s,c)=>{const q=S[s.i];let d=q>>3;if(c&4)d+=q;if(c&2)d+=q>>1;if(c&1)d+=q>>2;s.p=lim(s.p+(c&8?-d:d),-32768,32767);s.i=lim(s.i+T[c&7],0,88);return s.p};
+ return{pack(f,s){const u=new Uint8Array(3+(f.length>>1));u[0]=s.p&255;u[1]=s.p>>8&255;u[2]=s.i;for(let k=0;k<f.length;k++){let d=Math.round(lim(f[k],-1,1)*32767)-s.p,c=0,q=S[s.i];if(d<0){c=8;d=-d}if(d>=q){c|=4;d-=q}if(d>=q>>1){c|=2;d-=q>>1}if(d>=q>>2)c|=1;step(s,c);u[3+(k>>1)]|=k&1?c<<4:c}return u},
+  open(u){const s={p:(u[0]|u[1]<<8)<<16>>16,i:Math.min(88,u[2])},f=new Float32Array((u.length-3)*2);for(let k=0;k<f.length;k++)f[k]=step(s,u[3+(k>>1)]>>(k&1?4:0)&15)/32768;return f}}})();
+function openFar(table,id,heard){
+ let ctx=null,src=null,node=null,stream=null,enc=null,opus=null,mode='',seq=0,box=[],loudTill=0,before=null,rest=new Float32Array(0),st={p:0,i:0},asked=0;const ears={},te=new TextEncoder(),td=new TextDecoder();
+ const can=(async()=>{try{const c={codec:'opus',sampleRate:16000,numberOfChannels:1};return!!(window.AudioDecoder&&window.AudioEncoder&&!window.NO_OPUS&&(await AudioEncoder.isConfigSupported({...c,bitrate:16000})).supported&&(await AudioDecoder.isConfigSupported(c)).supported)}catch{return false}})();can.then(x=>opus=x);
+ const wakeUp=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx};
+ const post=parts=>{const n=te.encode(id),u=new Uint8Array(5+n.length+parts.reduce((a,p)=>a+2+p.length,0));u[0]=mode==='o'?1:2;seq=(seq+1)&65535;u[1]=seq>>8;u[2]=seq&255;u[3]=n.length;u.set(n,4);let k=4+n.length;for(const p of parts){u[k]=p.length>>8;u[k+1]=p.length&255;u.set(p,k+2);k+=2+p.length}table.beam(u.slice(0,k)).catch(()=>{})};
+ /* one packet is full: send it if somebody is speaking; the packet just before the first word goes too */
+ const full=p=>{if(performance.now()<loudTill){if(before){post(before);before=null}post(p)}else before=p};
+ const sound=(f,rate)=>{const R=mode==='o'?16000:8000,k=rate/R,all=new Float32Array(rest.length+f.length);all.set(rest);all.set(f,rest.length);const n=Math.floor(all.length/k),o=new Float32Array(n);let e=0;
+  for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=all[j];o[i]=s/(b-a);e+=o[i]*o[i]}rest=all.slice(Math.floor(n*k));if(!n)return;if(Math.sqrt(e/n)>.006)loudTill=performance.now()+700;
+  if(mode==='o'){if(enc?.state!=='configured')return;const d=new AudioData({format:'f32',sampleRate:16000,numberOfFrames:n,numberOfChannels:1,timestamp:asked+=n*1e6/16000,data:o});enc.encode(d);d.close()}
+  else{box.push(...o);while(box.length>=1280)full([ADP.pack(box.splice(0,1280),st)])}};
+ function stop(){if(node){node.port.onmessage=null;node.disconnect()}src?.disconnect();try{enc?.close()}catch{}node=src=enc=stream=before=null;box=[];rest=new Float32Array(0);mode=''}
+ async function start(mic,m){stream=mic;mode=m;const c=wakeUp();try{if(!c.farReady)c.farReady=c.audioWorklet.addModule(URL.createObjectURL(new Blob(["registerProcessor('far',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0][0];if(x){this.b.set(x,this.n);this.n+=x.length;if(this.n>=1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'})));await c.farReady}catch{c.farReady=null;if(stream===mic)stop();return}
+  if(stream!==mic||mode!==m)return;if(m==='o'){let pack=[];enc=new AudioEncoder({output:k=>{const u=new Uint8Array(k.byteLength);k.copyTo(u);pack.push(u);if(pack.length>=8){full(pack);pack=[]}},error:()=>{opus=false;stop()}});enc.configure({codec:'opus',sampleRate:16000,numberOfChannels:1,bitrate:16000})}
+  src=c.createMediaStreamSource(mic);node=new AudioWorkletNode(c,'far',{numberOfOutputs:0});node.port.onmessage=e=>sound(e.data,c.sampleRate);src.connect(node)}
+ const put=(e,f,rate)=>{if(!ctx||!f.length)return;const b=ctx.createBuffer(1,f.length,rate),s=ctx.createBufferSource(),now=ctx.currentTime;b.getChannelData(0).set(f);s.buffer=b;s.connect(ctx.destination);if(e.next<now)e.next=now+.22;/* running late: leave out the quiet bits first, then anything, so that the talk stays close to live */const late=e.next-now;if(late>.7||late>.4&&f.every(x=>Math.abs(x)<.02))return;s.start(e.next);e.next+=b.duration};
+ table.onBeam?.(u=>{const n=u[3],k=td.decode(u.subarray(4,4+n)),no=u[1]<<8|u[2];if(k===id||!heard(k,u.length))return;const e=ears[k]||(ears[k]={last:-1,next:0,dec:null,t:0});if(e.last>=0&&((no-e.last)&65535)-1>=32767)return;e.last=no;wakeUp();
+  for(let i=4+n;i+2<=u.length;){const L=u[i]<<8|u[i+1],p=u.slice(i+2,i+2+L);i+=2+L;if(u[0]===2)put(e,ADP.open(p),8000);else try{if(e.dec?.state!=='configured'){e.dec=new AudioDecoder({output:d=>{const f=new Float32Array(d.numberOfFrames);d.copyTo(f,{planeIndex:0,format:'f32-planar'});put(e,f,d.sampleRate);d.close()},error:()=>{e.dec=null}});e.dec.configure({codec:'opus',sampleRate:16000,numberOfChannels:1})}e.dec.decode(new EncodedAudioChunk({type:'key',timestamp:e.t+=20000,data:p}))}catch{e.dec=null}}});
+ return{can,get kind(){return opus?'o':'a'},get asleep(){return!!ctx&&ctx.state!=='running'},wake:()=>ctx&&wakeUp(),forget:k=>{try{ears[k]?.dec?.close()}catch{}delete ears[k]},
+  /* m: '' nobody needs it, 'o' or 'a' */
+  feed(mic,m){if(m===mode&&(mic===stream||!m))return;stop();if(mic&&m)start(mic,m)},close(){stop();for(const k in ears)this.forget(k);ctx?.close().catch(()=>{});ctx=null}}}
+
 /* Voice chat: phones talk directly to each other (WebRTC); the encrypted table
    channel only introduces them. Smaller id calls, the other answers. */
 function openVoice(table,pid,myName,changed){
- const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0;
+ const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0,lostMic=false,getting=false,lock=null;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.TURN||[])],...(window.ICE_ONLY?{iceTransportPolicy:window.ICE_ONLY}:{})};
- const say=o=>table.say({...o,from:id}).catch(()=>{}),here=()=>say({t:'here',pid,muted,name:myName(),can:Object.keys(peers).filter(k=>peers[k].ok),hear:Object.keys(peers).filter(k=>(peers[k].ok||peers[k].via)&&!peers[k].blocked)});
+ const say=o=>table.say({...o,from:id}).catch(()=>{}),far=openFar(table,id,(k,n)=>{const p=peers[k];if(!mic||!p?.tab)return false;p.tabAt=Date.now();p.tabBytes=(p.tabBytes||0)+n;return true}),here=()=>say({t:'here',pid,muted,name:myName(),dec:far.kind,far:Object.keys(peers).filter(k=>peers[k].tab),can:Object.keys(peers).filter(k=>peers[k].ok),hear:Object.keys(peers).filter(k=>(peers[k].ok||peers[k].via||peers[k].tab)&&!peers[k].blocked)});
+ /* who needs my voice through the table */
+ const feed=()=>{const L=Object.values(peers).filter(p=>p.far?.includes(id));far.feed(mic,L.length&&mic?L.every(p=>p.dec==='o')&&far.kind==='o'?'o':'a':'')};
  /* When two phones cannot reach each other, a friend's phone that reaches both passes the voice along.
     helping: voices this phone forwards, keyed "to|src". p.rpc: a forwarded voice arriving here. */
  const helping={};
@@ -849,18 +886,24 @@ function openVoice(table,pid,myName,changed){
   p.rwait=setTimeout(end,20000);pc.ontrack=e=>{p.raudio?.remove();p.raudio=speaker(e.streams[0],e.track);play(p)};
   pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected'){clearTimeout(p.rwait);p.via=m.from;here();changed()}else if(c==='failed'||c==='disconnected')end()};
   try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.rpc===pc)say({t:'ranswer',to:m.from,src:m.src,sid:m.sid,sdp:pc.localDescription.sdp})}catch{end()}}
- const play=p=>{for(const a of[p.audio,p.raudio])if(a)a.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},()=>{if((p.audio||p.raudio)&&!p.blocked){p.blocked=true;changed()}})};
- const nudge=()=>{for(const p of Object.values(peers))if(p.blocked||p.audio?.paused||p.raudio?.paused)play(p)};
+ const play=p=>{for(const a of[p.audio,p.raudio])if(a)a.play().then(()=>{if(p.blocked){p.blocked=false;changed()}},e=>{if(e?.name==='NotAllowedError'&&(a===p.audio||a===p.raudio)&&!p.blocked){p.blocked=true;changed()}})};
+ const nudge=()=>{far.wake();if(lostMic)regain();awake();for(const p of Object.values(peers))if(p.blocked||p.audio?.paused||p.raudio?.paused)play(p)};
  for(const e of['pointerup','keydown'])addEventListener(e,nudge,true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()});
  const hang=p=>{clearTimeout(p.wait);if(p.pc){p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();p.pc=null}p.audio?.remove();p.audio=null;if(p.ok){p.lost=Date.now();const k=Object.keys(peers).find(k=>peers[k]===p);unhelp((a,b)=>a===k||b===k)}p.track=null;p.ok=p.loud=p.blocked=false};
- const drop=k=>{if(peers[k]){hang(peers[k]);unvia(peers[k]);unhelp((a,b)=>a===k||b===k);delete peers[k];changed()}};
+ const drop=k=>{if(peers[k]){hang(peers[k]);unvia(peers[k]);unhelp((a,b)=>a===k||b===k);far.forget(k);delete peers[k];feed();changed()}};
+ /* the screen stays on while talking: many phones cut the sound when it goes dark */
+ const awake=async()=>{if(!mic||lock||document.hidden||!navigator.wakeLock)return;try{lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(!mic){lock.release();lock=null}}catch{lock=null}};
+ const ask=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ /* a phone call or another app can take the microphone away: stay in voice, keep listening, and take it back when it is free */
+ const hold=s=>{const t=s.getAudioTracks()[0];t.enabled=!muted;t.onended=()=>{if(mic===s&&!lostMic){lostMic=true;here();changed();setTimeout(regain,1200)}}};
+ async function regain(){if(!mic||getting)return;getting=true;try{const s=await ask();if(!mic){s.getTracks().forEach(t=>t.stop());return}mic.getTracks().forEach(t=>{t.onended=null;t.stop()});mic=s;lostMic=false;hold(s);const t=s.getAudioTracks()[0];for(const p of Object.values(peers))for(const x of p.pc?.getSenders()||[])x.replaceTrack(t).catch(()=>{});feed();here();changed()}catch{}finally{getting=false}}
  function wire(k){const p=peers[k];hang(p);const pc=p.pc=new RTCPeerConnection(ice);
   for(const t of mic.getTracks())pc.addTrack(t,mic);
   pc.ontrack=e=>{p.track=e.track;p.audio?.remove();p.audio=speaker(e.streams[0],e.track);play(p)};
   const failed=()=>{if(p.pc!==pc)return;hang(p);p.fails=(p.fails||0)+1;changed()};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(p.wait);
-   if(s==='connected'){p.ok=true;p.fails=0;p.lost=0;if(p.rpc){say({t:'unhelp',to:p.via,src:k});unvia(p)}here();changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:30000)};
+   if(s==='connected'){p.ok=p.had=true;p.fails=0;p.lost=0;if(p.rpc){say({t:'unhelp',to:p.via,src:k});unvia(p)}here();changed()}else if(s==='failed')failed();else p.wait=setTimeout(failed,s==='disconnected'?7000:30000)};
   /* addresses found after the introduction was sent follow on their own */
   pc.onicecandidate=e=>{if(e.candidate&&pc.sent)say({t:'ice',to:k,sid:p.sid,c:e.candidate.toJSON()})};p.late=[];
   p.wait=setTimeout(failed,30000);return pc}
@@ -875,28 +918,29 @@ function openVoice(table,pid,myName,changed){
   if(m.t==='unhelp')return unhelp((a,b)=>a===k&&b===m.src);
   if(m.t==='roffer')return viaFriend(m);
   if(m.t==='ranswer'){const o=helping[k+'|'+m.src];if(o&&o.sid===m.sid&&o.pc.signalingState==='have-local-offer')o.pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{});return}
-  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);p.can=Array.isArray(m.can)?m.can:null;p.hear=Array.isArray(m.hear)?m.hear:null;const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
+  if(m.t==='here'){const fresh=!peers[k],p=peers[k]||(peers[k]={});p.seen=Date.now();p.pid=String(m.pid);p.name=String(m.name||'').slice(0,14);p.can=Array.isArray(m.can)?m.can:null;p.hear=Array.isArray(m.hear)?m.hear:null;p.dec=m.dec;p.far=Array.isArray(m.far)?m.far:null;feed();const mu=!!m.muted;if(fresh||p.muted!==mu){p.muted=mu;changed()}
    if(fresh)here();if(id<k&&!p.pc)call(k);return}
   const p=peers[k]||(peers[k]={seen:Date.now(),pid:''});
   if(m.t==='offer'){const pc=wire(k);p.sid=m.sid;try{await pc.setRemoteDescription({type:'offer',sdp:m.sdp});flush(p);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc){pc.sent=true;say({t:'answer',to:k,sid:m.sid,sdp:pc.localDescription.sdp})}}catch{hang(p)}}
   else if(m.t==='answer'&&p.pc&&p.sid===m.sid&&p.pc.signalingState==='have-local-offer')try{await p.pc.setRemoteDescription({type:'answer',sdp:m.sdp});flush(p)}catch{hang(p)}
   else if(m.t==='ice'&&p.pc&&p.sid===m.sid&&m.c){if(p.pc.remoteDescription)p.pc.addIceCandidate(m.c).catch(()=>{});else p.late.push(m.c)}
  });
- const v={peers,get on(){return!!mic},get muted(){return muted},
+ const v={peers,get on(){return!!mic},get muted(){return muted},get lostMic(){return lostMic},
   async join(){
    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw{name:'NoSupport'};
-   mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-   muted=false;mic.getAudioTracks()[0].onended=()=>v.leave();
-   here();beat=setInterval(()=>{here();for(const k in peers)if(Date.now()-peers[k].seen>17000)drop(k);seekHelp()},5000);
-   meter=setInterval(()=>{let c=false;for(const p of Object.values(peers)){let l=0;try{l=(p.via?p.rpc:p.pc)?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel||0}catch{}const b=(p.ok||p.via)&&!p.muted&&l>.02;if(b!==!!p.loud){p.loud=b;c=true}}if(c)changed(true)},250);
+   mic=await ask();muted=lostMic=false;hold(mic);await far.can;awake();
+   here();beat=setInterval(()=>{here();if(lostMic)regain();/* silence on the table's connection is not the end of a call that still works */for(const k in peers)if(Date.now()-peers[k].seen>17000&&!peers[k].ok&&!peers[k].via)drop(k);seekHelp()},5000);
+   meter=setInterval(()=>{let c=false,told=false;const now=Date.now();for(const[k,p]of Object.entries(peers)){
+     /* no direct way after a few seconds: ask for this voice through the table, until a direct way is found */
+     if(p.ok||p.via)p.out=0;else if(!p.out)p.out=now;const tab=!!p.dec&&!!p.out&&now-p.out>(p.had?1000:6000);if(tab!==!!p.tab){p.tab=tab;told=c=true;if(!tab)far.forget(k)}let l=0;try{l=(p.via?p.rpc:p.pc)?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel||0}catch{}const b=p.tab?now-(p.tabAt||0)<450:(p.ok||p.via)&&!p.muted&&l>.02;if(b!==!!p.loud){p.loud=b;c=true}}if(told){here();changed()}else if(c)changed(true)},250);
    changed()},
   /* for the Voice check in the menu */
   async report(){let level=null;const rows=[];
    for(const p of Object.values(peers)){let bytes=0,energy=0;try{const pc=p.via?p.rpc:p.pc;if(pc)for(const s of(await pc.getStats()).values()){if(s.type==='inbound-rtp'&&s.kind==='audio'){bytes=s.bytesReceived||0;energy=s.totalAudioEnergy||0}if(s.type==='media-source'&&s.audioLevel!=null)level=Math.max(level||0,s.audioLevel)}}catch{}
-    const o=p.stat||{bytes,energy};p.stat={bytes,energy};rows.push({old:!!p.pid&&!p.hear,hears:!!p.hear?.includes(id),via:peers[p.via]?.pid,pid:p.pid,name:p.name,ok:p.ok||!!p.via,muted:p.muted,blocked:p.blocked,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
+    const o=p.stat||{bytes,energy};if(p.tab)bytes=p.tabBytes||0;p.stat={bytes,energy};rows.push({old:!!p.pid&&!p.hear,hears:!!p.hear?.includes(id),via:peers[p.via]?.pid,pid:p.pid,name:p.name,ok:p.ok||!!p.via||!!p.tab,tab:!!p.tab,muted:p.muted,blocked:p.blocked||p.tab&&far.asleep,fails:p.fails||0,flowing:bytes>o.bytes,sound:energy-o.energy>1e-5})}
    return{level,rows}},
   mute(){muted=!muted;for(const t of mic.getAudioTracks())t.enabled=!muted;here();changed()},
-  leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);unhelp(()=>true);for(const k in peers){hang(peers[k]);unvia(peers[k]);delete peers[k]}for(const t of mic.getTracks())t.stop();mic=null;changed()}};
+  leave(){if(!mic)return;say({t:'bye'});clearInterval(beat);clearInterval(meter);unhelp(()=>true);for(const k in peers){hang(peers[k]);unvia(peers[k]);delete peers[k]}for(const t of mic.getTracks()){t.onended=null;t.stop()}mic=null;lostMic=false;far.close();lock?.release().catch(()=>{});lock=null;changed()}};
  addEventListener('pagehide',()=>v.leave());
  return v}
 </script>
@@ -1285,19 +1329,19 @@ let offline=false,voice=null,woke=false;
 const MIC=off=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>${off?'<path d="M4 3l16 18" stroke-width="3"/>':''}</svg>`;
 function paintVoice(){
  const show=mode==='online'&&!!voice,on=show&&voice.on;$('voice').hidden=!show;$('vEnd').hidden=!on;
- const h=on?MIC(voice.muted)+(voice.muted?'Muted':'Mic on'):MIC()+'Voice';if($('vMic').dataset.h!==h){$('vMic').innerHTML=h;$('vMic').dataset.h=h}
+ const h=on?MIC(voice.muted)+(voice.lostMic?'No mic':voice.muted?'Muted':'Mic on'):MIC()+'Voice';if($('vMic').dataset.h!==h){$('vMic').innerHTML=h;$('vMic').dataset.h=h}
  $('vMic').classList.toggle('live',on&&!voice.muted);$('vMic').setAttribute('aria-label',on?(voice.muted?'Unmute your microphone':'Mute your microphone'):'Join voice chat');
  document.querySelectorAll('.seat .mic').forEach(x=>x.remove());const extra=on?Object.values(voice.peers).filter(p=>!seats.some(s=>s.id===p.pid)).map(p=>p.name||'A guest'):[];$('crowd').hidden=!extra.length;$('crowd').textContent=extra.length?'Watching, in voice: '+extra.join(', '):'';if(!on)return;
  for(const el of document.querySelectorAll('.seat[data-i]')){const i=+el.dataset.i,s=seats[i];if(!s.id)continue;
   const p=s.id===me?{ok:true,muted:voice.muted}:Object.values(voice.peers).find(p=>p.pid===s.id);if(!p)continue;
-  const b=document.createElement('span');b.className='mic'+(p.muted?' off':'')+(p.ok||p.via?'':' wait')+(p.loud?' loud':'');b.innerHTML=MIC(p.muted);b.setAttribute('role','img');b.setAttribute('aria-label',p.muted?'Muted':p.ok||p.via?'In voice chat':'Connecting to voice');el.append(b)}}
+  const b=document.createElement('span');b.className='mic'+(p.muted?' off':'')+(p.ok||p.via||p.tab?'':' wait')+(p.loud?' loud':'');b.innerHTML=MIC(p.muted);b.setAttribute('role','img');b.setAttribute('aria-label',p.muted?'Muted':p.ok||p.via||p.tab?'In voice chat':'Connecting to voice');el.append(b)}}
 $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=true;
- try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
+ try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bb8beda95a')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='518e89e92a')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -1306,9 +1350,9 @@ async function voiceCheck(){
  if(!voice)out.push('Join the online table first.');
  else if(!voice.on)out.push('You are not in voice. Close this menu and tap Voice.');
  else{const r=await voice.report(),nameOf=p=>seats?.find(s=>s.id===p.pid)?.name||p.name||'A player';
-  out.push('Your microphone: '+(voice.muted?'muted':r.level==null?'on, waiting for someone to join':r.level>.004?'working, it hears you':'on, but silent. Say something.'));
+  out.push('Your microphone: '+(voice.lostMic?'taken by a call or another app. It comes back by itself when it is free.':voice.muted?'muted':r.level==null?'on, waiting for someone to join':r.level>.004?'working, it hears you':'on, but silent. Say something.'));
   if(!r.rows.length)out.push('No one else is in voice yet. Each player must tap Voice.');
-  for(const p of r.rows)out.push(nameOf(p)+': '+(p.old?'has an old version of the game. Ask them to refresh the page. For now: ':'')+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:'')+(p.ok&&!p.old?(p.hears?'. They can hear you.':'. They cannot hear you yet.'):''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
+  for(const p of r.rows)out.push(nameOf(p)+': '+(p.old?'has an old version of the game. Ask them to refresh the page. For now: ':'')+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':p.tab?(p.flowing?'connected through the table, a little late':'connected through the table, quiet now'):!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:'')+(p.ok&&!p.old?(p.hears?'. They can hear you.':'. They cannot hear you yet.'):''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
  $('vCheck').replaceChildren(...out.map(t=>{const d=document.createElement('div');d.className='row';d.textContent=t;return d}))}
 $('menuBtn').addEventListener('click',()=>{voiceCheck();clearInterval(checking);checking=setInterval(()=>$('menu').open?voiceCheck():clearInterval(checking),1500)});
 $('vEnd').onclick=()=>{voice.leave();msg='';render()};
@@ -1584,7 +1628,7 @@ render();
  if(!window.crypto?.subtle){msg='Online play needs a web address that starts with https. You can still play alone.';render();return}
  const got=()=>{if(solo()||!server||!live.seats)return;clearTimeout(slow);if(mode==='wait'){mode='online';msg=''}seats=live.seats;if(!busy)game=server;render()};
  db=openTable(code,window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],up=>{if(offline!==!up){offline=!up;render()}});
- voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
+ voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via&&!p.tab);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me,db);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);

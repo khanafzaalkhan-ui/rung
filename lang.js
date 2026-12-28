@@ -213,6 +213,9 @@ The bot is playing for you. Tap anywhere to take over again.|آپ کی جگہ ب
 Voice|وائس
 Mic on|مائیک آن
 Muted|مائیک بند
+No mic|مائیک نہیں
+Your microphone: taken by a call or another app. It comes back by itself when it is free.|آپ کا مائیک: کسی کال یا دوسری ایپ کے پاس ہے۔ خالی ہوتے ہی خود واپس آ جائے گا۔
+The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.|مائیک کی اجازت نہیں ہے۔ فون کی سیٹنگ میں Apps، پھر Online Baithak، پھر Permissions کھولیں، Microphone کی اجازت دیں، پھر "وائس" دوبارہ دبائیں۔
 Leave|چھوڑیں
 Leave voice chat|وائس چیٹ چھوڑیں
 Join voice chat|وائس چیٹ میں آئیں
@@ -532,7 +535,7 @@ function phrase(s){if(exact.has(s))return exact.get(s);for(const[re,f]of forms){
 /* names in a row: only when the game itself wrote some of them */
 const people=s=>{const L=s.split(', ');return L.length>1&&L.length<7&&L.every(x=>x.length<=14)&&L.some(x=>/^(You|Bot \d)$/.test(x))?L.map(who).join('، '):null};
 /* the voice check in the menu: "Name: how the connection is" */
-const HOW={'connected, but this phone blocked the sound. Tap the table once.':'جڑ گئے، مگر اس فون نے آواز روک دی ہے۔ میز کو ایک بار چھوئیں۔','connected, muted':'جڑ گئے، مائیک بند ہے','connected, but no sound is arriving':'جڑ گئے، مگر آواز نہیں آ رہی','connected, you should hear them':'جڑ گئے، آپ کو آواز آنی چاہیے','connected, quiet now':'جڑ گئے، ابھی خاموش ہیں',connecting:'جڑ رہے ہیں'};
+const HOW={'connected, but this phone blocked the sound. Tap the table once.':'جڑ گئے، مگر اس فون نے آواز روک دی ہے۔ میز کو ایک بار چھوئیں۔','connected through the table, a little late':'میز کے ذریعے جڑ گئے، آواز ذرا دیر سے آئے گی','connected through the table, quiet now':'میز کے ذریعے جڑ گئے، ابھی خاموش ہیں','connected, muted':'جڑ گئے، مائیک بند ہے','connected, but no sound is arriving':'جڑ گئے، مگر آواز نہیں آ رہی','connected, you should hear them':'جڑ گئے، آپ کو آواز آنی چاہیے','connected, quiet now':'جڑ گئے، ابھی خاموش ہیں',connecting:'جڑ رہے ہیں'};
 function voiceRow(s){const m=/^(.{1,16}?): (has an old version of the game\. Ask them to refresh the page\. For now: )?(connect.+|cannot connect.+)$/.exec(s);if(!m)return null;let r=m[3],end='';for(const[a,b]of[['. They can hear you.','۔ انہیں آپ کی آواز آ رہی ہے۔'],['. They cannot hear you yet.','۔ انہیں ابھی آپ کی آواز نہیں آ رہی۔']])if(r.endsWith(a)){r=r.slice(0,-a.length);end=b}
  const t=/^(.*), through (.{1,16})$/.exec(r);if(t){r=t[1];end='، '+who(t[2])+' کے ذریعے'+end}const f=/^cannot connect \(tried (\d+) times?\)\. Try Wi-Fi\.$/.exec(r),u=f?`نہیں جڑ سکے (${f[1]} بار کوشش کی)۔ وائی فائی آزمائیں۔`:HOW[r];return u&&who(m[1])+': '+(m[2]?'ان کے پاس گیم کا پرانا ورژن ہے۔ انہیں پیج تازہ کرنے کو کہیں۔ فی الحال: ':'')+u+end}
 /* a line may hold several sentences, one after the other */

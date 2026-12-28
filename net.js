@@ -1,7 +1,7 @@
 /* Online table without accounts. Every page keeps a copy of the table and swaps
    encrypted updates through two public message relays; the newest update wins. */
 function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry; quiet: rely on what the relays keep, do not repeat everything to each newcomer */
- const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
+ const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[],beamSubs=[];let key,topic,ready=false,chain=Promise.resolve();
  const uid=Math.random().toString(36).slice(2,10),b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const snap=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>docs[p]?.d,metadata:{fromCache:!ready,hasPendingWrites:false}});
  const tell=p=>{if(!ready)return;for(const s of docSubs)if(!p||s.p===p)s.f(snap(s.p));for(const s of colSubs)if(!p||p.startsWith(s.p+'/'))s.f({docs:Object.keys(docs).filter(k=>k.startsWith(s.p+'/')).map(snap),metadata:{fromCache:false}})};
@@ -20,13 +20,15 @@ function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry
   docs[o.p]={n:o.n,by:o.by,d:o.d};tell(o.p);
   /* pass it on to a relay that has not carried it, for players who reach only that one */
   setTimeout(async()=>{for(const l of links)if(l.connected&&l.seen[o.p]!==ver(o.p))l.publish(topic+'/d/'+slug(o.p),await seal({p:o.p,...docs[o.p]}),{qos:1,retain:true})},80+Math.random()*250)};
+ /* small sealed packets of sound, sent once and never kept */
+ const beamed=async m=>{if(!beamSubs.length||m.length<29)return;try{const u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12)},key,m.slice(12)));for(const f of beamSubs)f(u)}catch{}};
  const start=(async()=>{
   const dig=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
   key=await crypto.subtle.importKey('raw',await dig('rung key '+code),'AES-GCM',false,['encrypt','decrypt']);
   topic='rung6/'+[...await dig('rung topic '+code)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
   for(const r of relays){const l=mqtt.connect(r,{clientId:'rung'+uid,clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});l.seen={};links.push(l);
    l.on('connect',()=>l.subscribe(quiet?.only?topic+'/d/'+slug(quiet.only):topic+'/#',{qos:1},()=>{hello(l);if(!quiet)Object.keys(docs).forEach(send);if(!ready)setTimeout(()=>{if(!ready){ready=true;tell()}},1800);onLink(true)}));
-   l.on('message',(t,m)=>{const s=m.toString();chain=chain.then(()=>take(s,l))});
+   l.on('message',(t,m)=>{if(t===topic+'/a')return beamed(m);const s=m.toString();chain=chain.then(()=>take(s,l))});
    l.on('close',()=>setTimeout(()=>onLink(up()),2500));l.on('error',()=>{})}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const l of links)l.connected?hello(l):l.reconnect()});
  })();
@@ -39,4 +41,6 @@ function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry
   close(){for(const l of links)l.end(true)},
   onSay:f=>saySubs.push(f),
   async say(o){const m=await seal({...o,v:uid+Math.random().toString(36).slice(2,10)});for(const l of links)if(l.connected)l.publish(topic+'/v',m,{qos:1})},
+  onBeam:f=>beamSubs.push(f),
+  async beam(u){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u)),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);/* a slow line drops sound rather than playing it late */for(const l of links)if(l.connected&&!(l.stream?.writableLength>12000))l.publish(topic+'/a',m,{qos:0})},
   collection:p=>({onSnapshot(f){colSubs.push({p,f});if(ready)tell()}})}}
