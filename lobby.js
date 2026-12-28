@@ -78,4 +78,4 @@ function oneSeat(code,me,db){
    if(pick===2){d.remove();return false}
    b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
 /* which game a table code is for; the 6 Baaz page does not load the other games */
-function whichTable(c){const m=/^z([rthblxc])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',l:'Ludo',x:'Tic Tac Toe',c:'Chess'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
+function whichTable(c){const m=/^z([rthbklxc])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
