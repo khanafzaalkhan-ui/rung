@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='3c03ed11e2')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0aa7a52bab')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -79,7 +79,9 @@ async function sit(i){
  busy=false;render()}
 async function free(i){try{await seatRef(i).set({id:'',name:''})}catch{}render()}
 function reset(){talkPrev=bubble=want=trickShow=null;roundSeen=null;laidSeen='';msg='';timerKey='';sel.clear()}
-function goSolo(){mode='solo';reset();roundSeen=0;seats=NOBODY();seats[0]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
+/* alone against bots: the seat already taken at the table is kept; in Ludo a colour is chosen first if there is none */
+let hue=false;
+function goSolo(i){if(i==null){i=!solo()&&seats?mine():-1;if(i<0&&K==='l'){hue=true;return render()}}hue=false;mode='solo';reset();roundSeen=0;seats=NOBODY();seats[Math.max(i,0)]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
 function goOnline(){mode='wait';reset();game=server;seats=live.seats;if(game&&seats)mode='online';render()}
 
 /* Quiet players: after 60 seconds on their turn a bot plays for them until they touch the page. */
@@ -227,12 +229,12 @@ function handHtml(g,m,dealing){
 
 /* board games: the board has its own place, redrawn only when it changes, so moves can glide */
 let boardHtml='',vSeen=0,stepping=false;
-const ctx=()=>{const g=game,m=mine();return{m,base:m<0?0:m,my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
+const ctx=()=>{const g=game,m=mine();return{m,base:m<0||K==='l'?0:m,my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
 function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');vSeen=k}}
  const show=g||(paintBoard.blank=paintBoard.blank||E.deal({v:0,dealer:N-1,next:N-1},Math.random,N)),h=W.view(show,g?ctx():{m:-1,base:0,my:false,nm,are,fresh:false});if(h!==boardHtml){boardHtml=h;$('board').innerHTML=h}}
 
 function render(){
- const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
+ const m=mine(),base=m<0||K==='l'?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase!=='over'&&g.v===g.round&&!BD)dealShow(base);roundSeen=r;watch(base);talk();
   const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over';
@@ -263,7 +265,8 @@ function render(){
  $('table').innerHTML=h;
 
  let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=!(on&&!solo()&&(lobby||m<0));
- if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
+ if(hue&&!solo()){st='Choose your colour';act=[...Array(N).keys()].map(i=>`<button class="hue" data-hue="${i}" style="--c:${W.hue(i,N)}">${LNAME[QUAD[N][i]]}</button>`).join('')+'<button data-hue="no">Back</button>'}
+ else if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
  else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-do="home">Main menu</button>'}
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=are(g.dealer,'are','is')+' dealing the cards';
@@ -294,7 +297,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();
  if(BD&&(d.cell!=null||d.go)){if(m>=0&&g?.phase==='play')W.tap(d.cell??d.go,g,m,wish,()=>{render()});return}
  if(d.opt){const[k,v]=d.opt.split('-');if(g&&(g.phase==='lobby'||g.phase==='over'))commit({...g,v:g.v+1,opts:{...g.opts,[k]:v==='1'},moved:null,hit:null,shown:null});return}
- if(d.sit)sit(+d.sit);else if(d.free)free(+d.free);else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
+ if(d.hue){if(d.hue==='no'){hue=false;render()}else goSolo(+d.hue);return}
+ if(d.sit){hue=false;sit(+d.sit)}else if(d.free)free(+d.free);else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
  else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&next(g)===m))deal()}
  else if(d.call&&g.phase==='rung'&&g.turn===m)commit(E.choose(g,d.call));
  else if(d.c&&m>=0&&g.phase==='play'){if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
