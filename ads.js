@@ -1,9 +1,10 @@
 /* Ad places: the wooden signboard on the main page, the middle of every card table, and the sign on every board game.
    To add an ad: put its carved picture (880 by 352, see-through) in the site and add a line here. */
+const OWNERWA=t=>'https://wa.me/923465326208?text='+encodeURIComponent(t);
 const ADS=[
- {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat'},
+ {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat',link:OWNERWA('Assalam o Alaikum! I saw the Chai Chhat ad on Online Baithak.')},
  {id:'shahjahan',name:'Shah Jahan Tourism',img:'ad-shahjahan.webp',small:'ad-shahjahan-s.webp',alt:'Shah Jahan Tourism. Travel the world with us'},
- {id:'space',name:'Your ad here',img:'ad-space.webp',small:'ad-space-s.webp',alt:'Your ad can be here. WhatsApp 0346 5326208, Online Baithak',link:'https://wa.me/923465326208?text='+encodeURIComponent('Assalam o Alaikum! I want to put my ad on Online Baithak.')}];
+ {id:'space',name:'Your ad here',img:'ad-space.webp',small:'ad-space-s.webp',alt:'Your ad can be here. WhatsApp 0346 5326208, Online Baithak',link:OWNERWA('Assalam o Alaikum! I want to put my ad on Online Baithak.')}];
 /* each table draws its own ad, a new one every round, and everyone at the table sees the same one */
 function adFor(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return ADS[(h>>>0)%ADS.length]}
 let adNow=ADS[0],adSeed='';const adCount=(id,place)=>{if(typeof account!=='undefined')account.ad(id,place)};
