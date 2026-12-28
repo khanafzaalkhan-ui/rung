@@ -11,7 +11,7 @@ const code=location.hash.slice(1),T=tableOf(code);
 if(!T||T.key==='6'){location.replace(T?'index.html#'+code:'home.html');throw new Error('Opening the right page')}
 addEventListener('hashchange',()=>location.reload());rememberTable(code);
 const K=T.key,BD=!!T.board,N=T.n,E=BD?{l:Ludo,x:Tic,c:Knight}[K]:T.E,W=BD?{l:LudoView,x:TicView,c:ChessView}[K]:null,RUNG=K==='r'||K==='t',mod=n=>((n%N)+N)%N,TOTAL=K==='t'?51:52;
-if(BD)document.body.classList.add('bd');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'5 minutes':'60 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
+if(BD)document.body.classList.add('bd');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'5 minutes':'30 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
 const link=new URL('./',location.href).href+'#'+code;
 $('wa').href='https://wa.me/?text='+encodeURIComponent(`Come and play ${T.name} with us on Online Baithak: ${link}`);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{msg=link;render()}setTimeout(()=>$('copy').textContent='Copy link',2500)};
@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0aa7a52bab')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='55d8e3f058')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -84,8 +84,8 @@ let hue=false;
 function goSolo(i){if(i==null){i=!solo()&&seats?mine():-1;if(i<0&&K==='l'){hue=true;return render()}}hue=false;mode='solo';reset();roundSeen=0;seats=NOBODY();seats[Math.max(i,0)]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
 function goOnline(){mode='wait';reset();game=server;seats=live.seats;if(game&&seats)mode='online';render()}
 
-/* Quiet players: after 60 seconds on their turn a bot plays for them until they touch the page. */
-const IDLE=window.IDLE_MS||T.idle||60000;let nagged=-1,seenV=-1,seenAt=0,marking=false;
+/* Quiet players: after 30 seconds on their turn a bot plays for them until they touch the page. */
+const IDLE=window.IDLE_MS||T.idle||30000;let nagged=-1,seenV=-1,seenAt=0,marking=false;
 async function setAway(i,away){if(marking||!seats[i]?.id)return;marking=true;try{await seatRef(i).set({id:seats[i].id,name:seats[i].name,away})}catch{}marking=false}
 function wake(){const m=mode==='online'&&seats?mine():-1;if(m>=0&&seats[m].away)setAway(m,false)}
 for(const e of['pointerdown','keydown'])addEventListener(e,wake,true);
@@ -95,8 +95,8 @@ function clock(){
  if(game.v!==seenV){seenV=game.v;seenAt=Date.now()}
  const a=actor(game),m=mine();if(!active(a)||!seats.some((s,i)=>i!==a&&active(i))){seenAt=Date.now();return}
  const left=Math.ceil((seenAt+IDLE-Date.now())/1000);
- if(left===20&&IDLE>=40000&&nagged!==game.v){nagged=game.v;const b=seats.findIndex((s,i)=>i!==a&&isBot(i));if(b>=0){speak(b,'slow',0,true);render()}}
- if(left<=20){const el=document.querySelector(`.seat[data-i="${a}"]`);if(el){const s=document.createElement('span');s.className='clock';s.textContent=Math.max(left,0);el.append(s)}}
+ if(left===15&&IDLE>=25000&&nagged!==game.v){nagged=game.v;const b=seats.findIndex((s,i)=>i!==a&&isBot(i));if(b>=0){speak(b,'slow',0,true);render()}}
+ if(left<=(T.idle?20:15)){const el=document.querySelector(`.seat[data-i="${a}"]`);if(el){const s=document.createElement('span');s.className='clock';s.textContent=Math.max(left,0);el.append(s)}}
  if(m>=0&&m!==a&&active(m)&&left<=-4*seats.filter((s,i)=>i!==a&&active(i)&&i<m).length)setAway(a,true)}
 setInterval(clock,1000);
 function drive(){
@@ -318,7 +318,7 @@ addEventListener('resize',()=>render());render();
  voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();if(Object.values(voice.peers).some(p=>p.blocked)){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);
   if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{const d=s.exists?s.data():null;server=d&&d.phase&&(d.phase==='lobby'||(d.n===N&&(BD?!d.hands&&d.round>0&&(K!=='l'||Array.isArray(d.dice)):d.hands?.length===N)))?d:{...EMPTY,v:d?.v||0};got()});
- db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
+ db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me);
  pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
  listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),ids:seats.filter(s=>s.id).map(s=>s.id),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
