@@ -504,7 +504,7 @@ function banter(key,g,p,sound){const L=moment(key,g,p);if(!L.length||document.hi
    To add an ad: put its carved picture (880 by 352, see-through) in the site and add a line here. */
 const OWNERWA=t=>'https://wa.me/923465326208?text='+encodeURIComponent(t);
 const ADS=[
- {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat',link:OWNERWA('Assalam o Alaikum! I saw the Chai Chhat ad on Online Baithak.')},
+ {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat'},
  {id:'shahjahan',name:'Shah Jahan Tourism',img:'ad-shahjahan.webp',small:'ad-shahjahan-s.webp',alt:'Shah Jahan Tourism. Travel the world with us'},
  {id:'space',name:'Your ad here',img:'ad-space.webp',small:'ad-space-s.webp',alt:'Your ad can be here. WhatsApp 0346 5326208, Online Baithak',link:OWNERWA('Assalam o Alaikum! I want to put my ad on Online Baithak.')}];
 /* each table draws its own ad, a new one every round, and everyone at the table sees the same one */
@@ -607,7 +607,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='45f8bd4ad6')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='3c03ed11e2')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

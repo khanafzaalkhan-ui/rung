@@ -2,7 +2,7 @@
    To add an ad: put its carved picture (880 by 352, see-through) in the site and add a line here. */
 const OWNERWA=t=>'https://wa.me/923465326208?text='+encodeURIComponent(t);
 const ADS=[
- {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat',link:OWNERWA('Assalam o Alaikum! I saw the Chai Chhat ad on Online Baithak.')},
+ {id:'chhat',name:'چائے چھت',img:'carved.webp',alt:'چائے چھت, Chai Chhat'},
  {id:'shahjahan',name:'Shah Jahan Tourism',img:'ad-shahjahan.webp',small:'ad-shahjahan-s.webp',alt:'Shah Jahan Tourism. Travel the world with us'},
  {id:'space',name:'Your ad here',img:'ad-space.webp',small:'ad-space-s.webp',alt:'Your ad can be here. WhatsApp 0346 5326208, Online Baithak',link:OWNERWA('Assalam o Alaikum! I want to put my ad on Online Baithak.')}];
 /* each table draws its own ad, a new one every round, and everyone at the table sees the same one */
