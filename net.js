@@ -1,7 +1,7 @@
 /* Online table without accounts. Every page keeps a copy of the table and swaps
    encrypted updates through two public message relays; the newest update wins. */
 function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays keep, do not repeat everything to each newcomer */
- const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
+ const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
  const uid=Math.random().toString(36).slice(2,10),b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const snap=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>docs[p]?.d,metadata:{fromCache:!ready,hasPendingWrites:false}});
  const tell=p=>{if(!ready)return;for(const s of docSubs)if(!p||s.p===p)s.f(snap(s.p));for(const s of colSubs)if(!p||p.startsWith(s.p+'/'))s.f({docs:Object.keys(docs).filter(k=>k.startsWith(s.p+'/')).map(snap),metadata:{fromCache:false}})};
@@ -31,11 +31,11 @@ function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const l of links)l.connected?hello(l):l.reconnect()});
  })();
  const doc=p=>({get:async()=>snap(p),
-  async set(d){if(!up())throw{code:'unavailable'};docs[p]={n:(docs[p]?.n||0)+1,by:uid,d};tell(p);await send(p)},
+  async set(d){if(!up())throw{code:'unavailable'};docs[p]={n:Math.max(docs[p]?.n||0,gone[p]||0)+1,by:uid,d};tell(p);await send(p)},
   async acquire(){return{acquired:up()}},
   onSnapshot(f){docSubs.push({p,f});if(ready)f(snap(p))}});
  return{start,doc,
-  forget(p){delete docs[p];for(const l of links)if(l.connected)l.publish(topic+'/d/'+slug(p),'',{qos:1,retain:true})},
+  forget(p){gone[p]=Math.max(gone[p]||0,docs[p]?.n||0);delete docs[p];for(const l of links)if(l.connected)l.publish(topic+'/d/'+slug(p),'',{qos:1,retain:true})},
   close(){for(const l of links)l.end(true)},
   onSay:f=>saySubs.push(f),
   async say(o){const m=await seal({...o,v:uid+Math.random().toString(36).slice(2,10)});for(const l of links)if(l.connected)l.publish(topic+'/v',m,{qos:1})},

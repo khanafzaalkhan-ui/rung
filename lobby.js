@@ -2,17 +2,24 @@
 const LOBBY='sixbaazpubliclobby01',BROKERS=()=>window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const keep={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 function rememberTable(code){keep.set('baaz-recent',[{code,at:Date.now()},...(keep.get('baaz-recent')||[]).filter(x=>x.code!==code)].slice(0,6))}
-/* state() gives {lead, seated, names, playing}. The first seated player's phone writes the note; another steps in if it does not. */
+/* Hidden tables tell only the owner: the note is locked with the owner's public key, so nobody else can read it. */
+const EYES={"kty": "EC", "crv": "P-256", "x": "aKLTiz0bg6CC8bSVsT90nkMlD-tw9C0yBHpP8Vz6jjk", "y": "EveiNrJJ1IS6wX-XyFqez2c7SUu1_OvnIhjtN-uG1dw"},b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function forOwner(o){const w={name:'ECDH',namedCurve:'P-256'},k=await crypto.subtle.generateKey(w,true,['deriveKey']),pub=await crypto.subtle.importKey('jwk',EYES,w,false,[]),key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ return{e:b64(await crypto.subtle.exportKey('raw',k.publicKey)),iv:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),at:o.at}}
+async function hiddenId(code){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz hidden '+code)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
- let listed=false,known=false,lobby=null,note=null,ready=false,was=false,last='',late=0;const info=db.doc('info/main');
- const facts=()=>{const s=state();if(!s)return null;if(s.lead||s.names.length&&s.mine)was=true;return s};
- const write=()=>{const s=facts();if(!s||!ready||!was&&!s.mine)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now()};lobby.doc('open/'+code).set(n).catch(()=>{})};
- const same=()=>{const s=facts(),n=note;return !s||n&&n.listed===listed&&n.playing===!!s.playing&&JSON.stringify(n.names)===JSON.stringify(s.names)&&Date.now()-n.at<90000};
- const check=()=>{if(!ready||same())return;clearTimeout(late);const s=facts();if(s.lead||!s.names.length)write();else late=setTimeout(()=>{if(!same())write()},2500)};
- const open=()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.doc('open/'+code).onSnapshot(d=>{note=d.exists?d.data():null;ready=true;check()});setInterval(check,15000)};
+ let listed=false,shown=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main');
+ const path=()=>listed?'open/'+code:'priv/'+id;
+ const write=async()=>{const s=state();if(!s||!ready)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now()};at=n.at;
+  try{const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
+   await lobby.doc(p).set(l?n:await forOwner(n))}catch{at=0}};
+ /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
+ const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
+ const open=async()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);id=await hiddenId(code);let n=0;for(const p of['open/'+code,'priv/'+id])lobby.doc(p).onSnapshot(d=>{if(p[0]==='o'&&d.exists&&d.data().listed)shown=true;if(d.exists&&typeof d.data().at==='number')at=Math.max(at,Math.min(d.data().at,Date.now()));if(!ready&&++n===2){ready=true;check(Date.now())}});setInterval(()=>{if(Date.now()-at>80000)check(Date.now()-80000)},15000)};
  info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed}).catch(()=>{});return}
-  const before=listed;known=true;listed=!!(s.exists&&s.data().listed);if(listed)open();if(before!==listed)check();changed()});
- return{get listed(){return listed},get known(){return known},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){const k=JSON.stringify(state());if(k!==last){last=k;check()}}}}
+  const before=listed;listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
+ return{get listed(){return listed},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){const k=JSON.stringify(state());if(k!==last){last=k;check(Date.now())}}}}
 
 /* Orders from the owner are signed, so every phone can tell them from a fake one. */
 const OWNER={"kty": "EC", "crv": "P-256", "x": "bPnROIJvfcxh9Am6o7V0yWp4__Wcv0aX3H0eACGnkjM", "y": "h5MYfQhXa_cPJ7FI9EVhXbYVsaBF2lWlarS8-AqFMb8"},orderText=o=>['6baaz',o.code,o.closed?1:0,(o.out||[]).join(','),o.at].join('|');

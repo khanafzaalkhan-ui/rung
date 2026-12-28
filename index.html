@@ -153,6 +153,7 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 <li>At any time during a round, anyone on the team against the player who chose the rung can challenge once for double points. That player accepts or rejects. If accepted, the round is worth double. If rejected, the challenging team wins the round straight away. This can't be done when the sixth player had to choose.</li>
 <li>The same player keeps dealing until the losing points shift to the other team. Then the deal moves one seat to the right.</li>
 <li>Only the next dealer gets the button to deal the next round. A bot deals by itself.</li>
+<li>If this table is not on the main page, only people with the link, and the owner of 6 Baaz, can see it.</li>
 <li>If a player does nothing for 60 seconds on their turn, or when it is their deal, a bot plays for them until they come back and tap the screen. New players can take any bot's seat during a game, and everyone else can watch.</li>
 <li>When a team's losing points reach 42, that team gets a bital. The dealer wears the ugly mask until the next bital. Their next teammate deals, and the score starts again from zero.</li></ul>
 <div class="end"><button id="newBtn">Reset scores and bitals</button><button id="sndBtn"></button><button id="botBtn"></button><button id="newT">All tables</button><button id="listBtn" hidden></button><button id="modeBtn"></button><button id="closeBtn">Close</button></div><p><a href="privacy.html" style="color:#17696a">Privacy</a></p></dialog>
@@ -182,7 +183,7 @@ safe-buffer/index.js:
 /* Online table without accounts. Every page keeps a copy of the table and swaps
    encrypted updates through two public message relays; the newest update wins. */
 function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays keep, do not repeat everything to each newcomer */
- const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
+ const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
  const uid=Math.random().toString(36).slice(2,10),b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const snap=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>docs[p]?.d,metadata:{fromCache:!ready,hasPendingWrites:false}});
  const tell=p=>{if(!ready)return;for(const s of docSubs)if(!p||s.p===p)s.f(snap(s.p));for(const s of colSubs)if(!p||p.startsWith(s.p+'/'))s.f({docs:Object.keys(docs).filter(k=>k.startsWith(s.p+'/')).map(snap),metadata:{fromCache:false}})};
@@ -212,11 +213,11 @@ function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const l of links)l.connected?hello(l):l.reconnect()});
  })();
  const doc=p=>({get:async()=>snap(p),
-  async set(d){if(!up())throw{code:'unavailable'};docs[p]={n:(docs[p]?.n||0)+1,by:uid,d};tell(p);await send(p)},
+  async set(d){if(!up())throw{code:'unavailable'};docs[p]={n:Math.max(docs[p]?.n||0,gone[p]||0)+1,by:uid,d};tell(p);await send(p)},
   async acquire(){return{acquired:up()}},
   onSnapshot(f){docSubs.push({p,f});if(ready)f(snap(p))}});
  return{start,doc,
-  forget(p){delete docs[p];for(const l of links)if(l.connected)l.publish(topic+'/d/'+slug(p),'',{qos:1,retain:true})},
+  forget(p){gone[p]=Math.max(gone[p]||0,docs[p]?.n||0);delete docs[p];for(const l of links)if(l.connected)l.publish(topic+'/d/'+slug(p),'',{qos:1,retain:true})},
   close(){for(const l of links)l.end(true)},
   onSay:f=>saySubs.push(f),
   async say(o){const m=await seal({...o,v:uid+Math.random().toString(36).slice(2,10)});for(const l of links)if(l.connected)l.publish(topic+'/v',m,{qos:1})},
@@ -302,17 +303,24 @@ function openVoice(table,pid,myName,changed){
 const LOBBY='sixbaazpubliclobby01',BROKERS=()=>window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const keep={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 function rememberTable(code){keep.set('baaz-recent',[{code,at:Date.now()},...(keep.get('baaz-recent')||[]).filter(x=>x.code!==code)].slice(0,6))}
-/* state() gives {lead, seated, names, playing}. The first seated player's phone writes the note; another steps in if it does not. */
+/* Hidden tables tell only the owner: the note is locked with the owner's public key, so nobody else can read it. */
+const EYES={"kty": "EC", "crv": "P-256", "x": "aKLTiz0bg6CC8bSVsT90nkMlD-tw9C0yBHpP8Vz6jjk", "y": "EveiNrJJ1IS6wX-XyFqez2c7SUu1_OvnIhjtN-uG1dw"},b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function forOwner(o){const w={name:'ECDH',namedCurve:'P-256'},k=await crypto.subtle.generateKey(w,true,['deriveKey']),pub=await crypto.subtle.importKey('jwk',EYES,w,false,[]),key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ return{e:b64(await crypto.subtle.exportKey('raw',k.publicKey)),iv:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),at:o.at}}
+async function hiddenId(code){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz hidden '+code)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
- let listed=false,known=false,lobby=null,note=null,ready=false,was=false,last='',late=0;const info=db.doc('info/main');
- const facts=()=>{const s=state();if(!s)return null;if(s.lead||s.names.length&&s.mine)was=true;return s};
- const write=()=>{const s=facts();if(!s||!ready||!was&&!s.mine)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now()};lobby.doc('open/'+code).set(n).catch(()=>{})};
- const same=()=>{const s=facts(),n=note;return !s||n&&n.listed===listed&&n.playing===!!s.playing&&JSON.stringify(n.names)===JSON.stringify(s.names)&&Date.now()-n.at<90000};
- const check=()=>{if(!ready||same())return;clearTimeout(late);const s=facts();if(s.lead||!s.names.length)write();else late=setTimeout(()=>{if(!same())write()},2500)};
- const open=()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.doc('open/'+code).onSnapshot(d=>{note=d.exists?d.data():null;ready=true;check()});setInterval(check,15000)};
+ let listed=false,shown=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main');
+ const path=()=>listed?'open/'+code:'priv/'+id;
+ const write=async()=>{const s=state();if(!s||!ready)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now()};at=n.at;
+  try{const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
+   await lobby.doc(p).set(l?n:await forOwner(n))}catch{at=0}};
+ /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
+ const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
+ const open=async()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);id=await hiddenId(code);let n=0;for(const p of['open/'+code,'priv/'+id])lobby.doc(p).onSnapshot(d=>{if(p[0]==='o'&&d.exists&&d.data().listed)shown=true;if(d.exists&&typeof d.data().at==='number')at=Math.max(at,Math.min(d.data().at,Date.now()));if(!ready&&++n===2){ready=true;check(Date.now())}});setInterval(()=>{if(Date.now()-at>80000)check(Date.now()-80000)},15000)};
  info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed}).catch(()=>{});return}
-  const before=listed;known=true;listed=!!(s.exists&&s.data().listed);if(listed)open();if(before!==listed)check();changed()});
- return{get listed(){return listed},get known(){return known},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){const k=JSON.stringify(state());if(k!==last){last=k;check()}}}}
+  const before=listed;listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
+ return{get listed(){return listed},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){const k=JSON.stringify(state());if(k!==last){last=k;check(Date.now())}}}}
 
 /* Orders from the owner are signed, so every phone can tell them from a fake one. */
 const OWNER={"kty": "EC", "crv": "P-256", "x": "bPnROIJvfcxh9Am6o7V0yWp4__Wcv0aX3H0eACGnkjM", "y": "h5MYfQhXa_cPJ7FI9EVhXbYVsaBF2lWlarS8-AqFMb8"},orderText=o=>['6baaz',o.code,o.closed?1:0,(o.out||[]).join(','),o.at].join('|');
@@ -418,7 +426,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='dca7431004')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0c2f352bb3')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -656,7 +664,7 @@ function render(){
  $('nameRow').hidden=!(on&&!solo()&&!readOnly&&(lobby||m<0));
  if(!on){st=msg?'The table is not connected':'Setting up the table';act='<button data-do="solo">Play alone against the computer</button>'}
  else{
-  if(lobby){if(!note)note='Empty seats are played by bots.';st=m<0?(seats.every(s=>s.id)?'All six seats are taken':'Choose a seat'):'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+='<button data-do="solo">Play alone against the computer</button><button data-do="home">All tables</button>'+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')}
+  if(lobby){if(!note)note=listing&&!listing.listed?'Hidden table: only people with the link, and the owner of 6 Baaz, can see it.':'Empty seats are played by bots.';st=m<0?(seats.every(s=>s.id)?'All six seats are taken':'Choose a seat'):'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+='<button data-do="solo">Play alone against the computer</button><button data-do="home">All tables</button>'+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')}
   else{
    const w=g.turn,my=m>=0&&w===m;
    if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
