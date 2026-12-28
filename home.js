@@ -55,7 +55,7 @@ let pick='6',size=6,listed=load('baaz-open')!=='no';
 function choose(){
  $('games').replaceChildren(...ALL.flatMap(([k,g])=>{const b=document.createElement('button'),s=document.createElement('strong'),p=document.createElement('span');b.className='game';b.setAttribute('aria-pressed',k===pick);s.textContent=g.name;p.textContent=g.what;b.append(s,p);b.onclick=()=>{pick=k;size=k==='l'||g.size.at(-1)>4&&k!=='6'?4:g.size[0];choose()};const hd=k==='6'?'Card games':k==='l'?'Board games':'';if(!hd)return[b];const t=document.createElement('h3');t.textContent=hd;return[t,b]}));
  const g=ALL.find(x=>x[0]===pick)[1];$('sizes').hidden=g.size.length<2;$('chips').replaceChildren(...g.size.map(n=>{const b=document.createElement('button');b.textContent=n;b.className='chip';b.setAttribute('aria-pressed',n===size);b.setAttribute('aria-label',n+' players');b.onclick=()=>{size=n;choose()};return b}));
- $('who1').setAttribute('aria-pressed',listed);$('who0').setAttribute('aria-pressed',!listed);$('whoNote').textContent=listed?'The table shows in the list above. Anyone who opens 6 Baaz can see the players\' names, sit, watch and join its voice chat.':'The table stays off the main page. Only people with your link, and the owner of 6 Baaz, can see it.';
+ $('who1').setAttribute('aria-pressed',listed);$('who0').setAttribute('aria-pressed',!listed);$('whoNote').textContent=listed?'The table shows in the list above. Anyone who opens Online Baithak can see the players\' names, sit, watch and join its voice chat.':'The table stays off the main page. Only people with your link, and the owner of Online Baithak, can see it.';
  $('start').textContent=`Start ${g.name}`}
 $('who1').onclick=()=>{listed=true;save('baaz-open','yes');choose()};$('who0').onclick=()=>{listed=false;save('baaz-open','no');choose()};
 $('start').onclick=()=>{const code=newCode(pick,size);signed(()=>{keep.set('baaz-new',{code,listed});go(code)})};choose();
@@ -69,7 +69,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='7c3cbb2443')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='1daeafb98e')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
