@@ -28,13 +28,15 @@ public class MainActivity extends Activity {
     return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/rung");
   }
 
+  @SuppressWarnings("deprecation")
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     FrameLayout root = new FrameLayout(this);
-    root.setBackgroundColor(0xFF74141F);
+    root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (android.os.Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0));
+    root.setBackgroundColor(0xFFFBF3E4);
     web = new WebView(this);
-    web.setBackgroundColor(0xFF74141F);
+    web.setBackgroundColor(0xFFFBF3E4);
     root.addView(web, new FrameLayout.LayoutParams(-1, -1));
     root.setOnApplyWindowInsetsListener((v, in) -> {
       v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
@@ -61,7 +63,7 @@ public class MainActivity extends Activity {
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (!r.isForMainFrame()) return;
         String back = r.getUrl().toString().replace("'", "").replace("\"", "").replace("<", "");
-        v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#74141f;color:#fff6e8;font:18px sans-serif'><h1>6 Baaz</h1><p>No internet connection.</p><p><a style='background:#fff6e8;color:#560d17;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700' href='" + back + "'>Try again</a></p>", "text/html", "utf-8", null);
+        v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#fbf3e4;color:#2b2118;font:18px sans-serif'><h1>6 Baaz</h1><p>No internet connection.</p><p><a style='background:#17696a;color:#ffffff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:700' href='" + back + "'>Try again</a></p>", "text/html", "utf-8", null);
       }
     });
     web.setWebChromeClient(new WebChromeClient() {

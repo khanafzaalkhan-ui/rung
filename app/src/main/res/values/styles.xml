@@ -1,6 +1,6 @@
 <resources>
-  <color name="felt">#74141F</color><color name="icon_bg">#1C2B63</color>
-  <style name="App" parent="@android:style/Theme.Material.NoActionBar">
-    <item name="android:windowBackground">@color/felt</item><item name="android:statusBarColor">@color/felt</item><item name="android:navigationBarColor">@color/felt</item>
+  <color name="felt">#FBF3E4</color><color name="icon_bg">#1C2B63</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/felt</item><item name="android:statusBarColor">@color/felt</item><item name="android:navigationBarColor">#B8A888</item>
   </style>
 </resources>
