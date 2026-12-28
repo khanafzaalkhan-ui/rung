@@ -11,7 +11,7 @@ const code=location.hash.slice(1),T=tableOf(code);
 if(!T||T.key==='6'){location.replace(T?'index.html#'+code:'home.html');throw new Error('Opening the right page')}
 addEventListener('hashchange',()=>location.reload());rememberTable(code);
 const K=T.key,BD=!!T.board,N=T.n,E=BD?{l:Ludo,x:Tic,c:Knight}[K]:T.E,W=BD?{l:LudoView,x:TicView,c:ChessView}[K]:null,RUNG=K==='r'||K==='t',mod=n=>((n%N)+N)%N,TOTAL=K==='t'?51:52;
-if(BD)document.body.classList.add('bd');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'5 minutes':'30 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
+if(BD)document.body.classList.add('bd');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'1 minute':'30 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
 const link=new URL('./',location.href).href+'#'+code;
 $('wa').href='https://wa.me/?text='+encodeURIComponent(`Come and play ${T.name} with us on Online Baithak: ${link}`);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{msg=link;render()}setTimeout(()=>$('copy').textContent='Copy link',2500)};
@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='24439d83ba')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b897f63cbc')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -94,11 +94,17 @@ function clock(){
  document.querySelectorAll('.clock').forEach(x=>x.remove());if(mode!=='online'||!running())return;
  if(game.v!==seenV){seenV=game.v;seenAt=Date.now()}
  const a=actor(game),m=mine();if(!active(a)||!seats.some((s,i)=>i!==a&&active(i))){seenAt=Date.now();return}
+ if(game.left&&game.phase==='play'){seenAt=Date.now();return}/* the chess clock decides instead */
  const left=Math.ceil((seenAt+IDLE-Date.now())/1000);
  if(left===15&&IDLE>=25000&&nagged!==game.v){nagged=game.v;const b=seats.findIndex((s,i)=>i!==a&&isBot(i));if(b>=0){speak(b,'slow',0,true);render()}}
- if(left<=(T.idle?20:15)){const el=document.querySelector(`.seat[data-i="${a}"]`);if(el){const s=document.createElement('span');s.className='clock';s.textContent=Math.max(left,0);el.append(s)}}
+ if(left<=15){const el=document.querySelector(`.seat[data-i="${a}"]`);if(el){const s=document.createElement('span');s.className='clock';s.textContent=Math.max(left,0);el.append(s)}}
  if(m>=0&&m!==a&&active(m)&&left<=-4*seats.filter((s,i)=>i!==a&&active(i)&&i<m).length)setAway(a,true)}
 setInterval(clock,1000);
+/* chess clocks: thinking time is measured on this phone, from the moment the turn reached it */
+const turnFrom=new Map(),turnStart=g=>{const k=g.round+':'+g.fen;if(!turnFrom.has(k)){turnFrom.set(k,turnFrom.size?Date.now():Math.min(Date.now(),g.since||Date.now()));if(turnFrom.size>40)turnFrom.delete(turnFrom.keys().next().value)}return turnFrom.get(k)};
+if(K==='c'){Knight.used=g=>Math.max(0,Date.now()-turnStart(g));
+ setInterval(()=>{const g=game;if(!g?.left||!seats||mode==='wait')return;const play=g.phase==='play',gone=play?Knight.used(g):0;document.querySelectorAll('.ctime').forEach(e=>{const i=+e.dataset.t,ms=g.left[i]-(play&&g.turn===i?gone:0);e.textContent=W.time(ms);e.classList.toggle('run',play&&g.turn===i);e.classList.toggle('low',ms<30000)});
+  if(play&&!busy&&mine()>=0){const over=gone-g.left[g.turn];if(over>=(g.turn===mine()||auto(g.turn)?0:2500))commit(Knight.timeout(g))}},250)}
 function drive(){
  if(!running()||!auto(actor(game))||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
@@ -162,7 +168,7 @@ function party(){partyEnd();if(document.hidden)return;const g=game,m=mine(),wait
  celebrate(K,g,N,later,wait,sound);
  later(()=>{if(K==='h'){showLoser=true;render();if(g.loser>=0&&g.loser!==m){sound('win');confetti(1,40)}return}
   if(g.won<0)return banner(0,BD?'A draw!':'Level!',BD?'Nobody wins this game':'Nobody wins this round',0,2900);
-  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':'Checkmate':g.big?.length?'A big win!':'Well played':'All cards gone',0,3000)},wait)}
+  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':g.why==='time'?'On time':'Checkmate':g.big?.length?'A big win!':'Well played':'All cards gone',0,3000)},wait)}
 
 const LINES={rung:[['Mera rung {S}!','میرا رنگ {U}!','मेरा रंग {H}!','My rung is {E}!'],['{S} rung hai, sambhal ke!','{U} رنگ ہے، سنبھل کے!','{H} रंग है, संभल के!','{E} is rung. Watch out!']],
  sar:[['Yeh sar mera!','یہ سر میرا!','ये सर मेरा!','That one is mine!'],['Wah! Kya patta tha!','واہ! کیا پتا تھا!','वाह! क्या पत्ता था!','Wow, what a card!'],['Aise khelte hain!','ایسے کھیلتے ہیں!','ऐसे खेलते हैं!','That is how you play!']],

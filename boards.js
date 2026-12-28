@@ -61,9 +61,13 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
 /* ---- Chess (the moves themselves come from chess.js) ---- */
 const PV={p:100,n:320,b:330,r:500,q:900,k:0},middle=s=>{const c=s.charCodeAt(0)-97,r=+s[1]-1;return 3.5-Math.max(Math.abs(c-3.5),Math.abs(r-3.5))};
 const Knight={side:i=>i,full:()=>false,colour:(g,i)=>i===g.white?'w':'b',
- deal(p,rnd=Math.random){const s=fresh2(p,2,rnd),white=(s.dealer+1)%2;return{...s,fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',white,turn:white,last:null,seen:{},offer:-1,check:false,took:['','']}},
+ deal(p,rnd=Math.random){const s=fresh2(p,2,rnd),white=(s.dealer+1)%2;return{...s,fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',white,turn:white,last:null,seen:{},offer:-1,check:false,took:['',''],opts:{timer:!!p.opts?.timer},left:p.opts?.timer?[Knight.HALF,Knight.HALF]:null,since:Date.now()}},
+ /* a ten minute game: five minutes for each player. used() is how long the player to move has been thinking; the table page measures it */
+ HALF:300000,used:g=>Math.max(0,Date.now()-(g.since||Date.now())),
+ /* time is up: the other player wins, or it is a draw if a bare king is all that is left on that side */
+ timeout(g){if(g.phase!=='play'||!g.left)return null;const l=g.turn,x={...g,v:g.v+1,left:[...g.left],offer:-1},w=1-l,men=g.fen.split(' ')[0].replace(/[^a-zA-Z]/g,'').replace(w===g.white?/[a-z]/g:/[A-Z]/g,'');x.left[l]=0;return men.length>1?finish(x,w,'time'):finish(x,-1,'timedraw')},
  moves:g=>g.phase==='play'?new Chess(g.fen).moves({verbose:true}):[],
- move(g,i,from,to,promotion){if(g.phase!=='play'||g.turn!==i)return null;const c=new Chess(g.fen),m=c.move({from,to,promotion});if(!m)return null;const x={...g,v:g.v+1,fen:c.fen(),turn:1-i,last:{from,to},offer:-1,check:c.in_check(),took:[...g.took],seen:{...g.seen}};
+ move(g,i,from,to,promotion){if(g.phase!=='play'||g.turn!==i)return null;const spent=g.left?g.left[i]-Knight.used(g):0;if(g.left&&spent<=0)return Knight.timeout(g);const c=new Chess(g.fen),m=c.move({from,to,promotion});if(!m)return null;const x={...g,left:g.left?g.left.map((t,j)=>j===i?Math.round(spent):t):null,since:Date.now(),v:g.v+1,fen:c.fen(),turn:1-i,last:{from,to},offer:-1,check:c.in_check(),took:[...g.took],seen:{...g.seen}};
   if(m.captured)x.took[i]+=m.captured;if(m.captured||m.piece==='p')x.seen={};const k=x.fen.split(' ').slice(0,4).join(' ');x.seen[k]=(x.seen[k]||0)+1;
   return c.in_checkmate()?finish(x,i,'mate'):c.in_stalemate()?finish(x,-1,'stalemate'):c.insufficient_material()?finish(x,-1,'few'):x.seen[k]>=3?finish(x,-1,'repeat'):+x.fen.split(' ')[4]>=100?finish(x,-1,'fifty'):x},
  resign:(g,i)=>g.phase==='play'&&(i===0||i===1)?finish({...g,v:g.v+1},1-i,'resign'):null,
@@ -135,12 +139,15 @@ const ChessView={pick:null,promo:null,sure:0,cache:{v:-1,m:[]},
   for(let a=0;a<8;a++)for(let b=0;b<8;b++){const r=flip?7-a:a,f=flip?7-b:b,sq='abcdefgh'[f]+(8-r),p=rows[r][f],w=p&&p===p.toUpperCase(),t=p.toLowerCase(),mv=c.fresh&&g.last?.to===sq;let st='';if(mv){const fx=g.last.from.charCodeAt(0)-97,fy=8-g.last.from[1];st=`style="--dx:${((flip?7-fx:fx)-b)*100}%;--dy:${((flip?7-fy:fy)-a)*100}%"`}
    h+=`<button data-cell="${sq}" class="${(r+f)%2?'dk':'lt'} ${g.last&&(g.last.from===sq||g.last.to===sq)?'last':''} ${this.pick===sq?'pick':''} ${to.includes(sq)?p?'hitable':'go':''} ${g.check&&t==='k'&&w===turnW?'chk':''}" aria-label="${sq}${p?`, ${w?'white':'black'} ${MAN[t]}`:''}">${p?`<i class="${mv?'slide':''}" ${st}>${man(t,w)}</i>`:''}${a===7?`<u class="f">${sq[0]}</u>`:''}${b===0?`<u class="r">${sq[1]}</u>`:''}</button>`}
   return`<div class="chess">${h}</div>`},
- sub:(g,i)=>i===g.white?'White':'Black',extra:(g,i)=>g.took[i]?`<span class="took">${[...g.took[i]].sort((a,b)=>PV[b]-PV[a]).map(p=>man(p,i!==g.white)).join('')}</span>`:'',
+ sub:(g,i)=>i===g.white?'White':'Black',
+ opts(o){const b=(v,t)=>`<button data-opt="timer-${v}" class="${+!!o.timer===v?'on':''}" aria-pressed="${+!!o.timer===v}">${t}</button>`;return`<div class="opts" role="group" aria-label="Timer">${b(0,'No timer')}${b(1,'10 minute game')}</div>`},
+ time:ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
+ extra:(g,i)=>(g.left?`<span class="ctime" data-t="${i}">${ChessView.time(g.left[i])}</span>`:'')+(g.took[i]?`<span class="took">${[...g.took[i]].sort((a,b)=>PV[b]-PV[a]).map(p=>man(p,i!==g.white)).join('')}</span>`:''),
  hud(g,c){const other=1-c.m;let act='';if(this.promo&&c.my)return{st:'Choose what the pawn becomes',act:['q','r','b','n'].map(p=>`<button class="up" data-go="up-${p}" aria-label="${MAN[p]}">${man(p,c.m===g.white)}</button>`).join('')};
   if(c.m>=0&&g.offer===other)return{st:`${c.nm(other)} offers a draw`,act:act2('yes','Accept draw','main')+act2('no','Play on')};
   if(c.m>=0)act=(g.offer<0&&g.v-g.round>3?act2('draw','Offer draw'):g.offer===c.m?'<span>Draw offered</span>':'')+(g.v-g.round>1?act2('resign',this.sure===g.round?'Tap again to resign':'Resign'):'');
   return{st:g.check?c.my?'Check! Save your king.':`Check! Waiting for ${c.nm(g.turn)}`:c.my?this.pick?'Tap where it goes':'Your turn':`Waiting for ${c.nm(g.turn)}`,act}},
- end:(g,c)=>g.why==='mate'?`Checkmate! ${c.are(g.won,'win','wins')}.`:g.why==='resign'?`${c.nm(1-g.won)} resigned. ${c.are(g.won,'win','wins')}.`:({stalemate:'Stalemate. A draw.',few:'Not enough pieces left. A draw.',repeat:'Same position three times. A draw.',fifty:'Fifty moves without progress. A draw.',agreed:'A draw, by agreement.'})[g.why]||'',
+ end:(g,c)=>g.why==='mate'?`Checkmate! ${c.are(g.won,'win','wins')}.`:g.why==='time'?`${c.are(1-g.won,'ran','ran')} out of time. ${c.are(g.won,'win','wins')}.`:g.why==='resign'?`${c.nm(1-g.won)} resigned. ${c.are(g.won,'win','wins')}.`:({stalemate:'Stalemate. A draw.',few:'Not enough pieces left. A draw.',timedraw:'Time is up, but only a king is left on the other side. A draw.',repeat:'Same position three times. A draw.',fifty:'Fifty moves without progress. A draw.',agreed:'A draw, by agreement.'})[g.why]||'',
  tap(k,g,m,go,draw){const V=this;if(k==='resign'){if(V.sure===g.round){V.sure=0;go(x=>x.phase==='play',x=>Knight.resign(x,m))}else{V.sure=g.round;draw();setTimeout(()=>{V.sure=0;draw()},4000)}return}
   if(k==='draw')return go(x=>x.offer<0,x=>Knight.offerDraw(x,m));if(k==='yes'||k==='no')return go(x=>x.offer===1-m,x=>Knight.answer(x,m,k==='yes'));if(g.turn!==m)return;
   const play=(a,b,p)=>{V.pick=V.promo=null;go(x=>x.turn===m&&x.v===g.v,x=>Knight.move(x,m,a,b,p))};if(k.startsWith('up-'))return V.promo&&play(V.promo[0],V.promo[1],k[3]);

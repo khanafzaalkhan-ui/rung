@@ -18,6 +18,7 @@ function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[
  else if(key==='x'||key==='c'){if(!(g.won>=0)){lose=all;face=key==='x'?'🥱':'🤝';on=0;line=key==='x'?['Koi nahin jeeta!','Nobody could win!']:['Barabar ki takkar!','An even fight!']}
   else{win=[g.won];lose=[1-g.won];on=1-g.won;const moves=key==='c'?+g.fen.split(' ')[5]:0;
    if(key==='x'){face='🙈';line=['Dekha hi nahin!','You did not see it!']}
+   else if(g.why==='time'){face='⏰';line=['Waqt khatam!','Out of time!']}
    else if(g.why==='resign'){face='🏃';line=['Maidan chhod diya!','Ran away!']}
    else if(moves<=12){face='🤡';line=[`${moves} chaalon mein khatam!`,`Over in ${moves} moves!`]}
    else line=['Badshah gaya!','The king has fallen!']}}
