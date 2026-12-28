@@ -47,7 +47,7 @@ Sign up or sign in first, then your table opens.|پہلے اکاؤنٹ بنائ�
 Your account was reset by the owner. Please sign up again.|مالک نے آپ کا اکاؤنٹ ری سیٹ کر دیا ہے۔ دوبارہ اکاؤنٹ بنائیں۔
 That table was closed by the owner.|مالک نے وہ میز بند کر دی۔
 The owner removed you from that table.|مالک نے آپ کو اس میز سے ہٹا دیا۔
-That table was closed because nobody used it for an hour.|وہ میز بند ہو گئی کیونکہ ایک گھنٹے تک کسی نے استعمال نہیں کی۔
+That table was closed because nobody used it for 30 minutes.|وہ میز بند ہو گئی کیونکہ 30 منٹ تک کسی نے استعمال نہیں کی۔
 Open tables|کھلی میزیں
 Looking for open tables|کھلی میزیں ڈھونڈ رہے ہیں
 No open tables right now. Start one and your friends will see it here.|ابھی کوئی میز کھلی نہیں۔ ایک شروع کریں، آپ کے دوستوں کو یہاں نظر آئے گی۔
@@ -90,7 +90,7 @@ Nobody sitting, {d} empty seats|کوئی نہیں بیٹھا، {d} سیٹیں خ
 Playing|کھیل جاری
 Waiting|انتظار میں
 Quiet for {d} minutes|{d} منٹ سے خاموش
-Quiet for over an hour|ایک گھنٹے سے خاموش
+Quiet for over 30 minutes|30 منٹ سے زیادہ خاموش
 You sit here|آپ یہاں بیٹھے ہیں
 You sit here, hidden|آپ یہاں بیٹھے ہیں، چھپی میز
 Hidden|چھپی ہوئی

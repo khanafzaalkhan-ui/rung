@@ -32,13 +32,13 @@ function leaveTable(code,t){keep.set('baaz-note',t);keep.set('baaz-recent',(keep
 function obeyOwner(db,code,me,stop){const leave=t=>{stop();leaveTable(code,t)};
  db.doc('owner/order').onSnapshot(async s=>{if(!s.exists)return;const o=s.data();if(!await genuine(o,code))return;if(o.closed)leave('That table was closed by the owner.');else if((o.out||[]).includes(me))leave('The owner removed you from that table.')})}
 
-/* A table closes by itself after an hour in which nobody touched it and nobody was in its voice chat. Bots playing on do not count.
+/* A table closes by itself after 30 minutes in which nobody touched it and nobody was in its voice chat. Bots playing on do not count.
    The time of the last touch is kept at the table (info/alive), so all phones and later visitors agree. */
-const QUIET=window.QUIET_MS||36e5;let lastUse=0;
+const QUIET=window.QUIET_MS||18e5;let lastUse=0;
 const idleFor=t=>Date.now()-(typeof t.act==='number'?t.act:t.at);
 function closeWhenIdle(db,code,online,talking,stop){
  const alive=db.doc('info/alive'),ended=db.doc('info/ended'),born=Date.now(),step=Math.min(10000,QUIET/40),sure=Math.min(30000,QUIET/12);let used=0,told=0,seen=false,suspect=0,tick=Date.now(),over=false;
- const out=()=>{if(over)return;over=true;stop();leaveTable(code,'That table was closed because nobody used it for an hour.')},old=()=>Date.now()-Math.max(used,told)>QUIET;
+ const out=()=>{if(over)return;over=true;stop();leaveTable(code,'That table was closed because nobody used it for 30 minutes.')},old=()=>Date.now()-Math.max(used,told)>QUIET;
  const end=async()=>{if(over)return;stop();try{await ended.set({at:Date.now()});for(let i=0;i<whichTable(code).n;i++)await db.doc('tables/main/seats/s'+i).set({id:'',name:''});const g=db.doc('tables/main');await g.set({v:((await g.get()).data()?.v||0)+1,phase:'lobby',score:[0,0]})}catch{}setTimeout(out,400)};
  const tell=()=>{if(used-told>QUIET/12){told=used;alive.set({at:used}).catch(()=>{told=0})}lastUse=Math.max(used,told)};
  const use=()=>{if(!seen||!online()||old())return;used=Date.now();tell()};
