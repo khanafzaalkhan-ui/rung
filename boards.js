@@ -14,20 +14,34 @@ const Tic={side:i=>i,full:()=>false,
 
 /* ---- Ludo ---- */
 const QUAD={2:[0,2],3:[0,1,2],4:[0,1,2,3]},HOME=56,SAFE=new Set([0,8,13,21,26,34,39,47]);
-const Ludo={side:i=>i,full:()=>false,
+/* two: two dice at once. team: four players in pairs, corner to corner (seats 0+2 against 1+3). dice: numbers still to be used.
+   kin: pieces killed together share a number and come out together on one six. open: a player who is finished has rolled his six and may move his partner's pieces */
+const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
  ring:(g,i,p)=>(p+13*QUAD[g.n][i])%52, /* squares 0 to 50 are shared, 51 to 55 are the player's own lane, 56 is home */
- deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd);return{...s,pos:Array.from({length:n},()=>[-1,-1,-1,-1]),turn:(s.dealer+1)%n,die:0,sixes:0,shown:null,moved:null,hit:null}},
- can(g,i,t,d=g.die){const p=g.pos[i][t];return d>0&&(p<0?d===6:p<HOME&&p+d<=HOME)},
- options:(g,i)=>[0,1,2,3].filter(t=>Ludo.can(g,i,t)),
- roll(g,i,d){if(g.phase!=='play'||g.turn!==i||g.die||!(d>=1&&d<=6))return null;const x={...g,v:g.v+1,die:d,sixes:d===6?g.sixes+1:0,shown:{s:i,d,out:''},moved:null,hit:null};
-  if(x.sixes===3||!Ludo.options(x,i).length){x.shown.out=x.sixes===3?'three':'none';x.die=0;x.sixes=0;x.turn=(i+1)%g.n}return x},
- move(g,i,t){if(g.phase!=='play'||g.turn!==i||!Ludo.can(g,i,t))return null;const from=g.pos[i][t],to=from<0?0:from+g.die,x={...g,v:g.v+1,pos:g.pos.map(r=>[...r]),moved:{s:i,t,from,to},hit:null};x.pos[i][t]=to;let again=g.die===6||to===HOME;
-  if(to<51&&!SAFE.has(Ludo.ring(g,i,to))){const r=Ludo.ring(g,i,to);for(let j=0;j<g.n;j++)if(j!==i){const there=[0,1,2,3].filter(k=>x.pos[j][k]>=0&&x.pos[j][k]<51&&Ludo.ring(g,j,x.pos[j][k])===r);if(there.length===1){x.pos[j][there[0]]=-1;x.hit={s:j,t:there[0]};again=true}}}
-  x.die=0;if(x.pos[i].every(p=>p===HOME))return finish(x,i,'');if(!again){x.turn=(i+1)%g.n;x.sixes=0}return x},
- bot(g){const i=g.turn;if(!g.die)return Ludo.roll(g,i,1+Math.floor(dice(g,5)*6));
-  const risk=(p)=>{if(p<0||p>50||SAFE.has(Ludo.ring(g,i,p)))return 0;const r=Ludo.ring(g,i,p);let n=0;for(let j=0;j<g.n;j++)if(j!==i)for(const q of g.pos[j])if(q>=0&&q<51){const d=(r-Ludo.ring(g,j,q)+52)%52;if(d>0&&d<=6)n++}return n};
-  const worth=t=>{const x=Ludo.move(g,i,t),a=g.pos[i][t],b=x.pos[i][t];return(x.hit?60+g.pos[x.hit.s][x.hit.t]:0)+(b===HOME?55:0)+(a<0?45:0)+(b>50&&a<=50?25:0)+(risk(a)-risk(b))*(12+a/3)+(b<51&&SAFE.has(Ludo.ring(g,i,b))?10:0)+b/6};
-  return Ludo.move(g,i,Ludo.options(g,i).reduce((a,t)=>worth(t)>worth(a)?t:a))}};
+ deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd),o=p.opts||{};return{...s,opts:{two:!!o.two,team:!!o.team},two:!!o.two,team:n===4&&!!o.team,pos:Array.from({length:n},()=>[-1,-1,-1,-1]),kin:Array.from({length:n},()=>[0,0,0,0]),open:Array(n).fill(false),turn:(s.dealer+1)%n,dice:[],again:false,sixes:0,shown:null,moved:null,hit:null}},
+ done:(g,i)=>g.pos[i].every(p=>p===HOME),
+ /* whose pieces this player moves now: his own, his partner's, or nobody's (-1) while he waits for his six */
+ whose:(g,i)=>!Ludo.done(g,i)?i:g.team&&g.open[i]&&!Ludo.done(g,(i+2)%4)?(i+2)%4:-1,
+ can(g,i,t,d){const o=Ludo.whose(g,i);if(o<0||!(d>0))return false;const p=g.pos[o][t];return p<0?d===6:p<HOME&&p+d<=HOME},
+ options:(g,i,d)=>[0,1,2,3].filter(t=>d?Ludo.can(g,i,t,d):g.dice.some(e=>Ludo.can(g,i,t,e))),
+ /* the turn stays, or moves on when no number can be used any more */
+ settle(x,i){if(x.dice.some(d=>Ludo.options(x,i,d).length))return x;x.dice=[];if(!x.again){x.turn=(i+1)%x.n;x.sixes=0}x.again=false;return x},
+ roll(g,i,ds){if(g.phase!=='play'||g.turn!==i||g.dice.length||!Array.isArray(ds)||ds.length!==(g.two?2:1)||ds.some(d=>!(d>=1&&d<=6)))return null;
+  const six=ds.includes(6),x={...g,v:g.v+1,dice:[...ds],again:six,sixes:six&&!g.two?g.sixes+1:0,shown:{s:i,d:[...ds],out:''},moved:null,hit:null};
+  if(x.sixes===3){x.shown.out='three';x.dice=[];x.again=false;x.sixes=0;x.turn=(i+1)%g.n;return x}
+  if(six&&g.team&&Ludo.done(g,i)&&!g.open[i]){x.open=g.open.map((o,j)=>o||j===i);x.shown.out='open';x.dice=[];x.again=false;return x}
+  Ludo.settle(x,i);if(!x.dice.length)x.shown.out='none';return x},
+ move(g,i,t,d){if(g.phase!=='play'||g.turn!==i||!g.dice.includes(d)||!Ludo.can(g,i,t,d))return null;
+  const o=Ludo.whose(g,i),from=g.pos[o][t],to=from<0?0:from+d,x={...g,v:g.v+1,pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r]),dice:[...g.dice],hit:null},k=x.kin[o][t],all=from<0&&k?[0,1,2,3].filter(j=>x.pos[o][j]<0&&x.kin[o][j]===k):[t];
+  x.moved={s:o,by:i,t,from,to,all};for(const j of all){x.pos[o][j]=to;x.kin[o][j]=0}x.dice.splice(x.dice.indexOf(d),1);if(to===HOME)x.again=true;
+  if(to<51&&!SAFE.has(Ludo.ring(g,o,to))){const r=Ludo.ring(g,o,to),hit=[];for(let j=0;j<g.n;j++)if(Ludo.side(j,g)!==Ludo.side(o,g)){const there=[0,1,2,3].filter(q=>x.pos[j][q]>=0&&x.pos[j][q]<51&&Ludo.ring(g,j,x.pos[j][q])===r);for(const q of there){x.pos[j][q]=-1;x.kin[j][q]=there.length>1?x.v:0;hit.push({s:j,t:q,from:g.pos[j][q]})}}
+   if(hit.length){x.hit=hit;x.again=true}}
+  if(Ludo.done(x,o)&&(!g.team||Ludo.done(x,(o+2)%4))){finish(x,o,'');if(g.team){x.score[(o+2)%4]++;x.won=o%2}x.dice=[];return x}
+  return Ludo.settle(x,i)},
+ bot(g){const i=g.turn;if(!g.dice.length)return Ludo.roll(g,i,(g.two?[5,6]:[5]).map(k=>1+Math.floor(dice(g,k)*6)));
+  const o=Ludo.whose(g,i),risk=p=>{if(p<0||p>50||SAFE.has(Ludo.ring(g,o,p)))return 0;const r=Ludo.ring(g,o,p);let n=0;for(let j=0;j<g.n;j++)if(Ludo.side(j,g)!==Ludo.side(o,g))for(const q of g.pos[j])if(q>=0&&q<51){const d=(r-Ludo.ring(g,j,q)+52)%52;if(d>0&&d<=6)n++}return n};
+  const worth=([t,d])=>{const x=Ludo.move(g,i,t,d),a=g.pos[o][t],b=x.pos[o][t];return(x.hit?x.hit.reduce((s,h)=>s+60+h.from,0):0)+(b===HOME?55:0)+(a<0?45*x.moved.all.length:0)+(b>50&&a<=50?25:0)+(risk(a)-risk(b))*(12+a/3)+(b<51&&SAFE.has(Ludo.ring(g,o,b))?10:0)+b/6};
+  const L=g.dice.flatMap(d=>Ludo.options(g,i,d).map(t=>[t,d])),best=L.reduce((a,c)=>worth(c)>worth(a)?c:a);return Ludo.move(g,i,...best)}};
 
 /* ---- Chess (the moves themselves come from chess.js) ---- */
 const PV={p:100,n:320,b:330,r:500,q:900,k:0},middle=s=>{const c=s.charCodeAt(0)-97,r=+s[1]-1;return 3.5-Math.max(Math.abs(c-3.5),Math.abs(r-3.5))};
@@ -59,7 +73,8 @@ const spin=([c,r],q)=>{for(q=((q%4)+4)%4;q>0;q--)[c,r]=[14-r,c];return[c,r]};
 const lcell=(q,p,t)=>p<0?spin([[1.6,10.6],[3.4,10.6],[1.6,12.4],[3.4,12.4]][t],q):p<=50?spin(Q13[p%13],q+Math.floor(p/13)):p<56?spin([7,13-(p-51)],q):spin([[6.65,8.05],[7.35,8.05],[6.65,8.5],[7.35,8.5]][t],q);
 const PIPS=[,[[1,1]],[[0,0],[2,2]],[[0,0],[1,1],[2,2]],[[0,0],[2,0],[0,2],[2,2]],[[0,0],[2,0],[1,1],[0,2],[2,2]],[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]];
 const dieSvg=(d,col,cl='')=>`<svg class="die ${cl}" viewBox="0 0 60 60" role="img" aria-label="${d?`Dice shows ${d}`:'Dice'}"><rect x="3" y="3" width="54" height="54" rx="12" fill="#fffdf7" stroke="${col}" stroke-width="5"/>${d?PIPS[d].map(([x,y])=>`<circle cx="${16+x*14}" cy="${16+y*14}" r="5.300" fill="#2b2118"/>`).join(''):'<path d="M30 17a9 9 0 0 1 4 17c-3 1-4 3-4 6" fill="none" stroke="#2b2118" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="47" r="3.200" fill="#2b2118"/>'}</svg>`;
-const LudoView={
+const LudoView={die:0,
+ pick(g,m){const L=g.dice.filter(d=>Ludo.options(g,m,d).length);return L.includes(this.die)?this.die:L[0]||0},
  hue:(i,n)=>LCOL[QUAD[n][i]],
  view(g,c){const vq=c.base>=0?QUAD[g.n][c.base]:0,at=(q,p,t)=>lcell(((q-vq)%4+4)%4,p,t),R=(x,y,f,o='')=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}" stroke="#8f7a55" stroke-width=".04" ${o}/>`;let s='<rect width="15" height="15" fill="#fffaf0"/>';
   for(let q=0;q<4;q++){const col=LCOL[q],used=QUAD[g.n].includes(q),[a,b]=spin([2.5,11.5],((q-vq)%4+4)%4);s+=`<rect x="${a-2.5}" y="${b-2.5}" width="6" height="6" fill="${col}" opacity="${used?1:.35}"/><rect x="${a-1.6}" y="${b-1.6}" width="4.200" height="4.200" rx=".7" fill="#fffaf0"/>`;
@@ -69,19 +84,24 @@ const LudoView={
    const k=((q-vq)%4+4)%4,tri=[[6,9],[9,9]].map(([x,y])=>{for(let j=0;j<k;j++)[x,y]=[15-y,x];return x+' '+y});s+=`<path d="M${tri[0]}L${tri[1]}L7.5 7.5z" fill="${col}" stroke="#fffaf0" stroke-width=".06"/>`}
   const here={},all=[];for(let i=0;i<g.n;i++)for(let t=0;t<4;t++){const p=g.pos[i][t],q=QUAD[g.n][i],[x,y]=at(q,p,t),key=p<0||p===HOME?'x'+i+t:x+','+y;(here[key]=here[key]||[]).push(all.length);all.push({i,t,p,q,x:x+.5,y:y+.5})}
   for(const l of Object.values(here))if(l.length>1)l.forEach((k,j)=>{const a=j*2*Math.PI/l.length+.8,r=l.length>4?.3:.24;all[k].x+=Math.cos(a)*r;all[k].y+=Math.sin(a)*r;all[k].small=true});
-  const free=c.my&&g.die?Ludo.options(g,c.m):[];all.sort((a,b)=>(a.i===c.m)-(b.i===c.m)||a.y-b.y);
-  for(const o of all){const ok=o.i===c.m&&free.includes(o.t),mv=c.fresh&&g.moved&&g.moved.s===o.i&&g.moved.t===o.t,back=c.fresh&&g.hit&&g.hit.s===o.i&&g.hit.t===o.t,r=o.p===HOME?.27:o.p<0?.66:o.small?.34:.46;let st='';
+  const free=c.my&&g.dice.length?Ludo.options(g,c.m,this.pick(g,c.m)):[],mover=c.my?Ludo.whose(g,c.m):-1;all.sort((a,b)=>(a.i===mover)-(b.i===mover)||a.y-b.y);
+  /* pieces killed together are tied together until they come out */
+  for(let i=0;i<g.n;i++)for(let t=0;t<4;t++)for(let u=t+1;u<4;u++)if(g.kin[i][t]&&g.kin[i][t]===g.kin[i][u]){const q=QUAD[g.n][i],[a,b]=at(q,-1,t),[e,f]=at(q,-1,u);s+=`<path d="M${a+.5} ${b+.5}L${e+.5} ${f+.5}" stroke="#2b2118" stroke-width=".34" stroke-linecap="round"/>`}
+  for(const o of all){const ok=o.i===mover&&free.includes(o.t),mv=c.fresh&&g.moved&&g.moved.s===o.i&&g.moved.all.includes(o.t),back=c.fresh&&g.hit?.some(k=>k.s===o.i&&k.t===o.t),r=o.p===HOME?.27:o.p<0?.66:o.small?.34:.46;let st='';
    if(mv){const[x,y]=at(o.q,g.moved.from,o.t);st=`style="--dx:${x+.5-o.x}px;--dy:${y+.5-o.y}px"`}else if(back){const[x,y]=at(QUAD[g.n][g.moved.s],g.moved.to,0);st=`style="--dx:${x+.5-o.x}px;--dy:${y+.5-o.y}px"`}
    s+=`<g transform="translate(${o.x} ${o.y})" ${ok?`data-cell="${o.t}" role="button" tabindex="0" aria-label="Move piece ${o.t+1}" class="can"`:''}><g class="${mv?'glide':back?'glide late':''}" ${st}>${ok?`<circle r="1" fill="transparent"/><circle class="ringed" r="${r+.17}" fill="none" stroke="#2b2118" stroke-width=".1"/>`:''}<ellipse cy="${r*.35}" rx="${r}" ry="${r*.95}" fill="#0004"/><circle r="${r}" fill="${LCOL[o.q]}" stroke="#2b2118" stroke-width=".07"/><circle r="${r*.55}" fill="#fff" opacity=".85"/><circle r="${r*.3}" fill="${LCOL[o.q]}"/></g></g>`}
   return`<svg class="ludo" viewBox="0 0 15 15" role="group" aria-label="Ludo board">${s}</svg>`},
  sub:(g,i)=>`${g.pos[i].filter(p=>p===HOME).length}/4 home`,
- hud(g,c){const col=LCOL[QUAD[g.n][g.turn]],h=g.shown,new_=c.fresh&&h&&!g.moved?'rollin':'',say=h?.out&&!g.moved?h.out==='three'?`Three sixes! ${c.are(h.s,'lose','loses')} the turn. `:`${c.are(h.s,'rolled','rolled')} ${h.d}, no move. `:'';
-  if(c.my&&!g.die)return{st:say+(g.moved&&g.moved.s===c.m?g.hit?'You sent one home! Roll again.':'Roll again!':'Your turn. Roll the dice.'),act:`<button class="rollbtn" data-go="roll">${dieSvg(0,col)}Roll</button>`};
-  if(c.my)return{st:`You rolled ${g.die}. Tap a piece to move.`,act:dieSvg(g.die,col,new_)};
-  return{st:g.die?`${c.nm(g.turn)} rolled ${g.die}`:say+`Waiting for ${c.nm(g.turn)}`,act:g.die?dieSvg(g.die,col,new_):h&&!g.moved?dieSvg(h.d,LCOL[QUAD[g.n][h.s]],new_):''}},
- end:(g,c)=>`${c.are(g.won,'have','has')} all four pieces home!`,
- tap(k,g,m,go){if(k==='roll')go(x=>x.turn===m&&!x.die&&x.v===g.v,x=>Ludo.roll(x,m,1+crypto.getRandomValues(new Uint32Array(1))[0]%6));else go(x=>x.turn===m&&x.v===g.v,x=>Ludo.move(x,m,+k))},
- talk(g,p){return g.hit&&g.moved?[g.moved.s,'hitone']:g.moved&&g.moved.to===HOME?[g.moved.s,'homeone']:g.shown&&g.shown.d===6&&!g.moved&&g.v!==p.moved?[g.shown.s,'six']:null}};
+ hud(g,c){const m=c.m,h=g.shown,roll=!g.moved&&c.fresh,new_=roll&&h?'rollin':'',lcol=i=>LCOL[QUAD[g.n][i]],col=lcol(g.turn),them=i=>i===m?'your':c.nm(i)+"'s",
+   say=!h||g.moved||!h.out?'':h.out==='three'?`Three sixes! ${c.are(h.s,'lose','loses')} the turn. `:h.out==='open'?`A six! Now ${c.are(h.s,'move','moves').replace(/^You/,'you')} ${them((h.s+2)%4)} pieces. `:`${c.are(h.s,'rolled','rolled')} ${h.d.join(' and ')}, no move. `;
+  const left=[...g.dice],faces=(sel,tap)=>(h?.d||[]).map(d=>{const k=left.indexOf(d),on=k>=0;if(on)left.splice(k,1);const pic=dieSvg(d,lcol(h.s),new_);return on&&tap&&Ludo.options(g,m,d).length?`<button class="dbtn ${d===sel?'on':''}" data-go="die-${d}" aria-pressed="${d===sel}" aria-label="Use ${d}">${pic}</button>`:`<span class="${g.dice.length&&!on?'used':''}">${pic}</span>`}).join('');
+  if(c.my&&!g.dice.length)return{st:say+(g.moved&&g.moved.by===m?g.hit?`You sent ${g.hit.length>1?g.hit.length:'one'} back! Roll again.`:'Roll again!':h?.s===m&&!g.moved?'Roll again!':Ludo.done(g,m)&&Ludo.whose(g,m)<0?`Roll a six to help ${c.nm((m+2)%4)}.`:'Your turn. Roll the dice.'),act:`<button class="rollbtn" data-go="roll">${dieSvg(0,col)}${g.two?dieSvg(0,col):''}Roll</button>`};
+  if(c.my){const d=this.pick(g,m),o=Ludo.whose(g,m),both=new Set(g.dice.filter(e=>Ludo.options(g,m,e).length)).size>1;return{st:`Tap ${o===m?'a piece':`one of ${c.nm(o)}'s pieces`} to move ${d}.${both?' Tap the other dice to use it first.':''}`,act:faces(d,both)}}
+  return{st:g.dice.length?`${c.nm(g.turn)} rolled ${h.d.join(' and ')}`:say+`Waiting for ${c.nm(g.turn)}`,act:g.dice.length||h&&!g.moved?faces(0,false):''}},
+ end:(g,c)=>g.team?`${c.nm(g.won)} and ${c.nm(g.won+2).replace('You','you')} win!`:`${c.are(g.won,'have','has')} all four pieces home!`,
+ opts(o,n){const b=(k,v,t)=>`<button data-opt="${k}-${v}" class="${+!!o[k]===v?'on':''}" aria-pressed="${+!!o[k]===v}">${t}</button>`;return`<div class="opts" role="group" aria-label="Dice">${b('two',0,'One dice')}${b('two',1,'Two dice')}</div>`+(n===4?`<div class="opts" role="group" aria-label="Teams">${b('team',0,'Everyone alone')}${b('team',1,'In pairs, across')}</div>`:'')},
+ tap(k,g,m,go,draw){if(k==='roll')go(x=>x.turn===m&&!x.dice.length&&x.v===g.v,x=>Ludo.roll(x,m,[...crypto.getRandomValues(new Uint32Array(x.two?2:1))].map(v=>1+v%6)));else if(k.startsWith('die-')){this.die=+k.slice(4);draw()}else{const d=this.pick(g,m);go(x=>x.turn===m&&x.v===g.v,x=>Ludo.move(x,m,+k,d))}},
+ talk(g,p){return g.moved&&g.hit?[g.moved.by,'hitone']:g.moved&&g.moved.to===HOME?[g.moved.by,'homeone']:g.shown&&g.shown.d.includes(6)&&!g.moved?[g.shown.s,'six']:null}};
 
 const PIECE={p:'<path d="M22.5 9a5.500 5.500 0 0 0-3.700 9.600c-3 1.700-4.300 4.700-3.500 8h3.200c-.5 4-3 6.600-6.500 8.900V39h21v-3.500c-3.500-2.300-6-4.900-6.500-8.900h3.200c.8-3.300-.5-6.300-3.500-8A5.500 5.500 0 0 0 22.500 9z"/>',
  r:'<path d="M10 8v8l4 3.500-1.500 13L9 36v3.500h27V36l-3.500-3.500-1.500-13L35 16V8h-5.500v4h-4V8h-6v4h-4V8z"/><path d="M14 19.500h17M12.500 32.500h20" class="ln"/>',
