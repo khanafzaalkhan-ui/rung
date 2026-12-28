@@ -33,3 +33,5 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32p
 article .hid{font:600 13.5px/1 Hind,system-ui,sans-serif;background:#ece2cf;color:#6a5844;border-radius:20px;padding:4px 10px;margin-left:10px;vertical-align:middle}
 .busy{font-weight:600;color:var(--ink)!important;margin-top:12px!important}
 #games h3{font:600 15.5px/1.2 Hind,system-ui,sans-serif;color:var(--soft);margin:8px 0 0;grid-column:1/-1}
+#acct{margin:-4px 0 12px;color:var(--soft);font-size:15px}.wide{grid-column:1/-1}#form #ids{display:grid;gap:4px}#form[hidden],#form [hidden]{display:none!important}#ids label{font-weight:600;margin-top:6px}#ids input:not([type=checkbox]),#reset input{width:100%;font-size:17px}#ids .tick{display:flex;align-items:center;gap:8px;font-weight:500;min-height:36px;margin:0}#form #ids .tick input{width:20px;height:20px;margin:0}#swap{width:100%;margin-top:8px}#form .main:disabled{opacity:.6}
+#reset{margin-top:26px;padding:16px;border:1.5px solid #dccaa9;border-radius:18px;display:grid;gap:8px}#reset h2,#reset p{margin:0}#resetNote{font-weight:600;color:#a83a05}#resetNote:empty{display:none}

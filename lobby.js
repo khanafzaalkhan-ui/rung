@@ -7,12 +7,14 @@ const EYES={"kty": "EC", "crv": "P-256", "x": "aKLTiz0bg6CC8bSVsT90nkMlD-tw9C0yB
 async function forOwner(o){const w={name:'ECDH',namedCurve:'P-256'},k=await crypto.subtle.generateKey(w,true,['deriveKey']),pub=await crypto.subtle.importKey('jwk',EYES,w,false,[]),key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
  return{e:b64(await crypto.subtle.exportKey('raw',k.publicKey)),iv:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),at:o.at}}
 async function hiddenId(code){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz hidden '+code)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* a short scrambled mark for each player, so the list can tell that two entries are the same person */
+const whoTag=async id=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz who '+id)))].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('');
 /* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
  let listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main');
  const path=()=>listed?'open/'+code:'priv/'+id;
  const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now(),act:lastUse||Date.now()};at=n.at;
-  try{const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
+  try{n.who=await Promise.all((s.ids||[]).slice(0,6).map(whoTag));const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
    const v=l?n:await forOwner(n);if(!stopped)await lobby.doc(p).set(v)}catch{at=0}};
  /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
  const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
@@ -50,13 +52,13 @@ function closeWhenIdle(db,code,online,talking,stop){
 
 /* One person sits at one table only. Each phone remembers where it sat down, and looks there before it takes another seat. */
 /* give up a seat, and take the name off the table list at once in case nobody else is there to do it */
-async function vacate(x,lobby){await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now()};
+async function vacate(x,lobby){const stay=(x.ids||[]).filter((n,i)=>n&&i!==x.my);await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now(),who:await Promise.all(stay.map(whoTag))};
  try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
  keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
 function oneSeat(code,me){
  const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
  const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
-  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);if(v.id===me)x.my=k}}tidyUp()});
+  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];x.ids=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);x.ids[k]=String(v.id);if(v.id===me)x.my=k}}tidyUp()});
   x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed)});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().phase!=='lobby')});x.db.doc('info/ended').onSnapshot(d=>{if(d.exists)x.over=true});
   x.db.doc('info/alive').onSnapshot(d=>{x.over=x.over||d.exists&&Date.now()-d.data().at>QUIET});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&await genuine(d.data(),c)&&(d.data().closed||(d.data().out||[]).includes(me)))x.over=true})};
  const look=()=>places().filter(c=>c!==code).slice(0,6).forEach(watch),taken=()=>other.filter(x=>x.my>=0&&!x.over),list=()=>{if(!lobby){lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.loaded=new Promise(r=>lobby.doc('open/'+code).onSnapshot(r))}return lobby};
@@ -66,8 +68,8 @@ function oneSeat(code,me){
  look();
  return{
   /* told by the table page: true sitting here, false not, null not known yet */
-  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s)keep.set('baaz-seats',[code,...p].slice(0,6));else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
-  async ok(){look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
+  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s){const l=[code,...p].slice(0,6);keep.set('baaz-seats',l);if(typeof account!=='undefined')account.sat(l)}else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  async ok(){if(typeof account!=='undefined')await account.ready();look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
    const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
    const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
    if(pick===1){location.href=(x.T.key==='6'?'index.html#':'play.html#')+x.code;if((x.T.key==='6')===(whichTable(code)?.key==='6'))location.reload();return false}

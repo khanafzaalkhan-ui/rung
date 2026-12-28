@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>6 Baaz</title>
-<script>{const c=location.hash.slice(1);if(/^z[rthblxc][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
+<script>{const c=location.hash.slice(1);if(/^z[rthblxc][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
 <meta name="description" content="Play 6 Baaz, six-player Rung, online with friends, in two teams of three.">
 <meta property="og:title" content="Join our 6 Baaz table"><meta property="og:description" content="Tap to take a seat. No sign-up needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rakkas&display=swap">
@@ -316,12 +316,14 @@ const EYES={"kty": "EC", "crv": "P-256", "x": "aKLTiz0bg6CC8bSVsT90nkMlD-tw9C0yB
 async function forOwner(o){const w={name:'ECDH',namedCurve:'P-256'},k=await crypto.subtle.generateKey(w,true,['deriveKey']),pub=await crypto.subtle.importKey('jwk',EYES,w,false,[]),key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
  return{e:b64(await crypto.subtle.exportKey('raw',k.publicKey)),iv:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),at:o.at}}
 async function hiddenId(code){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz hidden '+code)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* a short scrambled mark for each player, so the list can tell that two entries are the same person */
+const whoTag=async id=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz who '+id)))].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('');
 /* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
  let listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main');
  const path=()=>listed?'open/'+code:'priv/'+id;
  const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now(),act:lastUse||Date.now()};at=n.at;
-  try{const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
+  try{n.who=await Promise.all((s.ids||[]).slice(0,6).map(whoTag));const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
    const v=l?n:await forOwner(n);if(!stopped)await lobby.doc(p).set(v)}catch{at=0}};
  /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
  const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
@@ -359,13 +361,13 @@ function closeWhenIdle(db,code,online,talking,stop){
 
 /* One person sits at one table only. Each phone remembers where it sat down, and looks there before it takes another seat. */
 /* give up a seat, and take the name off the table list at once in case nobody else is there to do it */
-async function vacate(x,lobby){await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now()};
+async function vacate(x,lobby){const stay=(x.ids||[]).filter((n,i)=>n&&i!==x.my);await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now(),who:await Promise.all(stay.map(whoTag))};
  try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
  keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
 function oneSeat(code,me){
  const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
  const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
-  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);if(v.id===me)x.my=k}}tidyUp()});
+  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];x.ids=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);x.ids[k]=String(v.id);if(v.id===me)x.my=k}}tidyUp()});
   x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed)});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().phase!=='lobby')});x.db.doc('info/ended').onSnapshot(d=>{if(d.exists)x.over=true});
   x.db.doc('info/alive').onSnapshot(d=>{x.over=x.over||d.exists&&Date.now()-d.data().at>QUIET});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&await genuine(d.data(),c)&&(d.data().closed||(d.data().out||[]).includes(me)))x.over=true})};
  const look=()=>places().filter(c=>c!==code).slice(0,6).forEach(watch),taken=()=>other.filter(x=>x.my>=0&&!x.over),list=()=>{if(!lobby){lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.loaded=new Promise(r=>lobby.doc('open/'+code).onSnapshot(r))}return lobby};
@@ -375,8 +377,8 @@ function oneSeat(code,me){
  look();
  return{
   /* told by the table page: true sitting here, false not, null not known yet */
-  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s)keep.set('baaz-seats',[code,...p].slice(0,6));else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
-  async ok(){look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
+  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s){const l=[code,...p].slice(0,6);keep.set('baaz-seats',l);if(typeof account!=='undefined')account.sat(l)}else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  async ok(){if(typeof account!=='undefined')await account.ready();look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
    const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
    const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
    if(pick===1){location.href=(x.T.key==='6'?'index.html#':'play.html#')+x.code;if((x.T.key==='6')===(whichTable(code)?.key==='6'))location.reload();return false}
@@ -392,6 +394,48 @@ function pictures(db,me,seated,changed){const all={};let sent=null;
 const portrait=(pic,name,where)=>`<span class="pic ${where}">${pic?`<img src="${pic}" alt="">`:String(name||'?').trim().charAt(0).toUpperCase().replace(/[&<>"']/g,'')||'?'}</span>`;
 /* any photo becomes a small square, so it travels quickly */
 async function shrink(file){const b=await createImageBitmap(file),s=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2.6,s,s,0,0,112,112);for(const q of[.8,.65,.5,.35]){const u=c.toDataURL('image/jpeg',q);if(u.length<9000&&PIC.test(u))return u}throw new Error('too large')}
+/* Signing in with a phone number or email and a password, so the app, the browser and other phones are the same player.
+   There is no server: the two together make a secret key on the phone, and the player's name, photo and seat are kept encrypted under it.
+   The number, the email and the password themselves are never sent anywhere. */
+const account=(()=>{
+ const info=()=>{const a=keep.get('baaz-account');return a&&/^acc[a-f0-9]{64}$/.test(a.code)?a:null},wait=ms=>new Promise(r=>setTimeout(r,ms)),get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+ /* 0300 1234567, +92 300 1234567 and 923001234567 are the same number */
+ function login(s){s=String(s||'').normalize('NFKC').replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).trim();
+  if(s.includes('@')){s=s.toLowerCase();return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)?{key:s,label:s}:null}
+  if(/[^\d\s()+.\-]/.test(s))return null;const plus=s.startsWith('+');let d=s.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(!plus&&d.startsWith('0'))d='92'+d.slice(1);else if(!plus&&/^3\d{9}$/.test(d))d='92'+d;return d.length>=10&&d.length<=15?{key:d,label:'+'+d}:null}
+ function weak(p,l){if(p.length<6)return'Use a password of at least 6 letters or numbers.';if(/^(.)\1+$/.test(p)||'01234567890123456789 98765432109876543210 abcdefghijklmnop qwertyuiop password'.includes(p.toLowerCase())||l.key.includes(p.toLowerCase()))return'That password is too easy to guess. Choose another one.';return''}
+ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ async function codeOf(l,p){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p.normalize('NFKC')),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('6baaz player|'+l.key),iterations:600000},k,256);return'acc'+hex(b)}
+ /* one number or email, one account: a scrambled mark says that it is taken, and which password key belongs to it */
+ async function regOf(l){return'num'+(await codeOf({key:'number|'+l.key},'6baaz number')).slice(3)}
+ const print=async code=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz mark '+code))).slice(0,32);
+ const valid=async(reg,mark,reset)=>!!mark&&!(reset&&reset.closed&&reset.at>mark.at&&await genuine(reset,reg));
+ const good=d=>d&&typeof d.id==='string'&&/^[a-z0-9]{6,24}$/.test(d.id)&&typeof d.name==='string'&&d.name.trim()&&typeof d.at==='number';
+ const mineNow=at=>({id:get('rung-id'),name:get('rung-name').trim().slice(0,14),pic:myPic(),at});
+ const adopt=d=>{put('rung-id',d.id);put('rung-name',d.name.trim().slice(0,14));keep.set('baaz-pic',typeof d.pic==='string'&&PIC.test(d.pic)?d.pic:'');keep.set('baaz-me-at',d.at)};
+ let db=null,first=null,heard=null;
+ function open(code){let linked,got;const link=new Promise(r=>linked=r),d=openTable(code,BROKERS(),up=>{if(up)linked(true)},true),x={db:d,me:null,link,loaded:new Promise(r=>got=r)};d.doc('me').onSnapshot(s=>{x.me=s.exists?s.data():null;x.changed?.();got()});return x}
+ /* look for a player with these details */
+ async function find(l,p){const[code,reg]=await Promise.all([codeOf(l,p),regOf(l)]),x=open(code),n=openTable(reg,BROKERS(),()=>{},true);let mark=null,reset=null,seen;const saw=new Promise(r=>seen=r);n.doc('mark').onSnapshot(s=>{mark=s.exists?s.data():null;seen()});n.doc('reset').onSnapshot(s=>{reset=s.exists?s.data():null});if(!await Promise.race([x.link,wait(12000).then(()=>false)])){x.db.close();throw new Error('offline')}await x.loaded;await saw;for(let i=0;i<12&&!(x.me&&mark);i++)await wait(250);const taken=await valid(reg,mark,reset),right=taken&&mark.k===await print(code);
+  return{db:x.db,reg,n,code,label:l.label,taken,right,me:right&&good(x.me)?x.me:null,close(){x.db.close();n.close()}}}
+ return{info,login,weak,find,regOf,
+  /* the main page also looks after the mark, and hears when the owner has reset this account */
+  guard(gone){const a=info();if(!a?.reg)return;const n=openTable(a.reg,BROKERS(),()=>{},true);let mark=null,ok=false;n.doc('mark').onSnapshot(s=>{mark=s.exists?s.data():null;if(!ok){ok=true;wait(4000).then(async()=>{if(!mark&&info())n.doc('mark').set({k:await print(a.code),at:keep.get('baaz-me-at')||Date.now()}).catch(()=>{})})}});
+   n.doc('reset').onSnapshot(async s=>{if(!s.exists)return;const r=s.data();await wait(1500);if(info()&&r.closed&&await genuine(r,a.reg)&&(mark?mark.at<r.at||mark.k!==await print(a.code):true))gone()})},
+  /* use what was found, or start a new account with the player on this phone */
+  async use(f,make){if(f.me)adopt(f.me);else if(make){if(!get('rung-id'))put('rung-id','p'+Math.random().toString(36).slice(2,12));const at=Date.now();keep.set('baaz-me-at',at);await f.db.doc('me').set(mineNow(at));if(!f.right)await f.n.doc('mark').set({k:await print(f.code),at});await wait(900)}else return false;
+   keep.set('baaz-account',{code:f.code,label:f.label,reg:f.reg});try{const s=await f.db.doc('seats').get();if(s.exists&&Array.isArray(s.data().list))keep.set('baaz-seats',s.data().list.map(String).slice(0,6))}catch{}return true},
+  /* on every page: keep this phone and the account the same; the newest change wins. redo: called when the player changed */
+  start(redo,seats){const a=info();if(!a)return;db=open(a.code);heard=new Promise(r=>first=r);
+   db.db.doc('seats').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){const l=s.data().list.map(String).filter(c=>whichTable(c)).slice(0,6);keep.set('baaz-seats',l);seats?.(l)}first()});
+   const same=()=>{if(!info())return;const r=good(db.me)?db.me:null,at=keep.get('baaz-me-at')||0;if(r&&r.at>at){const id=r.id!==get('rung-id');adopt(r);redo?.(id)}else if(r&&r.at<at)this.push()};
+   db.changed=same;db.loaded.then(async()=>{await wait(4000);/* the relays may forget: whoever is signed in puts it back */if(!db.me&&info()&&get('rung-name'))this.push();else same()})},
+  ready:()=>heard?Promise.race([heard,wait(5000)]):Promise.resolve(),
+  /* a new name or photo */
+  touch(){keep.set('baaz-me-at',Date.now());this.push()},
+  push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
+  sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','rung-id','rung-name'])put(k,null)}}})();
 /* A little celebration for winners and friendly teasing for losers. Everything is worked out from the table itself,
    so every phone shows the same thing. Lines: [as friends say it, English]. */
 const TEASE={cry:[['Rona nahin!','No crying!'],['Agli baar sahi!','Better luck next time!'],['Seekh ke aao!','Go and practise!'],['Chai pilao ab!','Now you buy the tea!']],near:['Itna kareeb!','So close!']};
@@ -527,7 +571,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bd3279f60e')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0720325a33')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -816,8 +860,8 @@ render();
  voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
- obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());one=oneSeat(code,me);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
- listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
+ obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
+ listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),ids:seats.filter(s=>s.id).map(s=>s.id),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();
 }
