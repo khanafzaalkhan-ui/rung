@@ -8,31 +8,31 @@ const high=(t,rung)=>{let b=t[0];for(const x of t.slice(1))if(x.c[1]===b.c[1]?V(
 const start=(p,n,rnd)=>({v:p.v+1,round:p.v+1,n,score:p.score?.length?p.score:[],dealer:p.dealer==null?Math.floor(rnd()*n):p.next??(p.dealer+1)%n,trick:[],over:false});
 
 /* ---- Rung for 4 (two teams) and Rung for 3 (everyone alone) ---- */
-const rungGame=(n,first,target)=>{const sides=n===4?2:n,due=k=>k===first||(k>first&&(k-first)%2===0),G={due,all:n===4?13:17,
+const rungGame=(n,first,target)=>{const sides=n===4?2:n,due=(g,i)=>g.k+1>=(n===4?13:17)||g.k+1>=first&&g.run===i,G={due,all:n===4?13:17,
  side:i=>i%sides,sides,first,target,
  deal(p,rnd=Math.random){let d=pack(),gone='';if(n===3){gone='2'+SUITS[Math.floor(rnd()*4)];d=without(d,[gone])}mix(d,rnd);
   const s=start(p,n,rnd),each=d.length/n,caller=(s.dealer+1)%n;
-  return{...s,score:s.score.length===sides?s.score:Array(sides).fill(0),phase:'rung',caller,turn:caller,rung:'',gone,hands:Array.from({length:n},(_,i)=>d.slice(i*each,i*each+each)),got:Array(sides).fill(0),pile:0,k:0,prev:-1,winner:-1,took:-1,won:-1}},
+  return{...s,score:s.score.length===sides?s.score:Array(sides).fill(0),phase:'rung',caller,turn:caller,rung:'',gone,hands:Array.from({length:n},(_,i)=>d.slice(i*each,i*each+each)),got:Array(sides).fill(0),pile:0,k:0,run:-1,winner:-1,took:-1,won:-1}},
  choose(g,s){return g.phase==='rung'&&SUITS.includes(s)&&s?{...g,v:g.v+1,phase:'play',rung:s,turn:g.caller}:null},
  full:g=>g.trick.length===n,
  legal(g,i){const h=g.hands[i],t=g.trick;if(!t.length||t.length===n)return h;const f=h.filter(c=>c[1]===t[0].c[1]);return f.length?f:h},
  play(g,i,c){if(g.phase!=='play'||g.turn!==i||!G.legal(g,i).includes(c))return null;
   const x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(g.trick.length===n?[]:g.trick),{s:i,c}],got:[...g.got],score:[...g.score],winner:-1,took:-1,turn:(i+1)%n};
   if(x.trick.length<n)return x;
-  const w=high(x.trick,g.rung).s,last=!x.hands[w].length;x.winner=x.turn=w;x.k++;x.pile++;
-  /* whoever wins the 5th sar (7th for three players) collects everything so far; after that the pile is collected every second sar, and at the last one */
-  if(last||due(x.k)){x.took=w%sides;x.got[w%sides]+=x.pile;x.taken=x.pile;x.pile=0}
+  const w=high(x.trick,g.rung).s,last=!x.hands[w].length;take=due(g,w);x.winner=x.turn=w;x.k++;x.pile++;x.run=w;
+  /* the pile goes to a player who wins two sars in a row, from the 5th sar on (7th for three players); then a new pair is needed. The last sar takes what is left */
+  if(take){x.run=-1;x.took=w%sides;x.got[w%sides]+=x.pile;x.taken=x.pile;x.pile=0}
   const best=Math.max(...x.got);
   if(best>=target||last){const top=x.got.map((v,j)=>v===best?j:-1).filter(j=>j>=0);x.phase='over';x.won=top.length===1?top[0]:-1;if(x.won>=0)x.score[x.won]++;x.next=(g.dealer+1)%n}
   return x},
  bot(g){const i=g.turn;
   if(g.phase==='rung'){const h=g.hands[i].slice(0,5);let b='S',m=-1;for(const s of SUITS){const v=h.filter(c=>c[1]===s).reduce((a,c)=>a+8+V(c),0);if(v>m){m=v;b=s}}return G.choose(g,b)}
-  const r=g.rung,cost=c=>V(c)+(c[1]===r?20:0),L=[...G.legal(g,i)].sort((a,b)=>cost(a)-cost(b)||(a<b?-1:1)),t=g.trick,low=L[0];
-  if(!t.length||t.length===n){const again=due(g.k+1),ace=L.find(c=>c[0]==='A'&&c[1]!==r);return G.play(g,i,ace||(again?L.at(-1):L.filter(c=>c[1]===r).length>=6?L.at(-1):low))}
+  const r=g.rung,cost=c=>V(c)+(c[1]===r?20:0),risk=g.run>=0&&g.run%sides!==i%sides&&due(g,g.run),L=[...G.legal(g,i)].sort((a,b)=>cost(a)-cost(b)||(a<b?-1:1)),t=g.trick,low=L[0];
+  if(!t.length||t.length===n){const again=due(g,i),ace=L.find(c=>c[0]==='A'&&c[1]!==r);return G.play(g,i,ace||(again?L.at(-1):L.filter(c=>c[1]===r).length>=6?L.at(-1):low))}
   const b=high(t,r),mate=b.s%sides===i%sides,last=t.length===n-1;
-  if(mate&&(last||V(b.c)>=10||b.c[1]===r))return G.play(g,i,low);
+  if(mate&&!(due(g,i)&&!due(g,b.s)&&g.pile>3)&&(last||V(b.c)>=10||b.c[1]===r))return G.play(g,i,low);
   const w=L.filter(c=>high([...t,{s:i,c}],r).s===i);
-  return G.play(g,i,!w.length?low:last||w[0][1]===r?w[0]:V(w.at(-1))>=9?w.at(-1):low)}};
+  return G.play(g,i,!w.length?low:last||w[0][1]===r?w[0]:risk||V(w.at(-1))>=9?w.at(-1):low)}};
  return G};
 
 /* ---- Thulla: get rid of your cards, the last one holding any loses ---- */
@@ -83,11 +83,16 @@ const Bluff={side:i=>i,
 
 const next=g=>g.next??(g.dealer+1)%g.n;
 const GAMES={
- r:{name:'Rung',size:[4],what:'Two teams of two, 13 cards each',E:rungGame(4,5,7),rules:['Four players in two teams, sitting opposite. Everyone gets 13 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. Whoever wins the 5th sar collects all five for their team.','After that, sars are collected two at a time: whoever wins the 7th, 9th, 11th or 13th sar takes both.','The first team to collect seven sars wins the round. The deal moves to the right.']},
- t:{name:'Rung for 3',size:[3],what:'Everyone for themselves, 17 cards each',E:rungGame(3,7,9),rules:['Three players, everyone alone. One of the twos is taken out, so everyone gets 17 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. Whoever wins the 7th sar collects all seven.','After that, sars are collected two at a time: whoever wins the 9th, 11th, 13th, 15th or 17th sar takes both.','The player with the most sars wins the round. It ends early when someone has nine, because nobody can catch them.']},
+ r:{name:'Rung',size:[4],what:'Two teams of two, 13 cards each',E:rungGame(4,5,7),rules:['Four players in two teams, sitting opposite. Everyone gets 13 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. To collect them, the same player must win two sars in a row; otherwise they stay on the table.','Collecting starts from the 5th sar. After someone collects, a new pair of wins is needed. The last sar takes whatever is left.','The first team to collect seven sars wins the round. The deal moves to the right.']},
+ t:{name:'Rung for 3',size:[3],what:'Everyone for themselves, 17 cards each',E:rungGame(3,7,9),rules:['Three players, everyone alone. One of the twos is taken out, so everyone gets 17 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. To collect them, the same player must win two sars in a row; otherwise they stay on the table.','Collecting starts from the 7th sar. After someone collects, a new pair of wins is needed. The last sar takes whatever is left.','The player with the most sars wins the round. It ends early when someone has nine, because nobody can catch them.']},
  h:{name:'Thulla',size:[3,4,5,6],what:'Get rid of your cards, the last one loses',E:Thulla,rules:['All 52 cards are dealt. The Ace of spades starts.','Follow suit if you can. If everyone follows, the cards are thrown away and the highest card leads next.','If you have none of that suit, throw any card: that is a thulla. The turn stops, and whoever played the highest card of the suit led picks up all the cards and leads.','Nobody picks up in the very first turn.','Run out of cards and you are safe. The last player still holding cards loses and wears the mask.']},
  b:{name:'Bluff',size:[3,4,5,6],what:'Lie about your cards, or catch a liar',E:Bluff,rules:['All 52 cards are dealt. The first player puts down one to four cards, face down, and says what they are.','In turn, others add one to four cards and claim the same rank, or pass. The claim can be a lie.','Anyone can call bluff on the last cards until the next player moves.','If it was a lie, the liar picks up the pile and the caller starts. If it was true, the caller picks it up and that player starts.','If everyone passes, the pile is thrown away and the last player to put cards down starts again.','The first to finish their cards wins, unless their last claim is caught as a bluff.']}};
+/* Board games: their engines are in boards.js, loaded only on the table page */
+Object.assign(GAMES,{
+ l:{name:'Ludo',size:[2,3,4],what:'Bring your four pieces home first',board:true,rules:['Two to four players, four pieces each. Roll a six to bring a piece out.','Pieces go round the board clockwise, then up their own coloured lane. You need the exact number to get home.','Land on a single piece of another player to send it back. Two pieces together are safe, and so are the coloured starting squares and the stars.','You roll again after a six, after sending a piece back, and after bringing one home. Three sixes in a row lose the turn.','The first to bring all four pieces home wins.']},
+ x:{name:'Tic Tac Toe',size:[2],what:'Three in a row wins',board:true,rules:['Two players take turns to mark a square: one plays crosses, the other circles.','Three in a row, across, down or corner to corner, wins. If the board fills up, it is a draw.','Crosses start, and the players swap every game.']},
+ c:{name:'Chess',size:[2],what:'The full game, with all the usual rules',board:true,idle:300000,rules:['The full rules: castling, en passant and promotion all work, and only legal moves are allowed.','Tap a piece to see where it can go, then tap the square.','Checkmate wins. It is a draw by stalemate, by the same position three times, by fifty moves without a capture or pawn move, or if both agree.','White moves first, and the players swap colours every game.']}});
 /* A table's code says which game it is and how many chairs it has, so a link is enough to open the right table. */
 const GAME6={name:'6 Baaz',size:[6],what:'Two teams of three, with challenges and bital'};
-function tableOf(code){const m=/^z([rthb])([3-6])[a-z0-9]{13}$/.exec(code);if(m&&GAMES[m[1]].size.includes(+m[2]))return{key:m[1],n:+m[2],...GAMES[m[1]]};return/^[a-z0-9]{10,40}$/.test(code)&&!/^z[rthb]\d.{13}$/.test(code)?{key:'6',n:6,...GAME6}:null}
+function tableOf(code){const m=/^z([rthblxc])([2-6])[a-z0-9]{13}$/.exec(code);if(m&&GAMES[m[1]].size.includes(+m[2]))return{key:m[1],n:+m[2],...GAMES[m[1]]};return/^[a-z0-9]{10,40}$/.test(code)&&!/^z[rthblxc]\d.{13}$/.test(code)?{key:'6',n:6,...GAME6}:null}
 function newCode(key,n){const r=k=>[...crypto.getRandomValues(new Uint8Array(k))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');return key==='6'?r(14):'z'+key+n+r(13)}

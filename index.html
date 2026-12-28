@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>6 Baaz</title>
-<script>{const c=location.hash.slice(1);if(/^z[rthb][3-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html')}</script>
+<script>{const c=location.hash.slice(1);if(/^z[rthblxc][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html')}</script>
 <meta name="description" content="Play 6 Baaz, six-player Rung, online with friends, in two teams of three.">
 <meta property="og:title" content="Join our 6 Baaz table"><meta property="og:description" content="Tap to take a seat. No sign-up needed.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rakkas&display=swap">
@@ -407,7 +407,7 @@ const SP=[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]],CP=[[50,72],[67,60],[6
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const me=load('rung-id')||'p'+Math.random().toString(36).slice(2,12);save('rung-id',me);$('name').value=load('rung-name')||'';
 
-let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthb][3-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null;
+let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthblxc][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null;
 addEventListener('hashchange',()=>location.reload());
 const link=location.href.split('#')[0]+'#'+code;
 $('wa').href='https://wa.me/?text='+encodeURIComponent('Come and play 6 Baaz with us: '+link);
@@ -428,7 +428,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='6a04e88ad8')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='4ce6b80c45')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

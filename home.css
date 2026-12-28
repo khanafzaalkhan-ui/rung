@@ -32,3 +32,4 @@ article{background:#fff;border:1.5px solid #dccaa9;border-radius:18px;padding:14
 dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32px));background:#fffaf0;color:var(--ink)}dialog p{margin:0 0 14px}dialog::backdrop{background:#2b2118a0}#no{width:100%;margin-top:8px}
 article .hid{font:600 13.5px/1 Hind,system-ui,sans-serif;background:#ece2cf;color:#6a5844;border-radius:20px;padding:4px 10px;margin-left:10px;vertical-align:middle}
 .busy{font-weight:600;color:var(--ink)!important;margin-top:12px!important}
+#games h3{font:600 15.5px/1.2 Hind,system-ui,sans-serif;color:var(--soft);margin:8px 0 0;grid-column:1/-1}
