@@ -27,9 +27,10 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
  /* the turn stays, or moves on when no number can be used any more */
  settle(x,i){if(x.dice.some(d=>Ludo.options(x,i,d).length))return x;x.dice=[];if(!x.again){x.turn=(i+1)%x.n;x.sixes=0}x.again=false;return x},
  roll(g,i,ds){if(g.phase!=='play'||g.turn!==i||g.dice.length||!Array.isArray(ds)||ds.length!==(g.two?2:1)||ds.some(d=>!(d>=1&&d<=6)))return null;
-  const six=ds.includes(6),x={...g,v:g.v+1,dice:[...ds],again:six,sixes:six&&!g.two?g.sixes+1:0,shown:{s:i,d:[...ds],out:''},moved:null,hit:null};
+  /* another roll: a six with one dice, both sixes with two */
+  const six=ds.includes(6),x={...g,v:g.v+1,dice:[...ds],again:ds.every(d=>d===6),sixes:six&&!g.two?g.sixes+1:0,shown:{s:i,d:[...ds],out:''},moved:null,hit:null};
   if(x.sixes===3){x.shown.out='three';x.dice=[];x.again=false;x.sixes=0;x.turn=(i+1)%g.n;return x}
-  if(six&&g.team&&Ludo.done(g,i)&&!g.open[i]){x.open=g.open.map((o,j)=>o||j===i);x.shown.out='open';x.dice=[];x.again=false;return x}
+  if(six&&g.team&&Ludo.done(g,i)&&!g.open[i]){x.open=g.open.map((o,j)=>o||j===i);x.shown.out='open';x.dice.splice(x.dice.indexOf(6),1);return Ludo.settle(x,i)}
   Ludo.settle(x,i);if(!x.dice.length)x.shown.out='none';return x},
  move(g,i,t,d){if(g.phase!=='play'||g.turn!==i||!g.dice.includes(d)||!Ludo.can(g,i,t,d))return null;
   const o=Ludo.whose(g,i),from=g.pos[o][t],to=from<0?0:from+d,x={...g,v:g.v+1,pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r]),dice:[...g.dice],hit:null},k=x.kin[o][t],all=from<0&&k?[0,1,2,3].filter(j=>x.pos[o][j]<0&&x.kin[o][j]===k):[t];
@@ -101,7 +102,7 @@ const LudoView={die:0,
  end:(g,c)=>g.team?`${c.nm(g.won)} and ${c.nm(g.won+2).replace('You','you')} win!`:`${c.are(g.won,'have','has')} all four pieces home!`,
  opts(o,n){const b=(k,v,t)=>`<button data-opt="${k}-${v}" class="${+!!o[k]===v?'on':''}" aria-pressed="${+!!o[k]===v}">${t}</button>`;return`<div class="opts" role="group" aria-label="Dice">${b('two',0,'One dice')}${b('two',1,'Two dice')}</div>`+(n===4?`<div class="opts" role="group" aria-label="Teams">${b('team',0,'Everyone alone')}${b('team',1,'In pairs, across')}</div>`:'')},
  tap(k,g,m,go,draw){if(k==='roll')go(x=>x.turn===m&&!x.dice.length&&x.v===g.v,x=>Ludo.roll(x,m,[...crypto.getRandomValues(new Uint32Array(x.two?2:1))].map(v=>1+v%6)));else if(k.startsWith('die-')){this.die=+k.slice(4);draw()}else{const d=this.pick(g,m);go(x=>x.turn===m&&x.v===g.v,x=>Ludo.move(x,m,+k,d))}},
- talk(g,p){return g.moved&&g.hit?[g.moved.by,'hitone']:g.moved&&g.moved.to===HOME?[g.moved.by,'homeone']:g.shown&&g.shown.d.includes(6)&&!g.moved?[g.shown.s,'six']:null}};
+ talk(g,p){return g.moved&&g.hit?[g.moved.by,'hitone']:g.moved&&g.moved.to===HOME?[g.moved.by,'homeone']:g.shown&&g.shown.d.every(d=>d===6)&&!g.moved?[g.shown.s,'six']:null}};
 
 const PIECE={p:'<path d="M22.5 9a5.500 5.500 0 0 0-3.700 9.600c-3 1.700-4.300 4.700-3.500 8h3.200c-.5 4-3 6.600-6.500 8.900V39h21v-3.500c-3.500-2.300-6-4.900-6.500-8.900h3.200c.8-3.300-.5-6.300-3.500-8A5.500 5.500 0 0 0 22.500 9z"/>',
  r:'<path d="M10 8v8l4 3.500-1.500 13L9 36v3.500h27V36l-3.500-3.500-1.500-13L35 16V8h-5.500v4h-4V8h-6v4h-4V8z"/><path d="M14 19.500h17M12.500 32.500h20" class="ln"/>',
