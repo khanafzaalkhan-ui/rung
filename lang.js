@@ -217,6 +217,7 @@ No mic|مائیک نہیں
 Your microphone: taken by a call or another app. It comes back by itself when it is free.|آپ کا مائیک: کسی کال یا دوسری ایپ کے پاس ہے۔ خالی ہوتے ہی خود واپس آ جائے گا۔
 The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.|مائیک کی اجازت نہیں ہے۔ فون کی سیٹنگ میں Apps، پھر Online Baithak، پھر Permissions کھولیں، Microphone کی اجازت دیں، پھر "وائس" دوبارہ دبائیں۔
 Leave|چھوڑیں
+Voice moved to your other screen, where you joined last.|آپ کی وائس دوسری سکرین پر چلی گئی، جہاں آپ بعد میں آئے۔
 Leave voice chat|وائس چیٹ چھوڑیں
 Join voice chat|وائس چیٹ میں آئیں
 Mute your microphone|اپنا مائیک بند کریں

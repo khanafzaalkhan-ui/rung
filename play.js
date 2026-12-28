@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='518e89e92a')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='5686e22365')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -344,7 +344,7 @@ addEventListener('resize',()=>render());render();
  if(!window.crypto?.subtle){msg='Online play needs a web address that starts with https. You can still play alone.';render();return}
  const got=()=>{if(solo()||!server||!live.seats)return;clearTimeout(slow);if(mode==='wait'){mode='online';msg=''}seats=live.seats;if(!busy)game=server;render()};
  db=openTable(code,BROKERS(),up=>{if(offline!==!up){offline=!up;render()}});
- voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();if(Object.values(voice.peers).some(p=>p.blocked)){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via&&!p.tab);
+ voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();if(voice.moved){voice.moved=false;msg='Voice moved to your other screen, where you joined last.';return render()}if(Object.values(voice.peers).some(p=>p.blocked)){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via&&!p.tab);
   if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{const d=s.exists?s.data():null;server=d&&d.phase&&(d.phase==='lobby'||(d.n===N&&(BD?!d.hands&&d.round>0&&(K!=='l'||Array.isArray(d.dice)):d.hands?.length===N)))?d:{...EMPTY,v:d?.v||0};got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});

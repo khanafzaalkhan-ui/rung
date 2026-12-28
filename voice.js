@@ -5,22 +5,22 @@ const ADP=(()=>{const S=[7];while(S.length<89)S.push(Math.min(32767,Math.max(S.a
  return{pack(f,s){const u=new Uint8Array(3+(f.length>>1));u[0]=s.p&255;u[1]=s.p>>8&255;u[2]=s.i;for(let k=0;k<f.length;k++){let d=Math.round(lim(f[k],-1,1)*32767)-s.p,c=0,q=S[s.i];if(d<0){c=8;d=-d}if(d>=q){c|=4;d-=q}if(d>=q>>1){c|=2;d-=q>>1}if(d>=q>>2)c|=1;step(s,c);u[3+(k>>1)]|=k&1?c<<4:c}return u},
   open(u){const s={p:(u[0]|u[1]<<8)<<16>>16,i:Math.min(88,u[2])},f=new Float32Array((u.length-3)*2);for(let k=0;k<f.length;k++)f[k]=step(s,u[3+(k>>1)]>>(k&1?4:0)&15)/32768;return f}}})();
 function openFar(table,id,heard){
- let ctx=null,src=null,node=null,stream=null,enc=null,opus=null,mode='',seq=0,box=[],loudTill=0,before=null,rest=new Float32Array(0),st={p:0,i:0},asked=0;const ears={},te=new TextEncoder(),td=new TextDecoder();
+ let ctx=null,src=null,node=null,stream=null,enc=null,opus=null,mode='',seq=0,box=[],loudTill=0,before=null,rest=new Float32Array(0),st={p:0,i:0},asked=0,echo=0;const ears={},te=new TextEncoder(),td=new TextDecoder();
  const can=(async()=>{try{const c={codec:'opus',sampleRate:16000,numberOfChannels:1};return!!(window.AudioDecoder&&window.AudioEncoder&&!window.NO_OPUS&&(await AudioEncoder.isConfigSupported({...c,bitrate:16000})).supported&&(await AudioDecoder.isConfigSupported(c)).supported)}catch{return false}})();can.then(x=>opus=x);
  const wakeUp=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx};
  const post=parts=>{const n=te.encode(id),u=new Uint8Array(5+n.length+parts.reduce((a,p)=>a+2+p.length,0));u[0]=mode==='o'?1:2;seq=(seq+1)&65535;u[1]=seq>>8;u[2]=seq&255;u[3]=n.length;u.set(n,4);let k=4+n.length;for(const p of parts){u[k]=p.length>>8;u[k+1]=p.length&255;u.set(p,k+2);k+=2+p.length}table.beam(u.slice(0,k)).catch(()=>{})};
  /* one packet is full: send it if somebody is speaking; the packet just before the first word goes too */
  const full=p=>{if(performance.now()<loudTill){if(before){post(before);before=null}post(p)}else before=p};
  const sound=(f,rate)=>{const R=mode==='o'?16000:8000,k=rate/R,all=new Float32Array(rest.length+f.length);all.set(rest);all.set(f,rest.length);const n=Math.floor(all.length/k),o=new Float32Array(n);let e=0;
-  for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=all[j];o[i]=s/(b-a);e+=o[i]*o[i]}rest=all.slice(Math.floor(n*k));if(!n)return;if(Math.sqrt(e/n)>.006)loudTill=performance.now()+700;
+  for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=all[j];o[i]=s/(b-a);e+=o[i]*o[i]}rest=all.slice(Math.floor(n*k));if(!n)return;/* while a friend is heard here, only clear speech is sent, not the friend's own voice from this speaker */if(Math.sqrt(e/n)>(performance.now()<echo?.03:.006))loudTill=performance.now()+700;
   if(mode==='o'){if(enc?.state!=='configured')return;const d=new AudioData({format:'f32',sampleRate:16000,numberOfFrames:n,numberOfChannels:1,timestamp:asked+=n*1e6/16000,data:o});enc.encode(d);d.close()}
   else{box.push(...o);while(box.length>=1280)full([ADP.pack(box.splice(0,1280),st)])}};
  function stop(){if(node){node.port.onmessage=null;node.disconnect()}src?.disconnect();try{enc?.close()}catch{}node=src=enc=stream=before=null;box=[];rest=new Float32Array(0);mode=''}
  async function start(mic,m){stream=mic;mode=m;const c=wakeUp();try{if(!c.farReady)c.farReady=c.audioWorklet.addModule(URL.createObjectURL(new Blob(["registerProcessor('far',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0][0];if(x){this.b.set(x,this.n);this.n+=x.length;if(this.n>=1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'})));await c.farReady}catch{c.farReady=null;if(stream===mic)stop();return}
   if(stream!==mic||mode!==m)return;if(m==='o'){let pack=[];enc=new AudioEncoder({output:k=>{const u=new Uint8Array(k.byteLength);k.copyTo(u);pack.push(u);if(pack.length>=8){full(pack);pack=[]}},error:()=>{opus=false;stop()}});enc.configure({codec:'opus',sampleRate:16000,numberOfChannels:1,bitrate:16000})}
   src=c.createMediaStreamSource(mic);node=new AudioWorkletNode(c,'far',{numberOfOutputs:0});node.port.onmessage=e=>sound(e.data,c.sampleRate);src.connect(node)}
- const put=(e,f,rate)=>{if(!ctx||!f.length)return;const b=ctx.createBuffer(1,f.length,rate),s=ctx.createBufferSource(),now=ctx.currentTime;b.getChannelData(0).set(f);s.buffer=b;s.connect(ctx.destination);if(e.next<now)e.next=now+.22;/* running late: leave out the quiet bits first, then anything, so that the talk stays close to live */const late=e.next-now;if(late>.7||late>.4&&f.every(x=>Math.abs(x)<.02))return;s.start(e.next);e.next+=b.duration};
- table.onBeam?.(u=>{const n=u[3],k=td.decode(u.subarray(4,4+n)),no=u[1]<<8|u[2];if(k===id||!heard(k,u.length))return;const e=ears[k]||(ears[k]={last:-1,next:0,dec:null,t:0});if(e.last>=0&&((no-e.last)&65535)-1>=32767)return;e.last=no;wakeUp();
+ const put=(e,f,rate)=>{if(!ctx||!f.length)return;const b=ctx.createBuffer(1,f.length,rate),s=ctx.createBufferSource(),now=ctx.currentTime;b.getChannelData(0).set(f);s.buffer=b;s.connect(ctx.destination);if(e.next<now)e.next=now+.22;/* running late: leave out the quiet bits first, then anything, so that the talk stays close to live */const late=e.next-now;if(late>.7||late>.4&&f.every(x=>Math.abs(x)<.02))return;s.start(e.next);e.next+=b.duration;if(f.some(x=>Math.abs(x)>.03))echo=performance.now()+(e.next-now)*1000+350};
+ table.onBeam?.(u=>{const n=u[3],k=td.decode(u.subarray(4,4+n)),no=u[1]<<8|u[2];if(k===id||!heard(k,u.length))return;const e=ears[k]||(ears[k]={last:-1,next:0,dec:null,t:0});/* every packet comes once over each of the two services: play it once */const step=(no-e.last)&65535;if(e.last>=0&&(!step||step>32767))return;e.last=no;wakeUp();
   for(let i=4+n;i+2<=u.length;){const L=u[i]<<8|u[i+1],p=u.slice(i+2,i+2+L);i+=2+L;if(u[0]===2)put(e,ADP.open(p),8000);else try{if(e.dec?.state!=='configured'){e.dec=new AudioDecoder({output:d=>{const f=new Float32Array(d.numberOfFrames);d.copyTo(f,{planeIndex:0,format:'f32-planar'});put(e,f,d.sampleRate);d.close()},error:()=>{e.dec=null}});e.dec.configure({codec:'opus',sampleRate:16000,numberOfChannels:1})}e.dec.decode(new EncodedAudioChunk({type:'key',timestamp:e.t+=20000,data:p}))}catch{e.dec=null}}});
  return{can,get kind(){return opus?'o':'a'},get asleep(){return!!ctx&&ctx.state!=='running'},wake:()=>ctx&&wakeUp(),forget:k=>{try{ears[k]?.dec?.close()}catch{}delete ears[k]},
   /* m: '' nobody needs it, 'o' or 'a' */
@@ -29,9 +29,9 @@ function openFar(table,id,heard){
 /* Voice chat: phones talk directly to each other (WebRTC); the encrypted table
    channel only introduces them. Smaller id calls, the other answers. */
 function openVoice(table,pid,myName,changed){
- const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0,lostMic=false,getting=false,lock=null;
+ const id=Math.random().toString(36).slice(2,12),peers={};let mic=null,muted=false,beat=0,meter=0,lostMic=false,getting=false,lock=null,since=0;
  const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.TURN||[])],...(window.ICE_ONLY?{iceTransportPolicy:window.ICE_ONLY}:{})};
- const say=o=>table.say({...o,from:id}).catch(()=>{}),far=openFar(table,id,(k,n)=>{const p=peers[k];if(!mic||!p?.tab)return false;p.tabAt=Date.now();p.tabBytes=(p.tabBytes||0)+n;return true}),here=()=>say({t:'here',pid,muted,name:myName(),dec:far.kind,far:Object.keys(peers).filter(k=>peers[k].tab),can:Object.keys(peers).filter(k=>peers[k].ok),hear:Object.keys(peers).filter(k=>(peers[k].ok||peers[k].via||peers[k].tab)&&!peers[k].blocked)});
+ const say=o=>table.say({...o,from:id}).catch(()=>{}),far=openFar(table,id,(k,n)=>{const p=peers[k];if(!mic||!p?.tab)return false;p.tabAt=Date.now();p.tabBytes=(p.tabBytes||0)+n;return true}),here=()=>say({t:'here',pid,muted,name:myName(),at:since,dec:far.kind,far:Object.keys(peers).filter(k=>peers[k].tab),can:Object.keys(peers).filter(k=>peers[k].ok),hear:Object.keys(peers).filter(k=>(peers[k].ok||peers[k].via||peers[k].tab)&&!peers[k].blocked)});
  /* who needs my voice through the table */
  const feed=()=>{const L=Object.values(peers).filter(p=>p.far?.includes(id));far.feed(mic,L.length&&mic?L.every(p=>p.dec==='o')&&far.kind==='o'?'o':'a':'')};
  /* When two phones cannot reach each other, a friend's phone that reaches both passes the voice along.
@@ -81,6 +81,8 @@ function openVoice(table,pid,myName,changed){
  table.onSay(async m=>{
   if(!mic||typeof m.from!=='string'||m.from===id||(m.to&&m.to!==id))return;const k=m.from;
   if(m.t==='bye')return drop(k);
+  /* the same person on a second screen: the newer one keeps the voice */
+  if(m.t==='here'&&m.at&&String(m.pid)===pid&&(m.at>since||m.at===since&&k>id)){v.leave();v.moved=true;return changed()}
   if(m.t==='help'){help(k,String(m.src));help(String(m.src),k);return}
   if(m.t==='unhelp')return unhelp((a,b)=>a===k&&b===m.src);
   if(m.t==='roffer')return viaFriend(m);
@@ -95,7 +97,7 @@ function openVoice(table,pid,myName,changed){
  const v={peers,get on(){return!!mic},get muted(){return muted},get lostMic(){return lostMic},
   async join(){
    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw{name:'NoSupport'};
-   mic=await ask();muted=lostMic=false;hold(mic);await far.can;awake();
+   mic=await ask();since=Date.now();v.moved=false;muted=lostMic=false;hold(mic);await far.can;awake();
    here();beat=setInterval(()=>{here();if(lostMic)regain();/* silence on the table's connection is not the end of a call that still works */for(const k in peers)if(Date.now()-peers[k].seen>17000&&!peers[k].ok&&!peers[k].via)drop(k);seekHelp()},5000);
    meter=setInterval(()=>{let c=false,told=false;const now=Date.now();for(const[k,p]of Object.entries(peers)){
      /* no direct way after a few seconds: ask for this voice through the table, until a direct way is found */
