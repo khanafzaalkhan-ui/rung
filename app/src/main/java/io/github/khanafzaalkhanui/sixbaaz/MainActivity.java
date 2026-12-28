@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
   private TextToSpeech tts;
   private volatile boolean ttsReady;
   private PermissionRequest waiting;
+  private ValueCallback<Uri[]> picking;
 
   private static boolean ours(Uri u) {
     return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/rung");
@@ -64,6 +65,14 @@ public class MainActivity extends Activity {
       }
     });
     web.setWebChromeClient(new WebChromeClient() {
+      /** Choosing a player photo. */
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+        if (picking != null) picking.onReceiveValue(null);
+        picking = cb;
+        try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 2); }
+        catch (Exception e) { picking = null; return false; }
+        return true;
+      }
       @Override public void onPermissionRequest(PermissionRequest r) {
         runOnUiThread(() -> {
           boolean mic = false;
@@ -87,6 +96,14 @@ public class MainActivity extends Activity {
     PermissionRequest r = waiting; waiting = null;
     if (r == null) return;
     if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) allow(r); else r.deny();
+  }
+
+  @SuppressWarnings("deprecation")
+  @Override protected void onActivityResult(int code, int result, Intent data) {
+    super.onActivityResult(code, result, data);
+    if (code != 2 || picking == null) return;
+    picking.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
+    picking = null;
   }
 
   /** An invite link opened while the app is already running. */
