@@ -74,7 +74,7 @@ button.seat{font-weight:600}
 #deal .card{left:0;top:0;transform:none}
 .ugly{position:absolute;left:-10px;top:-22px;width:38px;height:41px}.ugly svg{width:100%;height:100%}
 .pic{position:absolute;left:50%;top:-31px;margin-left:-18px;width:36px;height:36px;border-radius:50%;border:2.5px solid var(--team);background:var(--table);color:var(--ink);font-weight:700;font-size:16px;line-height:32px;text-align:center;overflow:hidden}.pic img{display:block;width:100%;height:100%;object-fit:cover}.pic.left{left:-32px;top:50%;margin:-18px 0 0}.pic.right{left:auto;right:-30px;top:50%;margin:-18px 0 0}
-.felt{background:url(carved.webp) 50% 50%/min(74%,430px) auto no-repeat,radial-gradient(ellipse at 50% 42%,transparent 45%,#1a0a04b0 100%),url(wood.jpg) 50% 50%/cover #6b3d20!important}.claim,.show,.mid{text-shadow:0 1px 3px #1a0a04,0 0 10px #1a0a04}
+.felt{background:var(--ad,url(carved.webp)) 50% 50%/min(74%,430px) auto no-repeat,radial-gradient(ellipse at 50% 42%,transparent 45%,#1a0a04b0 100%),url(wood.jpg) 50% 50%/cover #6b3d20!important}.claim,.show,.mid{text-shadow:0 1px 3px #1a0a04,0 0 10px #1a0a04}
 .mid{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
 
@@ -144,7 +144,7 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 body:not(.bd) #board{display:none}
 #board{position:absolute;left:12px;right:12px;top:62px;aspect-ratio:1;border-radius:14px;padding:9px;background:url(wood.jpg) 50% 50%/cover #6b3d20;box-shadow:0 0 0 3px #115253,0 8px 18px #0004}
 .bd .seat{width:112px}.bd .pic.right{right:-27px}.bd .seat.turn{color:#2b2118}.bd .seat .say{max-width:150px}.bd .say.up,.bd .say.down{bottom:auto;top:calc(100% + 10px)}
-.bd header{background:url(carved.webp) 66% 50%/96px auto no-repeat}.bd footer{display:flex;flex-direction:column}.bd #voice{order:5;display:flex;justify-content:center;gap:8px;margin-top:10px}.bd #voice[hidden]{display:none}.bd #voice button{position:static}.bd #act{align-items:center;min-height:52px}.bd #hand{display:none}
+.bd header{background:var(--ad,url(carved.webp)) 66% 50%/96px auto no-repeat}.bd footer{display:flex;flex-direction:column}.bd #voice{order:5;display:flex;justify-content:center;gap:8px;margin-top:10px}.bd #voice[hidden]{display:none}.bd #voice button{position:static}.bd #act{align-items:center;min-height:52px}.bd #hand{display:none}
 .tic{width:100%;height:100%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:8px}.tic button{border:0;border-radius:12px;background:#2a1206a8;box-shadow:inset 0 3px 7px #0009,0 1px 0 #ffd69e55;padding:0;min-height:0}.tic svg{display:block;width:100%;height:100%;fill:none;stroke-width:8;stroke-linecap:round}.tic .m0 svg,.tic .m1 svg{stroke:#ffe9c4}.tic svg:has(circle){stroke:#7fe0d6!important}.tic svg:has(path){stroke:#ffc94d!important}.tic .line{background:#1d8583}.pop{animation:pop1 .25s ease-out}@keyframes pop1{from{transform:scale(.3);opacity:0}}
 .ludo{display:block;width:100%;height:100%;border-radius:6px;touch-action:manipulation}.ludo .can{cursor:pointer}.ludo .can:focus{outline:none}.ludo .can:focus .ringed{stroke:#c2560a}.ringed{animation:ring .55s ease-in-out infinite alternate}@keyframes ring{to{transform:scale(1.2)}}
 .glide{animation:glide .42s ease-in-out both}.late{animation-delay:.36s}@keyframes glide{from{transform:translate(var(--dx),var(--dy))}}

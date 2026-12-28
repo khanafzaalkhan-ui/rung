@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='dafc9789c0')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='99b0c03bcd')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -237,7 +237,7 @@ function render(){
   const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over';
  if(K==='r')for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of 7 sars">${[0,1,2,3,4,5,6].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
- if(BD)paintBoard(on,lobby);
+ tableAd(code,on&&g?.round);if(BD)paintBoard(on,lobby);
  let h='';
  for(let k=0;k<N;k++){const i=mod(base+k),[x,y]=SP[k],side=K==='r'?i%2:i,hue=BD&&W.hue?W.hue(i,N):'',pos=`style="left:${x}%;top:${y}%${hue?`;--team:${hue}`:''}"`;
   if(!on){h+=`<div class="seat t${side}" ${pos}><b>Seat ${i+1}</b></div>`;continue}

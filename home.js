@@ -27,7 +27,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(working)return;const up=!inn(
 $('edit').onclick=()=>{editing=true;$('name').value=who();me()};
 $('out').onclick=async()=>{for(const x of mine)if(x.my>=0)try{await vacate({...x,names:x.full||[]},lobby)}catch{}account.leave();location.reload()};
 const signed=f=>{if(who()&&inn()&&!editing)return f();then=f;editing=true;me();stop(inn()?'Type your name and save it to go on.':'Sign up or sign in first. It takes a minute.');$('form').scrollIntoView({behavior:'smooth',block:'center'})};
-me();if(inn())try{sessionStorage.removeItem('baaz-then')}catch{}else if(going)stop('Sign up or sign in first, then your table opens.');
+signboard($('sign'));me();if(inn())try{sessionStorage.removeItem('baaz-then')}catch{}else if(going)stop('Sign up or sign in first, then your table opens.');
 const go=code=>signed(()=>location.href=(tableOf(code).key==='6'?'index.html#':'play.html#')+code);
 const ALL=[['6',GAME6],...['r','t','h','b','l','c','x'].map(k=>[k,GAMES[k]])];
 const RING={2:[[50,88],[50,12]],3:[[50,88],[88,30],[12,30]],4:[[50,88],[91,50],[50,12],[9,50]],5:[[50,88],[90,60],[74,14],[26,14],[10,60]],6:[[50,88],[88,70],[88,30],[50,12],[12,30],[12,70]]};
@@ -69,7 +69,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='dafc9789c0')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='99b0c03bcd')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
