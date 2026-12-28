@@ -87,9 +87,10 @@ public class MainActivity extends Activity {
     });
     tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
 
+    /* an invite link opens its table; otherwise the app always starts at the main menu */
     Uri link = getIntent().getData();
-    String last = getPreferences(MODE_PRIVATE).getString("table", HOME);
-    web.loadUrl(ours(link) ? link.toString() : last);
+    boolean again = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+    web.loadUrl(ours(link) && !again ? link.toString() : HOME + "home.html");
   }
 
   private void allow(PermissionRequest r) { r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); }
@@ -114,15 +115,12 @@ public class MainActivity extends Activity {
     if (ours(i.getData())) web.loadUrl(i.getData().toString());
   }
 
-  @Override protected void onPause() {
-    super.onPause();
-    String u = web.getUrl();
-    if (u != null && ours(Uri.parse(u))) getPreferences(MODE_PRIVATE).edit().putString("table", u).apply();
-  }
-
-  /** Back leaves the table running instead of closing it. */
+  /** Back goes from a table to the main menu, and from the main menu out of the app. */
   @SuppressWarnings("deprecation")
-  @Override public void onBackPressed() { moveTaskToBack(true); }
+  @Override public void onBackPressed() {
+    String u = web.getUrl();
+    if (u != null && ours(Uri.parse(u)) && !u.contains("/home.html")) web.loadUrl(HOME + "home.html"); else moveTaskToBack(true);
+  }
 
   @Override protected void onDestroy() {
     if (tts != null) tts.shutdown();
@@ -131,6 +129,7 @@ public class MainActivity extends Activity {
   }
 
   private class Bridge {
+    @JavascriptInterface public int version() { return 4; }
     /** Which of the languages the bots know this phone can speak, e.g. "ur-PK,en-IN". */
     @JavascriptInterface public String voices() {
       if (!ttsReady) return "";
