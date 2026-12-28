@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='e4b9fbe49d')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='f772dae1cc')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -169,7 +169,7 @@ function party(){partyEnd();if(document.hidden)return;const g=game,m=mine(),wait
  celebrate(K,g,N,later,wait,sound);
  later(()=>{if(K==='h'){showLoser=true;render();if(g.loser>=0&&g.loser!==m){sound('win');confetti(1,40)}return}
   if(g.won<0)return banner(0,BD?'A draw!':'Level!',BD?'Nobody wins this game':'Nobody wins this round',0,2900);
-  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':g.why==='time'?'On time':'Checkmate':g.big?.length?'A big win!':'Well played':'All cards gone',0,3000)},wait)}
+  const ours=m>=0&&E.side(m,g)===g.won;sound('win');confetti(g.won%2,ours?70:40);banner(g.won,K==='r'&&g.gc>=0?`GC to Team ${TEAM[g.gc]}!`:g.team?ours?'Your pair wins!':`${nm(g.won)} and ${nm(g.won+2)} win!`:K==='r'?ours?'Your team wins!':`Team ${TEAM[g.won]} wins!`:ours?'You win!':`${nm(g.won)} wins!`,K==='r'?[0,1,2,3].filter(i=>i%2===g.won).map(nm).join(', '):K==='t'?`${g.got[g.won]} sars`:BD?K==='c'?g.why==='resign'?'By resignation':g.why==='time'?'On time':'Checkmate':g.big?.length?'A big win!':'Well played':'All cards gone',0,3000)},wait)}
 
 const LINES={rung:[['Mera rung {S}!','میرا رنگ {U}!','मेरा रंग {H}!','My rung is {E}!'],['{S} rung hai, sambhal ke!','{U} رنگ ہے، سنبھل کے!','{H} रंग है, संभल के!','{E} is rung. Watch out!']],
  sar:[['Yeh sar mera!','یہ سر میرا!','ये सर मेरा!','That one is mine!'],['Wah! Kya patta tha!','واہ! کیا پتا تھا!','वाह! क्या पत्ता था!','Wow, what a card!'],['Aise khelte hain!','ایسے کھیلتے ہیں!','ऐसे खेलते हैं!','That is how you play!']],
@@ -245,7 +245,7 @@ function render(){
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase!=='over'&&g.v===g.round&&!BD)dealShow(base);roundSeen=r;watch(base);talk();
   const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over';
- if(K==='r')for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of 7 sars">${[0,1,2,3,4,5,6].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
+ if(K==='r')for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><small style="grid-column:1/3;font-weight:500">${+n} sar${+n===1?'':'s'}</small>`}
  tableAd(code,on&&g?.round);if(BD)paintBoard(on,lobby);
  let h='';
  for(let k=0;k<N;k++){const i=mod(base+k),[x,y]=SP[k],side=K==='r'?i%2:i,hue=BD&&W.hue?W.hue(i,N):'',pos=`style="left:${x}%;top:${y}%${hue?`;--team:${hue}`:''}"`;
@@ -278,7 +278,7 @@ function render(){
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){st=my?'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}
-  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(m>=0)act+='<button class="main" data-do="deal">Play again</button><button data-do="leave">Leave table</button>'}
+  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(m>=0)act+='<button class="main" data-do="deal">Play again</button><button data-do="leave">Leave table</button>'}
   else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act}
   else if(K==='b'){const l=g.last;
    if(my&&!g.rank){const need=E.least(g,m);st=sel.size>=need?'What do you say they are?':need<2?'You start. Tap your last card.':sel.size?'Choose at least one more card.':'You start. Choose two to four cards.';if(sel.size>=need)act=[...R13].reverse().map(r=>`<button class="rk" data-rank="${r}" aria-label="Say ${many(sel.size,r)}">${r==='T'?10:r}</button>`).join('')}

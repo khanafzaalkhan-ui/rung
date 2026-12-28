@@ -8,6 +8,7 @@ function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[
   if(key==='6'&&g.rejected){face='🐔';line=['Double se dar gaye!','Scared of the double!'];on=g.caller}
   else if(key==='6'&&g.bitalTo>=0){face='😂';line=null}
   else if(key==='6'&&g.caller%2===L&&g.need[L]===7){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
+  else if(key==='r'&&g.gc>=0){face='🐔';line=['GC! Ek sar bhi nahin!','GC! Not even one sar!']}
   else if(!got){face='🐔';line=['Kot! Ek sar bhi nahin!','Not even one sar!']}
   else if(need-got===1){line=TEASE.near}
   else if(on===g.caller){face='🤡';line=['Apne hi rung mein haar!','Lost with your own rung!']}}
