@@ -2,11 +2,11 @@
 const $=i=>document.getElementById(i),load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
 /* the player: a name and a picture, kept on this phone */
-const who=()=>(load('rung-name')||'').trim(),inn=()=>!!account.info();let editing=!who()||!inn(),fresh=null,old=false,working=false,then=null;
+const who=()=>(load('rung-name')||'').trim(),inn=()=>!!account.info();let editing=!who()||!inn(),fresh=null,old=load('baaz-had')==='1',working=false,then=null;
 /* a friend's invite link brought us here: go on to that table after signing up */
 let going=null;try{going=sessionStorage.getItem('baaz-then')}catch{}
 function me(){const p=fresh??myPic(),n=who(),a=account.info(),up=!a&&!old;$('card').hidden=editing;$('form').hidden=!editing;$('face').innerHTML=$('bigFace').innerHTML=portrait(p,editing?$('name').value:n,'');$('hello').textContent=n;
- $('formTitle').textContent=a?'Your player':up?'Sign up to play':'Sign in';$('photo').firstChild.textContent=p?'Change photo':'Add a photo';$('noPhoto').hidden=!p;$('nameBox').hidden=$('picBox').hidden=!a&&old;$('ids').hidden=!!a;$('out').hidden=!a;$('swap').hidden=!!a;$('swap').textContent=up?'I already have an account':'I am new here: sign up';$('goBtn').textContent=a?'Save':up?'Sign up':'Sign in';$('pass').autocomplete=up?'new-password':'current-password';
+ $('formTitle').textContent=a?'Your player':up?'Sign up':'Sign in';$('photo').firstChild.textContent=p?'Change photo':'Add a photo';$('noPhoto').hidden=!p;$('nameBox').hidden=$('picBox').hidden=!a&&old;$('ids').hidden=!!a;$('out').hidden=!a;$('swap').hidden=!!a;$('swap').textContent=up?'I already have an account':'I am new here: sign up';$('goBtn').textContent=a?'Save':up?'Sign up':'Sign in';$('pass').autocomplete=up?'new-password':'current-password';
  $('formNote').textContent=a?'Players at your table see your name and photo, never your number or email.':up?'One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo.':'Use the same details in the app and on every phone, and you are the same player everywhere.';
  $('acct').textContent=a?'Signed in with '+(a.label.includes('@')?a.label.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):a.label.slice(0,3)+'•••'+a.label.slice(-4)):'';$('acct').hidden=!a}
 $('name').value=who();$('name').oninput=me;$('show').onchange=()=>$('pass').type=$('show').checked?'text':'password';$('swap').onclick=()=>{old=!old;$('warn').textContent='';me()};
@@ -69,7 +69,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0720325a33')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='7c3cbb2443')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
