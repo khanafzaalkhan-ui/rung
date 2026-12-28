@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='2b20490a53')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bd3279f60e')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -264,7 +264,7 @@ function render(){
 
  let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=!(on&&!solo()&&(lobby||m<0));
  if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
- else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link, and the owner of 6 Baaz, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-do="home">All tables</button>'}
+ else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link, and the owner of 6 Baaz, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-do="home">Main menu</button>'}
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){st=my?'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}

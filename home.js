@@ -48,7 +48,7 @@ function recent(){const show=mine.filter(x=>!x.gone&&!shut.has(x.code)&&!(!(x.my
 const forget=x=>{x.gone=true;x.my=-1;keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code));recent()};
 mine.forEach((x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db.collection('tables/main/seats').onSnapshot(q=>{const s=[];x.my=-1;for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(v.id&&v.id===load('rung-id'))x.my=k;if(v.id&&k<x.T.n)s[k]=String(v.name||'Player').slice(0,14)}x.full=s;x.names=s.filter(Boolean);draw();recent()});x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed);recent()});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().hands)});x.db.doc('info/alive').onSnapshot(d=>{if(d.exists)x.used=Math.min(+d.data().at||0,Date.now());recent()});x.db.doc('info/ended').onSnapshot(d=>{if(d.exists)forget(x)});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&d.data().closed&&await genuine(d.data(),x.code))forget(x)})},400*i));
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='2b20490a53')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bd3279f60e')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }

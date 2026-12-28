@@ -4,25 +4,25 @@
 <title>Card table</title>
 <meta name="description" content="Play Rung, Thulla, Bluff, Ludo, Chess and Tic Tac Toe online with friends.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rakkas&display=swap">
-<link rel="stylesheet" href="table.css?2b20490a53">
+<link rel="stylesheet" href="table.css?bd3279f60e">
 </head><body>
 <button id="fresh" hidden>New version ready. Tap to refresh.</button>
-<header><h1 id="title">6 Baaz</h1><div class="score t0" id="sc0"></div><div class="score t1" id="sc1"></div><button id="menuBtn">Menu</button></header>
+<script>{const c=location.hash.slice(1);const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script><header><a class="tomenu" href="home.html" aria-label="Main menu"></a><h1 id="title">6 Baaz</h1><div class="score t0" id="sc0"></div><div class="score t1" id="sc1"></div><button id="menuBtn">Menu</button></header>
 <div class="stage"><div class="felt" role="img" aria-label="چائے چھت, Chai Chhat, carved in the table"></div><div id="board"></div><main id="table"></main><button id="botSw"></button></div>
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
 <p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><div id="share" hidden><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button></div><div id="hand"></div></footer>
 <div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div><h2>Voice check</h2><div id="vCheck"></div><h2>How to play</h2><ul id="rules"></ul>
-<div class="end"><button id="homeBtn">All tables</button><button id="listBtn" hidden></button><button id="sndBtn"></button><button id="botBtn"></button><button id="modeBtn"></button><button id="closeBtn">Close</button></div><p><a href="privacy.html" style="color:#17696a">Privacy</a></p></dialog>
-<script src="mqtt.js?2b20490a53"></script>
-<script src="net.js?2b20490a53"></script>
-<script src="voice.js?2b20490a53"></script>
-<script src="games.js?2b20490a53"></script>
-<script src="lobby.js?2b20490a53"></script>
-<script src="pics.js?2b20490a53"></script>
-<script src="chess.js?2b20490a53"></script>
-<script src="boards.js?2b20490a53"></script>
-<script src="fun.js?2b20490a53"></script>
-<script src="play.js?2b20490a53"></script>
+<div class="end"><button id="homeBtn">Main menu</button><button id="listBtn" hidden></button><button id="sndBtn"></button><button id="botBtn"></button><button id="modeBtn"></button><button id="closeBtn">Close</button></div><p><a href="privacy.html" style="color:#17696a">Privacy</a></p></dialog>
+<script src="mqtt.js?bd3279f60e"></script>
+<script src="net.js?bd3279f60e"></script>
+<script src="voice.js?bd3279f60e"></script>
+<script src="games.js?bd3279f60e"></script>
+<script src="lobby.js?bd3279f60e"></script>
+<script src="pics.js?bd3279f60e"></script>
+<script src="chess.js?bd3279f60e"></script>
+<script src="boards.js?bd3279f60e"></script>
+<script src="fun.js?bd3279f60e"></script>
+<script src="play.js?bd3279f60e"></script>
 </body></html>

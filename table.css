@@ -135,6 +135,9 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 .jeer span{font-size:38px;line-height:1.1;filter:drop-shadow(0 2px 2px #0006);animation:jig .36s ease-in-out infinite alternate}.jeer b{font:600 15px/1.2 Hind,system-ui,sans-serif;color:#2b2118;background:#fffdf7;border:2px solid #c2560a;border-radius:12px;padding:5px 11px;text-align:center;animation:cheerin .35s cubic-bezier(.2,1.7,.4,1)}
 @keyframes jig{from{transform:rotate(-12deg) scale(.94)}to{transform:rotate(12deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){.jeer span,.jeer b{animation:none}}
 .oneseat p{margin:0 0 14px;font-size:17px;line-height:1.4}.oneseat div{display:flex;flex-direction:column;gap:9px}.oneseat .main{color:#fff}
+.tomenu{flex:none;width:34px;height:44px;margin:0 -2px 0 -8px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}.tomenu::before{content:"";width:13px;height:13px;border:solid var(--ink);border-width:0 0 3px 3px;transform:translateX(3px) rotate(45deg)}.tomenu:focus-visible{outline:3px solid #c2560a;border-radius:8px}
+.tomenu{width:28px;margin:0 -4px 0 -8px}header{gap:8px}header h1{font-size:21px;white-space:nowrap;flex:none;margin-right:auto}#menuBtn{padding:8px 11px;flex:none}
+@media(max-width:380px){header .score{font-size:14px}}
 /* board games */
 .bd .felt,.bd #botSw{display:none}.bd .stage{flex:0 0 auto;max-width:520px;height:calc(min(100vw,520px) + 100px);background:none}
 .bd #table{position:absolute;inset:0;pointer-events:none}.bd #table>*{pointer-events:auto}
