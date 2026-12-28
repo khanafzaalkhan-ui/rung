@@ -20,13 +20,17 @@ const account=(()=>{
  let db=null,first=null,heard=null;
  /* a small tally for the owner's statistics: kept in the player's own account, and sent locked so that only the owner can read it */
  const pad=n=>String(n).padStart(2,'0'),day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
- const bare=()=>({made:0,last:0,act:[],p:{},w:{},g:{},s:{},gd:{},lg:''}),stats=()=>({...bare(),...obj(keep.get('baaz-stats'))}),top=(a,b)=>{const o={...obj(a)};for(const[k,v]of Object.entries(obj(b)))o[k]=Math.max(+o[k]||0,+v||0);return o};
+ const bare=()=>({made:0,last:0,act:[],p:{},w:{},g:{},s:{},gd:{},av:{},ad:{},ac:{},lg:''}),stats=()=>({...bare(),...obj(keep.get('baaz-stats'))}),top=(a,b)=>{const o={...obj(a)};for(const[k,v]of Object.entries(obj(b)))o[k]=Math.max(+o[k]||0,+v||0);return o};
  const recent=o=>Object.fromEntries(Object.entries(o).sort().slice(-31));
+ /* ads: av counts showings by place, ac counts taps, ad counts showings by day for two weeks */
+ const fortnight=o=>{const from=day(Date.now()-13*864e5);return Object.fromEntries(Object.entries(o).filter(([k])=>k>=from).sort().slice(-150))};
  /* two phones of one player: every counter keeps the higher number */
- const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),lg:(a.last>=b.last?a:b).lg}};
+ const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),av:top(a.av,b.av),ac:top(a.ac,b.ac),ad:fortnight(top(a.ad,b.ad)),lg:(a.last>=b.last?a:b).lg}};
  let post=null,postT=0;const statId=async()=>'st/'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz stat '+get('rung-id')))).slice(0,20);
  async function report(){const id=await statId();if(!post){const d=openTable(STATS,BROKERS(),()=>{},{only:id});post=new Promise(r=>d.doc(id).onSnapshot(()=>r(d)))}const d=await post,{lg,...s}=stats();await d.doc(id).set(await forOwner({...s,name:get('rung-name').trim().slice(0,14),at:Date.now()}))}
- const note=s=>{keep.set('baaz-stats',s);if(db)db.db.doc('stats').set(s).catch(()=>{});clearTimeout(postT);postT=setTimeout(()=>report().catch(()=>{}),600)};
+ const note=s=>{keep.set('baaz-stats',s);if(db)db.db.doc('stats').set(s).catch(()=>{});keep.set('baaz-stat-due',null);clearTimeout(postT);postT=setTimeout(()=>report().catch(()=>keep.set('baaz-stat-due',1)),600)};
+ /* showings are many, so they are sent together, at most once a minute */
+ let adT=0;const flush=()=>{clearTimeout(adT);adT=0;if(db&&info()&&keep.get('baaz-stat-due'))note(stats())};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
  function visit(made){const s=stats(),d=day(),n=get('rung-name'),was=JSON.stringify([s.made,s.act.at(-1),keep.get('baaz-stat-name')]);if(made&&(!s.made||made<s.made))s.made=made;if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(was===JSON.stringify([s.made,d,n]))return;s.last=Date.now();keep.set('baaz-stat-name',n);note(s)}
  function open(code){let linked,got;const link=new Promise(r=>linked=r),d=openTable(code,BROKERS(),up=>{if(up)linked(true)},true),x={db:d,me:null,link,loaded:new Promise(r=>got=r)};d.doc('me').onSnapshot(s=>{x.me=s.exists?s.data():null;x.changed?.();got()});return x}
  /* look for a player with these details */
@@ -44,7 +48,9 @@ const account=(()=>{
    db.db.doc('seats').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){const l=s.data().list.map(String).filter(c=>whichTable(c)).slice(0,6);keep.set('baaz-seats',l);seats?.(l)}first()});
    const same=()=>{if(!info())return;const r=good(db.me)?db.me:null,at=keep.get('baaz-me-at')||0;if(r&&r.at>at){const id=r.id!==get('rung-id');adopt(r);redo?.(id)}else if(r&&r.at<at)this.push()};
    db.db.doc('stats').onSnapshot(s=>{if(s.exists&&info())keep.set('baaz-stats',merge(stats(),obj(s.data())))});
-   db.changed=same;db.loaded.then(async()=>{await wait(4000);/* the relays may forget: whoever is signed in puts it back */if(!db.me&&info()&&get('rung-name'))this.push();else same();if(info())visit()})},
+   db.changed=same;db.loaded.then(async()=>{await wait(4000);/* the relays may forget: whoever is signed in puts it back */if(!db.me&&info()&&get('rung-name'))this.push();else same();if(info())visit();setTimeout(flush,1500)})},
+  /* an ad was shown (place: 'b' signboard, 't' table) or tapped */
+  ad(id,place){const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(place)up(s.av,id+'.'+place),up(s.ad,day()+'|'+id);else up(s.ac,id);s.ad=fortnight(s.ad);keep.set('baaz-stats',s);keep.set('baaz-stat-due',1);if(!place)flush();else if(!adT)adT=setTimeout(flush,window.AD_MS||60000)},
   /* a game has ended. solo: against bots only; won: by this player; lead: the one phone at the table that counts the game itself */
   game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won)up(s.w,key);if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
   ready:()=>heard?Promise.race([heard,wait(5000)]):Promise.resolve(),
@@ -52,4 +58,4 @@ const account=(()=>{
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
   push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
   sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
-  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
