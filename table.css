@@ -73,7 +73,7 @@ button.seat{font-weight:600}
 @keyframes land{from{scale:1.5}}
 #deal .card{left:0;top:0;transform:none}
 .ugly{position:absolute;left:-10px;top:-22px;width:38px;height:41px}.ugly svg{width:100%;height:100%}
-.pic{position:absolute;left:50%;top:-31px;margin-left:-18px;width:36px;height:36px;border-radius:50%;border:2.5px solid var(--team);background:var(--table);color:var(--ink);font-weight:700;font-size:16px;line-height:32px;text-align:center;overflow:hidden}.pic img{display:block;width:100%;height:100%;object-fit:cover}.pic.left{left:-27px;top:50%;margin:-18px 0 0}.pic.right{left:auto;right:-30px;top:50%;margin:-18px 0 0}
+.pic{position:absolute;left:50%;top:-31px;margin-left:-18px;width:36px;height:36px;border-radius:50%;border:2.5px solid var(--team);background:var(--table);color:var(--ink);font-weight:700;font-size:16px;line-height:32px;text-align:center;overflow:hidden}.pic img{display:block;width:100%;height:100%;object-fit:cover}.pic.left{left:-32px;top:50%;margin:-18px 0 0}.pic.right{left:auto;right:-30px;top:50%;margin:-18px 0 0}
 .felt{background:url(carved.webp) 50% 50%/min(74%,430px) auto no-repeat,radial-gradient(ellipse at 50% 42%,transparent 45%,#1a0a04b0 100%),url(wood.jpg) 50% 50%/cover #6b3d20!important}.claim,.show,.mid{text-shadow:0 1px 3px #1a0a04,0 0 10px #1a0a04}
 .mid{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);width:46%;text-align:center;font-size:17px;line-height:1.3}
 .mid strong{display:block;font:400 30px/1.1 Rakkas,Georgia,serif;margin-bottom:4px}
@@ -115,3 +115,18 @@ dialog button{color:var(--ink)}
 .claim{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);text-align:center;font-size:16px;line-height:1.15;width:46%}.claim b{display:block;font:400 30px/1.1 Rakkas,Georgia,serif}
 .show{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:56%;max-width:300px;text-align:center;font-size:15px;line-height:1.25;z-index:2}.show>b{display:block;font:400 27px/1.1 Rakkas,Georgia,serif;margin-bottom:3px}.show div{display:flex;justify-content:center;gap:4px;margin:8px 0 6px}.show .card{width:44px;height:62px;font-size:15px;font-style:normal}.show .lie{outline:3px solid #ff8a1f}
 .rk{min-width:44px;padding:6px 4px;background:#fffdf7;color:#1b1b24;font-weight:700;font-size:18px}.bluff{background:#ff8a1f;color:#2a0a0e;font-weight:700}button:disabled{opacity:.55;cursor:default}
+/* Light colours: cream page, teal rim and card backs, wooden table */
+:root{color-scheme:light;--bg:#fbf3e4;--deep:#fff;--table:#17696a;--ink:#2b2118;--soft:#6a5844;--milk:#fffaf0;--teal:#1d8583}
+button{border:1.5px solid #dccaa9}button.main{background:var(--table);border-color:var(--table);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline-color:#c2560a}
+.score.t0{color:#8a5600}.score.t1{color:#0b6575}.score .pips i{border-color:currentColor}.score .pips i.on{background:currentColor}
+.felt{box-shadow:0 0 0 5px var(--milk),0 0 0 19px var(--teal),0 0 0 22px #115253,0 12px 0 22px #dcc7a0}.felt::after{border-color:var(--milk)}
+.seat{border-width:3px;box-shadow:0 2px 7px #0005}.seat.turn b,.seat.turn{color:#2b2118}
+.rung{background:var(--milk);box-shadow:0 2px 6px #0006}.claim,.show,.mid,.shame{color:#fff6e8}.mid1{--team:var(--milk)}
+.deck i,#deal div,#party .back,.hid{background:radial-gradient(circle at 50% 50%,var(--milk) 0 1.7px,transparent 2.2px) 0 0/7px 7px,var(--teal)!important}
+.pic{background:#17696a;color:#fff}.mic{border:1.5px solid #fff}.seat .mic{background:#17696a;color:#fff}.seat .mic.off{background:#b7a48a}.seat .mic.loud{background:#2fc765;color:#06301a}
+input,#voice button,#botSw{border-color:#b99f74;color:var(--ink)}#voice .live{background:#17696a;border-color:#17696a;color:#fff}
+#act .suit,.rk{border:1.5px solid #cdb68c}.bluff{border-color:#ff8a1f}#share a{border:1.5px solid #e3ab2b}
+dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b2118a0}dialog button{color:var(--ink)}
+#fresh{border:0}#hand .no{filter:brightness(.8)}
+.seat{border-width:2.5px;padding-inline:0}.seat b{font-size:13.4px}

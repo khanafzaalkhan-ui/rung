@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='e574a47904')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='63b7b0dcd4')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -232,8 +232,7 @@ function render(){
   if(i===m&&seats[i].name)sub='You, '+sub.replace(/^[A-Z]/,x=>x.toLowerCase());
   const turn=!lobby&&!dealing&&!over&&g.turn===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i)),mask=K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
   h+=`<${tag} data-i="${i}" class="seat t${side}${turn?' turn':''}${win?' cheer':''}${liar?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x>=25&&x<=75?x===50?'side':'down':y<50?'up':'down'}" style="${x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${liar?`<span class="tag">${liar}</span>`:''}${!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,k===0?'left':y<15?'right':''):''}${mask?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
- if(lobby)h+=`<div class="mid">${mode==='wait'?'Opening':'Empty seats are played by bots'}</div>`;
- else if(K!=='b'){
+ if(!lobby&&K!=='b'){
   const s=trickShow,flying=s&&!s.landed&&s.g.v<=g.v;
   if(RUNG){if(g.rung)h+=`<div class="rung small ${cls(g.rung)}" style="left:42%;top:${PILE[1]}%" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
    const same=flying&&E.full(g);h+=stack(same?(g.took>=0?g.taken-1:g.pile-1):g.pile,PILE,`${g.pile} sars in the middle`,'mid1');
@@ -242,7 +241,7 @@ function render(){
   if(!(E.full(g)&&s?.done))g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)],fresh=j===g.trick.length-1&&laidSeen!==g.round+':'+laid(g);h+=`<div class="card played ${cls(t.c[1])} t${K==='r'?t.s%2:t.s}${g.winner===t.s?' win':''}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}">${face(t.c)}</div>`});
   const kk=g.round+':'+laid(g);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.trick.length)sound('play');laidSeen=kk}
   if(over&&showLoser&&K==='h'&&g.loser>=0)h+=`<div class="shame">${MASK}${g.loser===m?'You lost!':esc(nm(g.loser))+' lost!'}</div>`}
- else{const R=g.reveal,l=g.last,kk=g.round+':'+g.v;
+ else if(!lobby){const R=g.reveal,l=g.last,kk=g.round+':'+g.v;
   if(R)h+=`<div class="show"><b>${R.truth?'It was true!':'It was a bluff!'}</b><span>${esc(are(R.by,'called','called'))} ${esc(R.s===m?'you':nm(R.s))} on ${many(R.cards.length,R.rank)}</span><div>${R.cards.map(c=>`<i class="card ${cls(c[1])}${c[0]===R.rank?'':' lie'}" role="img" aria-label="${say(c)}">${face(c)}</i>`).join('')}</div><span>${esc(are(R.truth?R.by:R.s,'pick','picks'))} up ${R.n} card${R.n===1?'':'s'}</span></div>`;
   else{h+=stack(g.pile.length,[50,56],`${g.pile.length} cards in the pile`,'mid1 big');h+=l?`<div class="claim">${esc(are(l.s,'say','says'))}<b>${many(l.cards.length,g.rank)}</b></div>`:over?'':`<div class="claim">New pile</div>`}
   if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round){if(l&&l.id===g.v){sound('play');if(!calm())flyCards(l.cards.map(()=>({from:chair(l.s,base)})),[50,56],base)}else if(R)sound('gather')}laidSeen=kk}}
@@ -250,14 +249,14 @@ function render(){
 
  let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=!(on&&!solo()&&(lobby||m<0));
  if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
- else if(lobby){st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':'You are in. Deal when everyone has sat down.';act=(m>=0?'<button class="main" data-do="deal">Deal the cards</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-do="home">All tables</button>'}
+ else if(lobby){note=note||'Empty seats are played by bots.';st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':'You are in. Deal when everyone has sat down.';act=(m>=0?'<button class="main" data-do="deal">Deal the cards</button>':'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-do="home">All tables</button>'}
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){st=my?'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}
   else if(over){const nd=next(g);st=K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(nd===m)act='<button class="main" data-do="deal">Deal the next round</button>'}
   else if(K==='b'){const l=g.last;
    if(my&&!g.rank){st=sel.size?'What do you say they are?':'You start. Choose one to four cards.';if(sel.size)act=[...R13].reverse().map(r=>`<button class="rk" data-rank="${r}" aria-label="Say ${many(sel.size,r)}">${r==='T'?10:r}</button>`).join('')}
-   else if(my){st=l&&!g.hands[l.s].length?`${are(l.s,'have','has')} no cards left! Call, or they win.`:`Your turn. Say ${many(2,g.rank).slice(4)}, or pass.`;act=`<button class="main" data-do="put" ${sel.size?'':'disabled'}>${sel.size?`Say ${many(sel.size,g.rank)}`:'Choose cards'}</button><button data-do="pass">Pass</button>`}
+   else if(my){st=l&&!g.hands[l.s].length?`${are(l.s,'have','has')} no cards left! Call, or they win.`:`Your turn. Say ${many(2,g.rank).slice(4)}, or pass.`;act=`<button class="main" data-do="put" ${sel.size?'':'disabled'}>${sel.size?many(sel.size,g.rank):'Choose cards'}</button><button data-do="pass">Pass</button>`}
    else st=`Waiting for ${nm(w)}`;
    if(l&&m>=0&&l.s!==m)act+='<button class="bluff" data-do="bluff">Call bluff!</button>';
    if(!note&&my&&!g.rank&&sel.size)note='It can be the truth or a lie.'}
@@ -271,12 +270,12 @@ function render(){
   if(dealing){note='';act=''}
   if(m>=0)hand=handHtml(g,m,dealing)}
  if($('status').textContent!==st)$('status').textContent=st;$('note').textContent=note;$('note').hidden=!note;if($('act').innerHTML!==act)$('act').innerHTML=act;$('hand').innerHTML=hand;
- $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='In the table list: '+(listing?.listed?'yes':'no');
+ $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${K==='r'?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
  paintVoice();listing?.notify();pics?.share();if(want&&!busy)setTimeout(push,350);drive()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,g=game,m=mine();
- if(d.sit)sit(+d.sit);else if(d.free)free(+d.free);else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';
+ if(d.sit)sit(+d.sit);else if(d.free)free(+d.free);else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
  else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&next(g)===m))deal()}
  else if(d.call&&g.phase==='rung'&&g.turn===m)commit(E.choose(g,d.call));
  else if(d.c&&m>=0&&g.phase==='play'){if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
@@ -298,7 +297,7 @@ addEventListener('resize',()=>render());render();
  gameRef().onSnapshot(s=>{const d=s.exists?s.data():null;server=d&&d.phase&&(d.phase==='lobby'||(d.n===N&&d.hands?.length===N))?d:{...EMPTY,v:d?.v||0};got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
  pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
- listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
+ listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();
 }
