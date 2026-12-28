@@ -130,6 +130,11 @@ input,#voice button,#botSw{border-color:#b99f74;color:var(--ink)}#voice .live{ba
 dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b2118a0}dialog button{color:var(--ink)}
 #fresh{border:0}#hand .no{filter:brightness(.8)}
 .seat{border-width:2.5px;padding-inline:0}.seat b{font-size:13.4px}
+
+.jeer{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:max-content;max-width:210px;z-index:3}.jeer.low{transform:translate(-50%,-100%);flex-direction:column-reverse}
+.jeer span{font-size:38px;line-height:1.1;filter:drop-shadow(0 2px 2px #0006);animation:jig .36s ease-in-out infinite alternate}.jeer b{font:600 15px/1.2 Hind,system-ui,sans-serif;color:#2b2118;background:#fffdf7;border:2px solid #c2560a;border-radius:12px;padding:5px 11px;text-align:center;animation:cheerin .35s cubic-bezier(.2,1.7,.4,1)}
+@keyframes jig{from{transform:rotate(-12deg) scale(.94)}to{transform:rotate(12deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){.jeer span,.jeer b{animation:none}}
+.oneseat p{margin:0 0 14px;font-size:17px;line-height:1.4}.oneseat div{display:flex;flex-direction:column;gap:9px}.oneseat .main{color:#fff}
 /* board games */
 .bd .felt,.bd #botSw{display:none}.bd .stage{flex:0 0 auto;max-width:520px;height:calc(min(100vw,520px) + 100px);background:none}
 .bd #table{position:absolute;inset:0;pointer-events:none}.bd #table>*{pointer-events:auto}

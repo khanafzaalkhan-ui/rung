@@ -37,7 +37,7 @@ const idleFor=t=>Date.now()-(typeof t.act==='number'?t.act:t.at);
 function closeWhenIdle(db,code,online,talking,stop){
  const alive=db.doc('info/alive'),ended=db.doc('info/ended'),born=Date.now(),step=Math.min(10000,QUIET/40),sure=Math.min(30000,QUIET/12);let used=0,told=0,seen=false,suspect=0,tick=Date.now(),over=false;
  const out=()=>{if(over)return;over=true;stop();leaveTable(code,'That table was closed because nobody used it for an hour.')},old=()=>Date.now()-Math.max(used,told)>QUIET;
- const end=async()=>{if(over)return;stop();try{await ended.set({at:Date.now()});for(let i=0;i<tableOf(code).n;i++)await db.doc('tables/main/seats/s'+i).set({id:'',name:''});const g=db.doc('tables/main');await g.set({v:((await g.get()).data()?.v||0)+1,phase:'lobby',score:[0,0]})}catch{}setTimeout(out,400)};
+ const end=async()=>{if(over)return;stop();try{await ended.set({at:Date.now()});for(let i=0;i<whichTable(code).n;i++)await db.doc('tables/main/seats/s'+i).set({id:'',name:''});const g=db.doc('tables/main');await g.set({v:((await g.get()).data()?.v||0)+1,phase:'lobby',score:[0,0]})}catch{}setTimeout(out,400)};
  const tell=()=>{if(used-told>QUIET/12){told=used;alive.set({at:used}).catch(()=>{told=0})}lastUse=Math.max(used,told)};
  const use=()=>{if(!seen||!online()||old())return;used=Date.now();tell()};
  ended.onSnapshot(s=>{if(s.exists&&online())out()});
@@ -47,3 +47,31 @@ function closeWhenIdle(db,code,online,talking,stop){
  for(const e of['pointerdown','keydown'])document.addEventListener(e,use,true);
  setInterval(async()=>{const now=Date.now(),slept=now-tick>step*3;tick=now;if(slept)suspect=0;if(over||!seen||!used&&!told||now-born<sure)return;if((await ended.get()).exists&&online())return out();if(talking())use();
   if(!old()||!online()){suspect=0;return}/* a phone that was asleep may have missed news: look again before closing */if(!suspect)suspect=now;else if(now-suspect>=sure)end()},step)}
+
+/* One person sits at one table only. Each phone remembers where it sat down, and looks there before it takes another seat. */
+/* give up a seat, and take the name off the table list at once in case nobody else is there to do it */
+async function vacate(x,lobby){await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now()};
+ try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
+ keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
+function oneSeat(code,me){
+ const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
+ const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
+  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);if(v.id===me)x.my=k}}tidyUp()});
+  x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed)});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().phase!=='lobby')});x.db.doc('info/ended').onSnapshot(d=>{if(d.exists)x.over=true});
+  x.db.doc('info/alive').onSnapshot(d=>{x.over=x.over||d.exists&&Date.now()-d.data().at>QUIET});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&await genuine(d.data(),c)&&(d.data().closed||(d.data().out||[]).includes(me)))x.over=true})};
+ const look=()=>places().filter(c=>c!==code).slice(0,6).forEach(watch),taken=()=>other.filter(x=>x.my>=0&&!x.over),list=()=>{if(!lobby){lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.loaded=new Promise(r=>lobby.doc('open/'+code).onSnapshot(r))}return lobby};
+ const leave=async x=>{const l=list();for(let i=0;;i++)try{await Promise.race([l.loaded,wait(9000)]);await vacate(x,l);x.my=-1;return}catch(e){if(i>7)throw e;await wait(700)}};
+ /* already sitting here and also elsewhere (from before this rule): the table that is open now is the one that counts */
+ const tidyUp=()=>{if(was!==true||clearing)return;const x=taken()[0];if(!x)return;clearing=true;setTimeout(async()=>{try{if(was===true&&taken().includes(x))await leave(x)}catch{}clearing=false},1500)};
+ look();
+ return{
+  /* told by the table page: true sitting here, false not, null not known yet */
+  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s)keep.set('baaz-seats',[code,...p].slice(0,6));else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  async ok(){look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
+   const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
+   const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
+   if(pick===1){location.href=(x.T.key==='6'?'index.html#':'play.html#')+x.code;if((x.T.key==='6')===(whichTable(code)?.key==='6'))location.reload();return false}
+   if(pick===2){d.remove();return false}
+   b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
+/* which game a table code is for; the 6 Baaz page does not load the other games */
+function whichTable(c){const m=/^z([rthblxc])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',l:'Ludo',x:'Tic Tac Toe',c:'Chess'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}

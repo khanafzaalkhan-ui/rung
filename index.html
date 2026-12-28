@@ -137,6 +137,11 @@ input,#voice button,#botSw{border-color:#b99f74;color:var(--ink)}#voice .live{ba
 dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b2118a0}dialog button{color:var(--ink)}
 #fresh{border:0}#hand .no{filter:brightness(.8)}
 .seat{border-width:2.5px;padding-inline:0}.seat b{font-size:13.4px}
+
+.jeer{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:max-content;max-width:210px;z-index:3}.jeer.low{transform:translate(-50%,-100%);flex-direction:column-reverse}
+.jeer span{font-size:38px;line-height:1.1;filter:drop-shadow(0 2px 2px #0006);animation:jig .36s ease-in-out infinite alternate}.jeer b{font:600 15px/1.2 Hind,system-ui,sans-serif;color:#2b2118;background:#fffdf7;border:2px solid #c2560a;border-radius:12px;padding:5px 11px;text-align:center;animation:cheerin .35s cubic-bezier(.2,1.7,.4,1)}
+@keyframes jig{from{transform:rotate(-12deg) scale(.94)}to{transform:rotate(12deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){.jeer span,.jeer b{animation:none}}
+.oneseat p{margin:0 0 14px;font-size:17px;line-height:1.4}.oneseat div{display:flex;flex-direction:column;gap:9px}.oneseat .main{color:#fff}
 </style>
 <div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><h2>Players</h2><div id="players"></div>
@@ -338,7 +343,7 @@ const idleFor=t=>Date.now()-(typeof t.act==='number'?t.act:t.at);
 function closeWhenIdle(db,code,online,talking,stop){
  const alive=db.doc('info/alive'),ended=db.doc('info/ended'),born=Date.now(),step=Math.min(10000,QUIET/40),sure=Math.min(30000,QUIET/12);let used=0,told=0,seen=false,suspect=0,tick=Date.now(),over=false;
  const out=()=>{if(over)return;over=true;stop();leaveTable(code,'That table was closed because nobody used it for an hour.')},old=()=>Date.now()-Math.max(used,told)>QUIET;
- const end=async()=>{if(over)return;stop();try{await ended.set({at:Date.now()});for(let i=0;i<tableOf(code).n;i++)await db.doc('tables/main/seats/s'+i).set({id:'',name:''});const g=db.doc('tables/main');await g.set({v:((await g.get()).data()?.v||0)+1,phase:'lobby',score:[0,0]})}catch{}setTimeout(out,400)};
+ const end=async()=>{if(over)return;stop();try{await ended.set({at:Date.now()});for(let i=0;i<whichTable(code).n;i++)await db.doc('tables/main/seats/s'+i).set({id:'',name:''});const g=db.doc('tables/main');await g.set({v:((await g.get()).data()?.v||0)+1,phase:'lobby',score:[0,0]})}catch{}setTimeout(out,400)};
  const tell=()=>{if(used-told>QUIET/12){told=used;alive.set({at:used}).catch(()=>{told=0})}lastUse=Math.max(used,told)};
  const use=()=>{if(!seen||!online()||old())return;used=Date.now();tell()};
  ended.onSnapshot(s=>{if(s.exists&&online())out()});
@@ -348,6 +353,34 @@ function closeWhenIdle(db,code,online,talking,stop){
  for(const e of['pointerdown','keydown'])document.addEventListener(e,use,true);
  setInterval(async()=>{const now=Date.now(),slept=now-tick>step*3;tick=now;if(slept)suspect=0;if(over||!seen||!used&&!told||now-born<sure)return;if((await ended.get()).exists&&online())return out();if(talking())use();
   if(!old()||!online()){suspect=0;return}/* a phone that was asleep may have missed news: look again before closing */if(!suspect)suspect=now;else if(now-suspect>=sure)end()},step)}
+
+/* One person sits at one table only. Each phone remembers where it sat down, and looks there before it takes another seat. */
+/* give up a seat, and take the name off the table list at once in case nobody else is there to do it */
+async function vacate(x,lobby){await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now()};
+ try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
+ keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
+function oneSeat(code,me){
+ const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
+ const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
+  x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);if(v.id===me)x.my=k}}tidyUp()});
+  x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed)});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().phase!=='lobby')});x.db.doc('info/ended').onSnapshot(d=>{if(d.exists)x.over=true});
+  x.db.doc('info/alive').onSnapshot(d=>{x.over=x.over||d.exists&&Date.now()-d.data().at>QUIET});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&await genuine(d.data(),c)&&(d.data().closed||(d.data().out||[]).includes(me)))x.over=true})};
+ const look=()=>places().filter(c=>c!==code).slice(0,6).forEach(watch),taken=()=>other.filter(x=>x.my>=0&&!x.over),list=()=>{if(!lobby){lobby=openTable(LOBBY,BROKERS(),()=>{},true);lobby.loaded=new Promise(r=>lobby.doc('open/'+code).onSnapshot(r))}return lobby};
+ const leave=async x=>{const l=list();for(let i=0;;i++)try{await Promise.race([l.loaded,wait(9000)]);await vacate(x,l);x.my=-1;return}catch(e){if(i>7)throw e;await wait(700)}};
+ /* already sitting here and also elsewhere (from before this rule): the table that is open now is the one that counts */
+ const tidyUp=()=>{if(was!==true||clearing)return;const x=taken()[0];if(!x)return;clearing=true;setTimeout(async()=>{try{if(was===true&&taken().includes(x))await leave(x)}catch{}clearing=false},1500)};
+ look();
+ return{
+  /* told by the table page: true sitting here, false not, null not known yet */
+  at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s)keep.set('baaz-seats',[code,...p].slice(0,6));else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  async ok(){look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
+   const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
+   const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
+   if(pick===1){location.href=(x.T.key==='6'?'index.html#':'play.html#')+x.code;if((x.T.key==='6')===(whichTable(code)?.key==='6'))location.reload();return false}
+   if(pick===2){d.remove();return false}
+   b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
+/* which game a table code is for; the 6 Baaz page does not load the other games */
+function whichTable(c){const m=/^z([rthblxc])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',l:'Ludo',x:'Tic Tac Toe',c:'Chess'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
 /* A player's picture: kept on their phone, and shown to the people at the table they sit at. */
 const PIC=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{80,12000}$/,myPic=()=>{const p=keep.get('baaz-pic');return typeof p==='string'&&PIC.test(p)?p:''};
 function pictures(db,me,seated,changed){const all={};let sent=null;
@@ -356,6 +389,50 @@ function pictures(db,me,seated,changed){const all={};let sent=null;
 const portrait=(pic,name,where)=>`<span class="pic ${where}">${pic?`<img src="${pic}" alt="">`:String(name||'?').trim().charAt(0).toUpperCase().replace(/[&<>"']/g,'')||'?'}</span>`;
 /* any photo becomes a small square, so it travels quickly */
 async function shrink(file){const b=await createImageBitmap(file),s=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2.6,s,s,0,0,112,112);for(const q of[.8,.65,.5,.35]){const u=c.toDataURL('image/jpeg',q);if(u.length<9000&&PIC.test(u))return u}throw new Error('too large')}
+/* A little celebration for winners and friendly teasing for losers. Everything is worked out from the table itself,
+   so every phone shows the same thing. Lines: [as friends say it, English]. */
+const TEASE={cry:[['Rona nahin!','No crying!'],['Agli baar sahi!','Better luck next time!'],['Seekh ke aao!','Go and practise!'],['Chai pilao ab!','Now you buy the tea!']],near:['Itna kareeb!','So close!']};
+const teaseOf=(g,k=0)=>TEASE.cry[(g.round+g.v+k)%TEASE.cry.length];
+/* the end of a round: who wears the crown, who gets teased and how. n: players */
+function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[],lose=[],face='😭',line=pick,on=-1;
+ if(key==='6'||key==='r'){if(!(g.won>=0))return{win,lose,face,line,on};win=all.filter(i=>i%2===g.won);lose=all.filter(i=>i%2!==g.won);const L=1-g.won,got=(key==='6'?g.sars:g.got)[L],need=key==='6'?g.need[L]:7;on=lose.includes(g.caller)?g.caller:lose[0];
+  if(key==='6'&&g.rejected){face='🐔';line=['Double se dar gaye!','Scared of the double!'];on=g.caller}
+  else if(key==='6'&&g.bitalTo>=0){face='😂';line=null}
+  else if(key==='6'&&g.caller%2===L&&g.need[L]===7){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
+  else if(!got){face='🐔';line=['Kot! Ek sar bhi nahin!','Not even one sar!']}
+  else if(need-got===1){line=TEASE.near}
+  else if(on===g.caller){face='🤡';line=['Apne hi rung mein haar!','Lost with your own rung!']}}
+ else if(key==='t'){if(!(g.won>=0))return{win,lose,face,line:null,on};win=[g.won];lose=all.filter(i=>i!==g.won);on=lose.reduce((a,i)=>g.got[i]<g.got[a]?i:a);if(!g.got[on]){face='🐔';line=['Ek sar bhi nahin!','Not even one sar!']}else if(g.got[g.won]-g.got[on]===1)line=TEASE.near;else if(on===g.caller){face='🤡';line=['Apne hi rung mein haar!','Lost with your own rung!']}}
+ else if(key==='h'){if(g.loser>=0){win=all.filter(i=>i!==g.loser);on=g.loser;const c=g.hands[on].length;line=c>14?[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]:pick}}
+ else if(key==='b'){win=[g.won];lose=all.filter(i=>i!==g.won);on=lose.reduce((a,i)=>g.hands[i].length>g.hands[a].length?i:a);const c=g.hands[on].length;line=c>14?[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]:c<3?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`];if(c>14)face='🤡'}
+ else if(key==='l'){const home=i=>g.pos[i].filter(p=>p===56).length,side=i=>g.team?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🥱',line:['Kisi ne nahin maara!','Nobody killed anyone!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose.reduce((a,i)=>home(i)<home(a)?i:a);if(!home(on)){face='🐔';line=['Ek goti bhi ghar nahin!','Not one piece home!']}else if(home(on)===3)line=['Bas ek goti reh gayi!','Just one piece short!']}
+ else if(key==='x'||key==='c'){if(!(g.won>=0)){lose=all;face=key==='x'?'🥱':'🤝';on=0;line=key==='x'?['Koi nahin jeeta!','Nobody could win!']:['Barabar ki takkar!','An even fight!']}
+  else{win=[g.won];lose=[1-g.won];on=1-g.won;const moves=key==='c'?+g.fen.split(' ')[5]:0;
+   if(key==='x'){face='🙈';line=['Dekha hi nahin!','You did not see it!']}
+   else if(g.why==='resign'){face='🏃';line=['Maidan chhod diya!','Ran away!']}
+   else if(moves<=12){face='🤡';line=[`${moves} chaalon mein khatam!`,`Over in ${moves} moves!`]}
+   else line=['Badshah gaya!','The king has fallen!']}}
+ return{win,lose,face,line,on}}
+/* something funny in the middle of a game: [{i: seat, face, line}] */
+function moment(key,g,p){const L=[],add=(i,face,line)=>L.push({i,face,line});if(g.round!==p.round||g.v-p.v>2)return L;
+ if(key==='l'){if(!Array.isArray(g.dice))return L;if(g.moved&&g.hit){for(const s of new Set(g.hit.map(h=>h.s))){const c=g.hit.filter(h=>h.s===s).length;add(s,'😭',p.killer?.[s]&&!g.killer?.[s]?['Killer ka tag gaya!','Killer tag lost!']:c>1?[`${c} gotiyan gayin!`,`${c} pieces gone!`]:g.hit.find(h=>h.s===s).from>38?['Ghar ke paas aa ke!','So near home!']:['Goti gayi!','Piece gone!'])}g.killer?.[g.moved.s]&&!p.killer?.[g.moved.s]?add(g.moved.s,'😎',['Killer ban gaya!','A killer now!']):add(g.moved.by,'😎')}
+  if(g.missed&&g.moved)add(g.moved.by,'🤦',['Maarna bhool gaye!','Forgot to kill!']);
+  if(!g.moved&&g.shown?.out==='three')add(g.shown.s,'😅',['Teen chhakke, baari gayi!','Three sixes, turn gone!']);
+  if(g.moved?.to===56&&g.phase==='play')add(g.moved.by,'🎉')}
+ else if(key==='c'){const i=[0,1].find(k=>(g.took?.[k]||'').length>(p.took?.[k]||'').length);if(i!=null&&g.phase==='play'){const was=p.took[i]||'',now=[...g.took[i]];for(const x of was){const k=now.indexOf(x);if(k>=0)now.splice(k,1)}if(now[0]==='q')add(1-i,'😱',['Rani gayi!','The queen is gone!']);else if(now[0]==='r')add(1-i,'😬')}}
+ else if(key==='h'){if(g.done&&g.pickup>=0&&g.phase==='play'){const c=g.trick.length;add(g.pickup,'😭',[`${c} patte uthao!`,`Pick up ${c} cards!`]);add(g.by,'😈')}}
+ else if(key==='b'){const r=g.reveal;if(r&&!p.reveal&&g.phase==='play')r.truth?(add(r.by,'🤦',['Galat pakra!','Wrong call!']),add(r.s,'😇')):(add(r.s,'🤥',['Jhoota pakra gaya!','Caught lying!']),add(r.by,'😎'))}
+ else if(g.phase==='play'&&g.trick.length===(key==='6'?6:key==='t'?3:4)&&g.winner>=0){const led=g.trick[0].c[1],w=g.trick.find(t=>t.s===g.winner),ace=g.trick.find(t=>t.c==='A'+led);
+  if(ace&&led!==g.rung&&w.c[1]===g.rung){add(ace.s,'😭',['Ikka kat gaya!','Your ace got cut!']);add(w.s,'😎')}else if(g.took>=0&&g.taken>=5)add(g.winner,'😎',[`${g.taken} sar le gaya!`,`Took ${g.taken} sars!`])}
+ return L}
+/* show a face, and maybe a line, beside a seat */
+function pop(i,face,line,ms=2700){const seat=document.querySelector(`.seat[data-i="${i}"]`),box=document.getElementById('party'),T=document.getElementById('table').getBoundingClientRect();if(!seat||!box||document.hidden)return;
+ box.querySelector(`.jeer[data-for="${i}"]`)?.remove();const r=seat.getBoundingClientRect(),low=r.top+r.height/2>T.top+T.height/2,d=document.createElement('div'),f=document.createElement('span');d.className='jeer '+(low?'low':'');d.dataset.for=i;f.textContent=face;d.append(f);
+ if(line){const b=document.createElement('b');let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}b.textContent=line[en?1:0];d.append(b)}
+ box.append(d);const w=d.offsetWidth/2+6;d.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';d.style.top=(low?r.top-4:r.bottom+4)+'px';setTimeout(()=>d.remove(),ms);return d}
+/* later(f, ms) runs f only if the round is still over */
+function celebrate(key,g,n,later,wait,sound){const R=roast(key,g,n);later(()=>R.win.forEach(i=>pop(i,key==='h'?'😂':'👑',null,4200)),wait+150);if(R.on>=0&&(R.line||R.lose.length))later(()=>{if(R.win.length)sound('sad');R.lose.filter(i=>i!==R.on).forEach(i=>pop(i,R.face,null,3000));pop(R.on,R.face,R.line,3000)},wait+1500)}
+function banter(key,g,p,sound){const L=moment(key,g,p);if(!L.length||document.hidden)return;setTimeout(()=>{if(L.some(x=>x.line))sound(L[0].face==='😎'||L[0].face==='🎉'?'pass':'sad');L.forEach(x=>pop(x.i,x.face,x.line))},key==='b'?1300:key==='l'||key==='c'?450:250)}
 </script>
 <script id="engine">
 const RANKS='3456789TJQKA',SUITS='SHCD',val=c=>RANKS.indexOf(c[0]),mod=n=>((n%6)+6)%6;
@@ -426,7 +503,7 @@ const SP=[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]],CP=[[50,72],[67,60],[6
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const me=load('rung-id')||'p'+Math.random().toString(36).slice(2,12);save('rung-id',me);$('name').value=load('rung-name')||'';
 
-let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthblxc][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null;
+let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthblxc][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null,one=null;
 addEventListener('hashchange',()=>location.reload());
 const link=location.href.split('#')[0]+'#'+code;
 $('wa').href='https://wa.me/?text='+encodeURIComponent('Come and play 6 Baaz with us: '+link);
@@ -447,7 +524,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='71ffdb9184')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9e6f357aa5')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -487,6 +564,7 @@ async function deal(fresh){
 async function sit(i){
  if(busy)return;const old=mine();
  if(!$('name').value.trim()){msg='Type your name first, then choose a seat.';render();$('name').focus();return}
+ if(one&&old<0&&!await one.ok())return;if(busy)return;
  busy=true;msg='';
  try{const r=seatRef(i),l=await r.acquire({holder:me,ttlMs:2000}),s=l.acquired?await r.get():null,d=s?.data();
   if(!s||(d?.id&&d.id!==me))msg='Someone just took that seat. Choose another.';
@@ -541,6 +619,7 @@ function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBi
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<48;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
+ else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<6;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
  else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}}
@@ -598,6 +677,7 @@ function party(base){
  partyEnd();if(document.hidden)return;
  const g=game,m=mine(),w=g.won,start=g.rejected?250:HOLD+GAP*5+GLIDE+80,nd=nextDealer(g),moved=g.bitalTo<0&&nd%2!==g.dealer%2,live=f=>()=>{if(game?.round===g.round&&game.phase==='over'&&!document.hidden)f()};
  partyT.push(setTimeout(live(()=>{sound('win');confetti(w,m>=0&&m%2===w?70:40);if(g.bitalTo<0)banner(w,m>=0&&m%2===w?'Your team wins!':`Team ${TEAM[w]} wins!`,team(g,w),base,moved?2100:2900)}),start));
+ celebrate('6',g,6,(f,ms)=>partyT.push(setTimeout(live(f),ms)),start,sound);
  if(moved)partyT.push(setTimeout(live(()=>{
   sound('pass');confetti(w,40);banner(nd%2,'The deal moves!',nd===m?'You deal next':`${nm(nd)} of team ${TEAM[nd%2]} deals next`,base,2900);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -636,7 +716,7 @@ function speak(i,kind,pick,big){
  try{const vs=synth.getVoices(),by=p=>vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p)),v=botTalk==='en'?by('en-in')||by('en'):by('ur')||by('hi')||by('en'),code=v?v.lang.slice(0,2).toLowerCase():vs.length||botTalk==='en'?'en':'hi';
   const u=new SpeechSynthesisUtterance(code==='ur'?L[1]:code==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}else u.lang=code==='hi'?'hi-IN':'en-IN';u.volume=window.inVoice?.()?.55:1;u.pitch=[.75,1.25,.95,1.5,.6,1.1][i];u.rate=[1,1.1,.95,1.12,.92,1.05][i];/* no cancel() here: on many phones it silences the next line too */uttering=[...uttering.slice(-3),u];if(synth.paused)synth.resume();synth.speak(u)}catch{}}
 function talk(){
- const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands||g===p||g.v<=p.v)return;
+ const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands||g===p||g.v<=p.v)return;banter('6',g,p,sound);
  const rnd=k=>((g.round*31+g.v*17+k*7919)*2654435761>>>0)/4294967296,pick=Math.floor(rnd(3)*12),bots=t=>[0,1,2,3,4,5].filter(i=>isBot(i)&&(t<0||i%2===t)),any=t=>{const b=bots(t);return b.length?b[Math.floor(rnd(1)*b.length)]:-1};
  if(g.round!==p.round){if(isBot(g.dealer))speak(g.dealer,'deal',pick,true);return}
  if(g.phase==='over'){
@@ -711,7 +791,7 @@ function render(){
  if($('act').innerHTML!==act)$('act').innerHTML=act;$('hand').innerHTML=hand;
  $('newBtn').hidden=!on||lobby||m<0||readOnly;$('modeBtn').textContent=solo()?'Go to the online table':'Play alone';
  $('players').innerHTML=on?[0,1,2,3,4,5].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}, team ${TEAM[i%2]}</span>${!solo()&&!isBot(i)&&!readOnly&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
- if(want&&!busy)setTimeout(push,350);paintVoice();$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');listing?.notify();pics?.share();drive()}
+ if(want&&!busy)setTimeout(push,350);paintVoice();$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();drive()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);else if(d.sit)sit(+d.sit);else if(d.call!=null&&game.phase==='rung'&&game.turn===mine())commit(Rung.call(game,d.call));
@@ -733,7 +813,7 @@ render();
  voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
- obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
+ obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());one=oneSeat(code,me);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
  listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();
