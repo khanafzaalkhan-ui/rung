@@ -16,20 +16,20 @@ const go=code=>signed(()=>location.href=(tableOf(code).key==='6'?'index.html#':'
 const ALL=[['6',GAME6],...['r','t','h','b'].map(k=>[k,GAMES[k]])];
 const RING={3:[[50,88],[88,30],[12,30]],4:[[50,88],[91,50],[50,12],[9,50]],5:[[50,88],[90,60],[74,14],[26,14],[10,60]],6:[[50,88],[88,70],[88,30],[50,12],[12,30],[12,70]]};
 const mini=(n,full)=>`<svg viewBox="0 0 100 70" aria-hidden="true"><ellipse cx="50" cy="35" rx="40" ry="26" fill="#115253"/><ellipse cx="50" cy="35" rx="38.500" ry="24.500" fill="#1d8583"/><ellipse cx="50" cy="35" rx="33.500" ry="19.500" fill="#fffaf0"/><ellipse cx="50" cy="35" rx="32" ry="18" fill="#7a4826"/>${RING[n].map(([x,y],i)=>`<circle cx="${x}" cy="${y*.7}" r="7.500" fill="${i<full?'#ffc94d':'#ffffff'}" stroke="#115253" stroke-width="2"/>`).join('')}</svg>`;
-/* open tables, heard live */
-const tables=new Map();let linked=false,asked=0;
-function card(code,big,small,pic,names,tag){const b=document.createElement('button'),d=document.createElement('div'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};b.className='tbl';b.innerHTML=pic;const top=el('strong','',big);if(tag)top.append(el('i','',tag));d.append(top,el('span','',small));if(names){const u=el('div','who','');names.forEach(n=>u.append(el('b','',n)));d.append(u)}b.append(d);b.onclick=()=>go(code);return b}
+/* open tables */
+const note=keep.get('baaz-note');if(note){$('news').textContent=note;$('news').hidden=false;keep.set('baaz-note',null)}
+const tables=new Map(),KEEP=45*6e4;let ready=false,linked=false;
+const quiet=at=>{const m=Math.round((Date.now()-at)/6e4);return m<3?'':m<60?`Quiet for ${m} minutes`:'Quiet for over an hour'};
+function card(code,T,names,tag){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e},b=document.createElement('button'),d=document.createElement('div'),top=el('strong','',T.name),n=names.length,e=T.n-n;b.className='tbl';b.innerHTML=mini(T.n,n);if(tag)top.append(el('i',tag.startsWith('Quiet')||tag==='Hidden'?'dim':'',tag));
+ d.append(top,el('span','',n?`${n} ${n===1?'player':'players'}, ${e?e+' empty seat'+(e===1?'':'s'):'table full, you can watch'}`:`Nobody sitting, ${T.n} empty seats`));const u=el('div','who','');names.forEach(x=>u.append(el('b','',x)));if(n)d.append(u);b.append(d);b.onclick=()=>go(code);return b}
 function draw(){
- const now=Date.now();for(const[c,t]of tables)if(now-t.at>42000||!t.seated)tables.delete(c);
- const list=[...tables.entries()].sort((a,b)=>(a[1].seated>=a[1].T.n)-(b[1].seated>=b[1].T.n)||b[1].seated-a[1].seated||(a[0]<b[0]?-1:1)),key=JSON.stringify(list.map(([c,t])=>[c,t.names,t.playing]))+linked+(asked&&now-asked>3500);
+ const now=Date.now(),list=[...tables.entries()].filter(([,t])=>t.names.length&&now-t.at<KEEP).sort((a,b)=>(a[1].names.length>=a[1].T.n)-(b[1].names.length>=b[1].T.n)||b[1].at-a[1].at),key=JSON.stringify(list.map(([c,t])=>[c,t.names,t.playing,quiet(t.at)]))+linked+ready;
  if(key===draw.key)return;draw.key=key;
- $('open').replaceChildren(...list.map(([c,t])=>{const e=t.T.n-t.seated;return card(c,t.T.name,`${t.seated} ${t.seated===1?'player':'players'}, ${e?e+' empty seat'+(e===1?'':'s'):'table full, you can watch'}`,mini(t.T.n,t.seated),t.names,t.playing?'Playing':'Waiting')}));
- $('none').hidden=!!list.length;$('none').textContent=!linked?'Looking for open tables':asked&&now-asked>3500?'No open tables right now. Start one and your friends will see it here.':'Looking for open tables'}
-const lobby=openTable(LOBBY,BROKERS(),up=>{linked=up;if(up){asked=asked||Date.now();lobby.say({t:'ask'}).catch(()=>{})}draw()});
-lobby.onSay(m=>{if(m.t!=='table'||typeof m.code!=='string'||tables.size>=60&&!tables.has(m.code))return;const T=tableOf(m.code);if(!T)return;tables.set(m.code,{T,seated:Math.max(0,Math.min(T.n,m.seated|0)),names:(Array.isArray(m.names)?m.names:[]).slice(0,T.n).map(n=>String(n).slice(0,14)),playing:m.playing===true,at:Date.now()});draw()});
-lobby.start.catch(()=>{$('none').textContent='The table list could not start in this browser.'});
-setInterval(()=>{if(!document.hidden&&linked)lobby.say({t:'ask'}).catch(()=>{})},20000);setInterval(draw,1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&linked)lobby.say({t:'ask'}).catch(()=>{})});
+ $('open').replaceChildren(...list.map(([c,t])=>card(c,t.T,t.names,quiet(t.at)||(t.playing?'Playing':'Waiting'))));
+ $('none').hidden=!!list.length;$('none').textContent=ready?'No open tables right now. Start one and your friends will see it here.':'Looking for open tables';recent()}
+const lobby=openTable(LOBBY,BROKERS(),up=>{linked=up;draw()},true);
+lobby.collection('open').onSnapshot(q=>{ready=true;tables.clear();for(const d of q.docs){const t=d.data(),T=tableOf(d.id);if(!T||t.code!==d.id||typeof t.at!=='number')continue;if(Date.now()-t.at>864e5){lobby.forget('open/'+d.id);continue}if(t.listed===true&&tables.size<80)tables.set(d.id,{T,names:(Array.isArray(t.names)?t.names:[]).slice(0,T.n).map(n=>String(n).slice(0,14)),playing:t.playing===true,at:Math.min(t.at,Date.now())})}draw()});
+lobby.start.catch(()=>{$('none').textContent='The table list could not start in this browser.'});setInterval(draw,5000);
 /* new table */
 let pick='6',size=6,listed=load('baaz-open')!=='no';
 function choose(){
@@ -39,12 +39,13 @@ function choose(){
  $('start').textContent=`Start ${g.name}`}
 $('who1').onclick=()=>{listed=true;save('baaz-open','yes');choose()};$('who0').onclick=()=>{listed=false;save('baaz-open','no');choose()};
 $('start').onclick=()=>{const code=newCode(pick,size);signed(()=>{keep.set('baaz-new',{code,listed});go(code)})};choose();
-/* tables this phone was at */
-const back=(keep.get('baaz-recent')||[]).filter(x=>x&&tableOf(String(x.code))&&Date.now()-x.at<7*864e5).slice(0,4);$('backBox').hidden=!back.length;
-const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<1440?Math.round(m/60)+(Math.round(m/60)===1?' hour ago':' hours ago'):Math.round(m/1440)+(Math.round(m/1440)===1?' day ago':' days ago')};
-$('back').replaceChildren(...back.map(x=>{const T=tableOf(x.code);return card(x.code,T.name,ago(x.at),mini(T.n,0))}));
+/* tables this phone was at: these are read directly, so hidden ones show their players here too, but only on this phone */
+const mine=(keep.get('baaz-recent')||[]).filter(x=>x&&tableOf(String(x.code))&&Date.now()-x.at<7*864e5).slice(0,3).map(x=>({code:x.code,T:tableOf(x.code),names:null,listed:null,db:null}));
+function recent(){const show=mine.filter(x=>!(tables.get(x.code)?.names.length&&Date.now()-tables.get(x.code).at<KEEP)&&x.names),key=JSON.stringify(show.map(x=>[x.code,x.names,x.listed]));if(key===recent.key)return;recent.key=key;$('backBox').hidden=!show.length;
+ $('back').replaceChildren(...show.map(x=>{const w=document.createElement('div');w.append(card(x.code,x.T,x.names,x.listed?'':'Hidden'));if(!x.listed){const b=document.createElement('button');b.className='showit';b.textContent='Show this table to everyone';b.onclick=()=>{b.disabled=true;b.textContent='Showing it';x.db.doc('info/main').set({listed:true}).then(()=>lobby.doc('open/'+x.code).set({code:x.code,names:x.names,playing:x.playing===true,listed:true,at:Date.now()})).catch(()=>{b.disabled=false;b.textContent='Try again'})};w.append(b)}return w}))}
+mine.forEach((x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db.collection('tables/main/seats').onSnapshot(q=>{const s=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(v.id&&k<x.T.n)s[k]=String(v.name||'Player').slice(0,14)}x.names=s.filter(Boolean);recent()});x.db.doc('info/main').onSnapshot(d=>{x.listed=!!(d.exists&&d.data().listed);recent()});x.db.doc('tables/main').onSnapshot(d=>{x.playing=!!(d.exists&&d.data().hands)});x.db.doc('owner/order').onSnapshot(async d=>{if(d.exists&&d.data().closed&&await genuine(d.data(),x.code)){x.names=null;recent()}})},400*i));
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='417a6f35cc')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='dca7431004')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
