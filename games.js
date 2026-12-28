@@ -8,7 +8,7 @@ const high=(t,rung)=>{let b=t[0];for(const x of t.slice(1))if(x.c[1]===b.c[1]?V(
 const start=(p,n,rnd)=>({v:p.v+1,round:p.v+1,n,score:p.score?.length?p.score:[],dealer:p.dealer==null?Math.floor(rnd()*n):p.next??(p.dealer+1)%n,trick:[],over:false});
 
 /* ---- Rung for 4 (two teams) and Rung for 3 (everyone alone) ---- */
-const rungGame=(n,first,target)=>{const sides=n===4?2:n,G={
+const rungGame=(n,first,target)=>{const sides=n===4?2:n,due=k=>k===first||(k>first&&(k-first)%2===0),G={due,all:n===4?13:17,
  side:i=>i%sides,sides,first,target,
  deal(p,rnd=Math.random){let d=pack(),gone='';if(n===3){gone='2'+SUITS[Math.floor(rnd()*4)];d=without(d,[gone])}mix(d,rnd);
   const s=start(p,n,rnd),each=d.length/n,caller=(s.dealer+1)%n;
@@ -20,15 +20,15 @@ const rungGame=(n,first,target)=>{const sides=n===4?2:n,G={
   const x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(g.trick.length===n?[]:g.trick),{s:i,c}],got:[...g.got],score:[...g.score],winner:-1,took:-1,turn:(i+1)%n};
   if(x.trick.length<n)return x;
   const w=high(x.trick,g.rung).s,last=!x.hands[w].length;x.winner=x.turn=w;x.k++;x.pile++;
-  /* a player collects by winning two sars in a row; nothing can be collected before the 5th sar (10th for three players) */
-  if(last||(x.k>=first&&g.prev===w)){x.took=w%sides;x.got[w%sides]+=x.pile;x.taken=x.pile;x.pile=0;x.prev=-1}else x.prev=w;
+  /* whoever wins the 5th sar (10th for three players) collects everything so far; after that the pile is collected every second sar, and at the last one */
+  if(last||due(x.k)){x.took=w%sides;x.got[w%sides]+=x.pile;x.taken=x.pile;x.pile=0}
   const best=Math.max(...x.got);
   if(best>=target||last){const top=x.got.map((v,j)=>v===best?j:-1).filter(j=>j>=0);x.phase='over';x.won=top.length===1?top[0]:-1;if(x.won>=0)x.score[x.won]++;x.next=(g.dealer+1)%n}
   return x},
  bot(g){const i=g.turn;
   if(g.phase==='rung'){const h=g.hands[i].slice(0,5);let b='S',m=-1;for(const s of SUITS){const v=h.filter(c=>c[1]===s).reduce((a,c)=>a+8+V(c),0);if(v>m){m=v;b=s}}return G.choose(g,b)}
   const r=g.rung,cost=c=>V(c)+(c[1]===r?20:0),L=[...G.legal(g,i)].sort((a,b)=>cost(a)-cost(b)||(a<b?-1:1)),t=g.trick,low=L[0];
-  if(!t.length||t.length===n){const again=g.prev===i&&g.k+1>=first,ace=L.find(c=>c[0]==='A'&&c[1]!==r);return G.play(g,i,ace||(again?L.at(-1):L.filter(c=>c[1]===r).length>=6?L.at(-1):low))}
+  if(!t.length||t.length===n){const again=due(g.k+1),ace=L.find(c=>c[0]==='A'&&c[1]!==r);return G.play(g,i,ace||(again?L.at(-1):L.filter(c=>c[1]===r).length>=6?L.at(-1):low))}
   const b=high(t,r),mate=b.s%sides===i%sides,last=t.length===n-1;
   if(mate&&(last||V(b.c)>=10||b.c[1]===r))return G.play(g,i,low);
   const w=L.filter(c=>high([...t,{s:i,c}],r).s===i);
@@ -83,8 +83,8 @@ const Bluff={side:i=>i,
 
 const next=g=>g.next??(g.dealer+1)%g.n;
 const GAMES={
- r:{name:'Rung',size:[4],what:'Two teams of two, 13 cards each',E:rungGame(4,5,7),rules:['Four players in two teams, sitting opposite. Everyone gets 13 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. A player collects the pile by winning two sars in a row. The first collection can come at the 5th sar or later.','Whoever wins the last sar takes what is left in the middle.','The first team to collect seven sars wins the round. The deal moves to the right.']},
- t:{name:'Rung for 3',size:[3],what:'Everyone for themselves, 17 cards each',E:rungGame(3,10,9),rules:['Three players, everyone alone. One of the twos is taken out, so everyone gets 17 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. A player collects the pile by winning two sars in a row. The first collection can come at the 10th sar or later.','Whoever wins the last sar takes what is left in the middle.','The player with the most sars wins the round. If two are level, nobody wins it.']},
+ r:{name:'Rung',size:[4],what:'Two teams of two, 13 cards each',E:rungGame(4,5,7),rules:['Four players in two teams, sitting opposite. Everyone gets 13 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. Whoever wins the 5th sar collects all five for their team.','After that, sars are collected two at a time: whoever wins the 7th, 9th, 11th or 13th sar takes both.','The first team to collect seven sars wins the round. The deal moves to the right.']},
+ t:{name:'Rung for 3',size:[3],what:'Everyone for themselves, 17 cards each',E:rungGame(3,10,99),rules:['Three players, everyone alone. One of the twos is taken out, so everyone gets 17 cards.','The player on the dealer\'s right chooses the rung from their first five cards, then leads.','Follow suit if you can. The highest rung wins the sar; with no rung, the highest card of the suit led.','Sars pile up in the middle. Whoever wins the 10th sar collects all ten.','After that, sars are collected two at a time: whoever wins the 12th, 14th or 16th sar takes both. The 17th goes to whoever wins it.','The player with the most sars wins the round. If two are level, nobody wins it.']},
  h:{name:'Thulla',size:[3,4,5,6],what:'Get rid of your cards, the last one loses',E:Thulla,rules:['All 52 cards are dealt. The Ace of spades starts.','Follow suit if you can. If everyone follows, the cards are thrown away and the highest card leads next.','If you have none of that suit, throw any card: that is a thulla. The turn stops, and whoever played the highest card of the suit led picks up all the cards and leads.','Nobody picks up in the very first turn.','Run out of cards and you are safe. The last player still holding cards loses and wears the mask.']},
  b:{name:'Bluff',size:[3,4,5,6],what:'Lie about your cards, or catch a liar',E:Bluff,rules:['All 52 cards are dealt. The first player puts down one to four cards, face down, and says what they are.','In turn, others add one to four cards and claim the same rank, or pass. The claim can be a lie.','Anyone can call bluff on the last cards until the next player moves.','If it was a lie, the liar picks up the pile and the caller starts. If it was true, the caller picks it up and that player starts.','If everyone passes, the pile is thrown away and the last player to put cards down starts again.','The first to finish their cards wins, unless their last claim is caught as a bluff.']}};
 /* A table's code says which game it is and how many chairs it has, so a link is enough to open the right table. */

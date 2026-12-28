@@ -12,7 +12,6 @@ $('edit').onclick=()=>{editing=true;$('name').value=who();me()};
 $('out').onclick=()=>{save('rung-name','');keep.set('baaz-pic','');fresh=null;$('name').value='';editing=true;me()};
 let then=null;const signed=f=>{if(who()&&!editing)return f();then=f;editing=true;me();$('warn').textContent='Type your name and save it to go on.';$('form').scrollIntoView({behavior:'smooth',block:'center'});$('name').focus({preventScroll:true})};
 me();
-$('ad').innerHTML=CHAI;
 const go=code=>signed(()=>location.href=(tableOf(code).key==='6'?'index.html#':'play.html#')+code);
 const ALL=[['6',GAME6],...['r','t','h','b'].map(k=>[k,GAMES[k]])];
 const RING={3:[[50,88],[88,30],[12,30]],4:[[50,88],[91,50],[50,12],[9,50]],5:[[50,88],[90,60],[74,14],[26,14],[10,60]],6:[[50,88],[88,70],[88,30],[50,12],[12,30],[12,70]]};
@@ -45,7 +44,7 @@ const back=(keep.get('baaz-recent')||[]).filter(x=>x&&tableOf(String(x.code))&&D
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<1440?Math.round(m/60)+(Math.round(m/60)===1?' hour ago':' hours ago'):Math.round(m/1440)+(Math.round(m/1440)===1?' day ago':' days ago')};
 $('back').replaceChildren(...back.map(x=>{const T=tableOf(x.code);return card(x.code,T.name,ago(x.at),mini(T.n,0))}));
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b37514ab57')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='e574a47904')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
