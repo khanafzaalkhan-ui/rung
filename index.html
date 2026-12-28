@@ -365,7 +365,7 @@ function closeWhenIdle(db,code,online,talking,stop){
 async function vacate(x,lobby){const stay=(x.ids||[]).filter((n,i)=>n&&i!==x.my);await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now(),who:await Promise.all(stay.map(whoTag))};
  try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
  keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
-function oneSeat(code,me){
+function oneSeat(code,me,db){
  const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
  const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
   x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];x.ids=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);x.ids[k]=String(v.id);if(v.id===me)x.my=k}}tidyUp()});
@@ -379,6 +379,8 @@ function oneSeat(code,me){
  return{
   /* told by the table page: true sitting here, false not, null not known yet */
   at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s){const l=[code,...p].slice(0,6);keep.set('baaz-seats',l);if(typeof account!=='undefined')account.sat(l)}else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  /* leave this table for good: the seat is free at once */
+  async quit(seats,listed,playing){const my=(seats||[]).findIndex(s=>s.id===me);if(my<0)return;await leave({code,db,my,names:seats.map(s=>s.id?s.name||'Player':''),ids:seats.map(s=>s.id),listed:!!listed,playing})},
   async ok(){if(typeof account!=='undefined')await account.ready();look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
    const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
    const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
@@ -609,7 +611,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='283e155720')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='e4b9fbe49d')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -642,6 +644,7 @@ async function commit(next){
  catch(e){fail(e);tries++;game=server||was}
  busy=false;render()}
 
+const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 async function deal(fresh){
  if(busy)return;
  commit(Rung.deal(game,Math.random,fresh))}
@@ -692,7 +695,7 @@ function drive(){
  if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play','over'].includes(game.phase)||!auto(Rung.actor(game)))return;
   commit(game.phase==='over'?Rung.deal(game):game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Rung.play(game,game.turn,Rung.botPlay(game,game.turn)))},
-  (game.phase==='over'?Math.max(1200,(game.bitalTo>=0?8500:nextDealer(game)%2!==game.dealer%2?7600:5400)-(Date.now()-overAt)):game.trick.length===6?2300:950)+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
+  (game.phase==='over'?Math.max(1200,(game.bitalTo>=0?20000:nextDealer(game)%2!==game.dealer%2?7600:5400)-(Date.now()-overAt)):game.trick.length===6?2300:950)+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
 let ac=null,hiss=null,mute=load('rung-sound')==='off',laidSeen='';
@@ -866,7 +869,7 @@ function render(){
      if(ask&&!readOnly)act='<button class="main" data-do="yes">Accept</button><button data-do="no">Reject</button>'}
     if(g.doubled>=0&&!note)note=`Challenge accepted: this round is worth ${g.worth} points.`;
     if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to challenge for ${g.worth*2}`:'Challenge for double points'}</button>`}
-   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if(nextDealer(g)===m&&!readOnly)act='<button class="main" data-do="deal">'+(bt?'Start again from 0':'Deal the next round')+'</button>'}
+   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if(m>=0&&!readOnly)act=(bt||nextDealer(g)===m?'<button class="main" data-do="deal">'+(bt?'Play again':'Deal the next round')+'</button>':'')+'<button data-do="leave">Leave table</button>'}
    if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
@@ -881,7 +884,7 @@ function render(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);else if(d.sit)sit(+d.sit);else if(d.call!=null&&game.phase==='rung'&&game.turn===mine())commit(Rung.call(game,d.call));
  else if(d.c&&!readOnly){if(game.phase==='play'&&game.turn===mine()&&Rung.legal(game,mine()).includes(d.c))wish({c:d.c,laid:laid(game)})}
- else if(d.do==='deal'){if(game.phase==='lobby'||(game.phase==='over'&&nextDealer(game)===mine()))deal(false)}else if(d.do==='yes'||d.do==='no'){if(game.offer>=0&&game.caller===mine())commit(Rung.answer(game,d.do==='yes'))}else if(d.do==='double'){if(sure===game.round){sure=-1;wish({})}else{sure=game.round;render();setTimeout(()=>{sure=-1;render()},4000)}}else if(d.do==='solo')goSolo();
+ else if(d.do==='deal'){if(game.phase==='lobby'||(game.phase==='over'&&mine()>=0&&(game.bitalTo>=0||nextDealer(game)===mine())))deal(false)}else if(d.do==='yes'||d.do==='no'){if(game.offer>=0&&game.caller===mine())commit(Rung.answer(game,d.do==='yes'))}else if(d.do==='double'){if(sure===game.round){sure=-1;wish({})}else{sure=game.round;render();setTimeout(()=>{sure=-1;render()},4000)}}else if(d.do==='leave')quit();else if(d.do==='solo')goSolo();
  else if(d.free)free(+d.free)});
 $('menuBtn').onclick=()=>$('menu').showModal();$('closeBtn').onclick=()=>$('menu').close();
 $('newBtn').onclick=()=>{$('menu').close();deal(true)};
@@ -898,7 +901,7 @@ render();
  voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
- obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
+ obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me,db);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
  listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),ids:seats.filter(s=>s.id).map(s=>s.id),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();

@@ -35,7 +35,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='283e155720')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='e4b9fbe49d')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -65,6 +65,7 @@ async function commit(x){
  try{const s=await gameRef().get();if((s.exists?s.data().v:0)!==was.v)throw'stale';await gameRef().set(x);tries=0}
  catch(e){if(e!=='stale')msg='That did not go through. Check your connection and try again.';tries++;game=server||was}
  busy=false;render()}
+const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 const deal=()=>commit(E.deal(game,Math.random,N));
 /* a move of mine, tried again if someone else moved in the same instant */
 function wish(ok,act){want={ok,act,r:game.round,left:4};push()}
@@ -108,7 +109,7 @@ if(K==='c'){Knight.used=g=>Math.max(0,Date.now()-turnStart(g));
 function drive(){
  if(!running()||!auto(actor(game))||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
- const g=game,wait=g.phase==='over'?Math.max(1200,5600-(Date.now()-overAt)):BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):1100:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
+ const g=game,wait=g.phase==='over'?Math.max(1200,20000-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):1100:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!auto(actor(game)))return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
@@ -277,7 +278,7 @@ function render(){
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){st=my?'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}
-  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(nd===m)act+=`<button class="main" data-do="deal">${BD?'Play again':'Deal the next round'}</button>`}
+  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(m>=0)act+='<button class="main" data-do="deal">Play again</button><button data-do="leave">Leave table</button>'}
   else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act}
   else if(K==='b'){const l=g.last;
    if(my&&!g.rank){const need=E.least(g,m);st=sel.size>=need?'What do you say they are?':need<2?'You start. Tap your last card.':sel.size?'Choose at least one more card.':'You start. Choose two to four cards.';if(sel.size>=need)act=[...R13].reverse().map(r=>`<button class="rk" data-rank="${r}" aria-label="Say ${many(sel.size,r)}">${r==='T'?10:r}</button>`).join('')}
@@ -304,8 +305,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cel
  if(BD&&(d.cell!=null||d.go)){if(m>=0&&g?.phase==='play')W.tap(d.cell??d.go,g,m,wish,()=>{render()});return}
  if(d.opt){const[k,v]=d.opt.split('-');if(g&&(g.phase==='lobby'||g.phase==='over'))commit({...g,v:g.v+1,opts:{...g.opts,[k]:v==='1'},moved:null,hit:null,shown:null});return}
  if(d.hue){if(d.hue==='no'){hue=false;render()}else goSolo(+d.hue);return}
- if(d.sit){hue=false;sit(+d.sit)}else if(d.free)free(+d.free);else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
- else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&next(g)===m))deal()}
+ if(d.sit){hue=false;sit(+d.sit)}else if(d.free)free(+d.free);else if(d.do==='leave')quit();else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
+ else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&m>=0))deal()}
  else if(d.call&&g.phase==='rung'&&g.turn===m)commit(E.choose(g,d.call));
  else if(d.c&&m>=0&&g.phase==='play'){if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
  else if((d.rank||d.do==='put')&&g.turn===m&&sel.size>=E.least(g,m)){const cs=[...sel],r=d.rank;wish(x=>x.turn===m&&cs.every(c=>x.hands[m].includes(c))&&(!r||!x.rank),x=>E.play(x,m,cs,r))}
@@ -325,7 +326,7 @@ addEventListener('resize',()=>render());render();
   if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{const d=s.exists?s.data():null;server=d&&d.phase&&(d.phase==='lobby'||(d.n===N&&(BD?!d.hands&&d.round>0&&(K!=='l'||Array.isArray(d.dice)):d.hands?.length===N)))?d:{...EMPTY,v:d?.v||0};got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
- obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me);
+ obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me,db);
  pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
  listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),ids:seats.filter(s=>s.id).map(s=>s.id),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}

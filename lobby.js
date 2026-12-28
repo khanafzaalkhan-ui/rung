@@ -55,7 +55,7 @@ function closeWhenIdle(db,code,online,talking,stop){
 async function vacate(x,lobby){const stay=(x.ids||[]).filter((n,i)=>n&&i!==x.my);await x.db.doc('tables/main/seats/s'+x.my).set({id:'',name:''});const left=x.names.filter((n,i)=>n&&i!==x.my),id=await hiddenId(x.code),n={code:x.code,names:left,playing:!!x.playing&&left.length>0,at:Date.now(),act:Date.now(),who:await Promise.all(stay.map(whoTag))};
  try{if(x.listed)await lobby.doc('open/'+x.code).set({...n,listed:true});else if(left.length)await lobby.doc('priv/'+id).set(await forOwner({...n,listed:false}));else lobby.forget('priv/'+id)}catch{}
  keep.set('baaz-seats',(keep.get('baaz-seats')||[]).filter(c=>c!==x.code));keep.set('baaz-recent',(keep.get('baaz-recent')||[]).filter(r=>r.code!==x.code))}
-function oneSeat(code,me){
+function oneSeat(code,me,db){
  const places=()=>keep.get('baaz-seats')||(keep.get('baaz-recent')||[]).map(x=>x.code),wait=ms=>new Promise(r=>setTimeout(r,ms));let other=[],was=null,lobby=null,clearing=false;
  const watch=c=>{const T=whichTable(String(c));if(!T||other.some(x=>x.code===c))return;const x={code:c,T,my:-1,names:[],listed:false,ready:0,over:false,db:openTable(c,BROKERS(),()=>{},true)};other.push(x);
   x.db.collection('tables/main/seats').onSnapshot(q=>{x.ready++;x.my=-1;x.names=[];x.ids=[];for(const d of q.docs){const v=d.data(),k=+d.id.slice(1);if(k<T.n&&v.id){x.names[k]=String(v.name||'Player').slice(0,14);x.ids[k]=String(v.id);if(v.id===me)x.my=k}}tidyUp()});
@@ -69,6 +69,8 @@ function oneSeat(code,me){
  return{
   /* told by the table page: true sitting here, false not, null not known yet */
   at(s){if(s===null||s===was)return;const p=places().filter(c=>c!==code);if(s){const l=[code,...p].slice(0,6);keep.set('baaz-seats',l);if(typeof account!=='undefined')account.sat(l)}else if(was)keep.set('baaz-seats',p);was=s;if(s)tidyUp()},
+  /* leave this table for good: the seat is free at once */
+  async quit(seats,listed,playing){const my=(seats||[]).findIndex(s=>s.id===me);if(my<0)return;await leave({code,db,my,names:seats.map(s=>s.id?s.name||'Player':''),ids:seats.map(s=>s.id),listed:!!listed,playing})},
   async ok(){if(typeof account!=='undefined')await account.ready();look();for(let i=0;i<30&&other.some(x=>!x.ready);i++)await wait(200);const x=taken()[0];if(!x)return true;list();
    const d=document.createElement('dialog'),t=document.createElement('p'),b=['Leave it and sit here','Go back to that table','Cancel'].map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i?'':'main';return b}),box=document.createElement('div');d.className='oneseat';t.textContent=`You are already sitting at a ${x.T.name} table. You can sit at one table at a time.`;box.append(...b);d.append(t,box);document.body.append(d);d.showModal();
    const pick=await new Promise(r=>{b.forEach((e,i)=>e.onclick=()=>r(i));d.addEventListener('cancel',()=>r(2))});
