@@ -28,6 +28,7 @@ function moment(key,g,p){const L=[],add=(i,face,line)=>L.push({i,face,line});if(
  if(key==='l'){if(!Array.isArray(g.dice))return L;if(g.moved&&g.hit){for(const s of new Set(g.hit.map(h=>h.s))){const c=g.hit.filter(h=>h.s===s).length;add(s,'😭',p.killer?.[s]&&!g.killer?.[s]?['Killer ka tag gaya!','Killer tag lost!']:c>1?[`${c} gotiyan gayin!`,`${c} pieces gone!`]:g.hit.find(h=>h.s===s).from>38?['Ghar ke paas aa ke!','So near home!']:['Goti gayi!','Piece gone!'])}g.killer?.[g.moved.s]&&!p.killer?.[g.moved.s]?add(g.moved.s,'😎',['Killer ban gaya!','A killer now!']):add(g.moved.by,'😎')}
   if(g.missed&&g.moved)add(g.moved.by,'🤦',['Maarna bhool gaye!','Forgot to kill!']);
   if(!g.moved&&g.shown?.out==='three')add(g.shown.s,'😅',['Teen chhakke, baari gayi!','Three sixes, turn gone!']);
+  if(!g.moved&&g.shown?.out==='open')add(g.shown.s,'🤝',['Madadgar ban gaya!','A helping hand!']);
   if(g.moved?.to===56&&g.phase==='play')add(g.moved.by,'🎉')}
  else if(key==='c'){const i=[0,1].find(k=>(g.took?.[k]||'').length>(p.took?.[k]||'').length);if(i!=null&&g.phase==='play'){const was=p.took[i]||'',now=[...g.took[i]];for(const x of was){const k=now.indexOf(x);if(k>=0)now.splice(k,1)}if(now[0]==='q')add(1-i,'😱',['Rani gayi!','The queen is gone!']);else if(now[0]==='r')add(1-i,'😬')}}
  else if(key==='h'){if(g.done&&g.pickup>=0&&g.phase==='play'){const c=g.trick.length;add(g.pickup,'😭',[`${c} patte uthao!`,`Pick up ${c} cards!`]);add(g.by,'😈')}}
