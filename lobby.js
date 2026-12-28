@@ -1,5 +1,5 @@
 /* The list of open tables. Each listed table keeps one small note in the list: who sits there and when it was last active. */
-const LOBBY='sixbaazpubliclobby01',BROKERS=()=>window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const LOBBY='sixbaazpubliclobby01',STATS='sixbaazplayerstats01',BROKERS=()=>window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const keep={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 function rememberTable(code){keep.set('baaz-recent',[{code,at:Date.now()},...(keep.get('baaz-recent')||[]).filter(x=>x.code!==code)].slice(0,6))}
 /* Hidden tables tell only the owner: the note is locked with the owner's public key, so nobody else can read it. */

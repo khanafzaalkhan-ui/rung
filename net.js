@@ -1,6 +1,6 @@
 /* Online table without accounts. Every page keeps a copy of the table and swaps
    encrypted updates through two public message relays; the newest update wins. */
-function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays keep, do not repeat everything to each newcomer */
+function openTable(code,relays,onLink,quiet){ /* quiet.only: just this one entry; quiet: rely on what the relays keep, do not repeat everything to each newcomer */
  const te=new TextEncoder(),td=new TextDecoder(),docs={},docSubs=[],colSubs=[],links=[],heard=new Set(),gone={},saySubs=[];let key,topic,ready=false,chain=Promise.resolve();
  const uid=Math.random().toString(36).slice(2,10),b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const snap=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>docs[p]?.d,metadata:{fromCache:!ready,hasPendingWrites:false}});
@@ -25,7 +25,7 @@ function openTable(code,relays,onLink,quiet){ /* quiet: rely on what the relays 
   key=await crypto.subtle.importKey('raw',await dig('rung key '+code),'AES-GCM',false,['encrypt','decrypt']);
   topic='rung6/'+[...await dig('rung topic '+code)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
   for(const r of relays){const l=mqtt.connect(r,{clientId:'rung'+uid,clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:9000,queueQoSZero:false});l.seen={};links.push(l);
-   l.on('connect',()=>l.subscribe(topic+'/#',{qos:1},()=>{hello(l);if(!quiet)Object.keys(docs).forEach(send);if(!ready)setTimeout(()=>{if(!ready){ready=true;tell()}},1800);onLink(true)}));
+   l.on('connect',()=>l.subscribe(quiet?.only?topic+'/d/'+slug(quiet.only):topic+'/#',{qos:1},()=>{hello(l);if(!quiet)Object.keys(docs).forEach(send);if(!ready)setTimeout(()=>{if(!ready){ready=true;tell()}},1800);onLink(true)}));
    l.on('message',(t,m)=>{const s=m.toString();chain=chain.then(()=>take(s,l))});
    l.on('close',()=>setTimeout(()=>onLink(up()),2500));l.on('error',()=>{})}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const l of links)l.connected?hello(l):l.reconnect()});
