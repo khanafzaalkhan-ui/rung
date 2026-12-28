@@ -53,7 +53,7 @@ lobby.start.catch(()=>{$('none').textContent='The table list could not start in 
 /* new table */
 let pick='6',size=6,listed=load('baaz-open')!=='no';
 function choose(){
- $('games').replaceChildren(...ALL.flatMap(([k,g])=>{const b=document.createElement('button'),s=document.createElement('strong'),p=document.createElement('span');b.className='game';b.setAttribute('aria-pressed',k===pick);s.textContent=g.name;p.textContent=g.what;b.append(s,p);b.onclick=()=>{pick=k;size=k==='l'||g.size.at(-1)>4&&k!=='6'?4:g.size[0];choose()};const hd=k==='6'?'Card games':k==='l'?'Board games':'';if(!hd)return[b];const t=document.createElement('h3');t.textContent=hd;return[t,b]}));
+ $('games').replaceChildren(...ALL.flatMap(([k,g])=>{const b=document.createElement('button'),s=document.createElement('strong'),p=document.createElement('span');b.className='game';b.setAttribute('aria-pressed',k===pick);s.textContent=g.name;p.textContent=g.what;b.append(s,p);const row=document.createElement('div');row.className='gamerow';row.append(b);rulesButton(row,g.name,()=>[...g.rules,...(k==='6'?[]:[`If a player does nothing for ${g.idle?'1 minute':'30 seconds'} on their turn, a bot plays for them until they come back.`])]);b.onclick=()=>{pick=k;size=k==='l'||g.size.at(-1)>4&&k!=='6'?4:g.size[0];choose()};const hd=k==='6'?'Card games':k==='l'?'Board games':'';if(!hd)return[row];const t=document.createElement('h3');t.textContent=hd;return[t,row]}));
  const g=ALL.find(x=>x[0]===pick)[1];$('sizes').hidden=g.size.length<2;$('chips').replaceChildren(...g.size.map(n=>{const b=document.createElement('button');b.textContent=n;b.className='chip';b.setAttribute('aria-pressed',n===size);b.setAttribute('aria-label',n+' players');b.onclick=()=>{size=n;choose()};return b}));
  $('who1').setAttribute('aria-pressed',listed);$('who0').setAttribute('aria-pressed',!listed);$('whoNote').textContent=listed?'The table shows in the list above. Anyone who opens Online Baithak can see the players\' names, sit, watch and join its voice chat.':'The table stays off the main page. Only people with your link, and the owner of Online Baithak, can see it.';
  $('start').textContent=`Start ${g.name}`}
@@ -69,7 +69,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='770efbf3d8')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bf61ff44bc')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
