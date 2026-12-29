@@ -31,7 +31,7 @@ function moment(key,g,p){const L=[],add=(i,face,line)=>L.push({i,face,line});if(
   if(g.missed&&g.moved)add(g.moved.by,'🤦',['Maarna bhool gaye!','Forgot to kill!']);
   if(!g.moved&&g.shown?.out==='three')add(g.shown.s,'😅',['Teen chhakke, baari gayi!','Three sixes, turn gone!']);
   if(!g.moved&&g.shown?.out==='open')add(g.shown.s,'🤝',['Madadgar ban gaya!','A helping hand!']);
-  if(g.moved?.to===56&&g.phase==='play')add(g.moved.by,'🎉')}
+  if(g.moved?.to===56&&!g.missed&&g.phase==='play')add(g.moved.by,'🎉')}
  else if(key==='c'){const i=[0,1].find(k=>(g.took?.[k]||'').length>(p.took?.[k]||'').length);if(i!=null&&g.phase==='play'){const was=p.took[i]||'',now=[...g.took[i]];for(const x of was){const k=now.indexOf(x);if(k>=0)now.splice(k,1)}if(now[0]==='q')add(1-i,'😱',['Rani gayi!','The queen is gone!']);else if(now[0]==='r')add(1-i,'😬')}}
  else if(key==='k'){const l=g.last;if(l.caught){add(l.caught.s,'🤦',['Last card bolna bhool gaya!','Forgot to say Last card!']);add(1-l.caught.s,'😂')}else if(l.said||l.k==='say')add(l.s,'😎',['Last card!','Last card!']);else if(l.k==='pick')add(l.s,'😭',[`${l.n} patte uthao!`,`Pick up ${l.n} cards!`])}
  else if(key==='h'){if(g.done&&g.pickup>=0&&g.phase==='play'){const c=g.trick.length;add(g.pickup,'😭',[`${c} patte uthao!`,`Pick up ${c} cards!`]);add(g.by,'😈')}}
