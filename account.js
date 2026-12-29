@@ -20,12 +20,14 @@ const account=(()=>{
  let db=null,first=null,heard=null;
  /* a small tally for the owner's statistics: kept in the player's own account, and sent locked so that only the owner can read it */
  const pad=n=>String(n).padStart(2,'0'),day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
- const bare=()=>({made:0,last:0,act:[],p:{},w:{},g:{},s:{},gd:{},av:{},ad:{},ac:{},lg:''}),stats=()=>({...bare(),...obj(keep.get('baaz-stats'))}),top=(a,b)=>{const o={...obj(a)};for(const[k,v]of Object.entries(obj(b)))o[k]=Math.max(+o[k]||0,+v||0);return o};
+ const bare=()=>({log:[],made:0,last:0,act:[],p:{},w:{},g:{},s:{},gd:{},av:{},ad:{},ac:{},lg:''}),stats=()=>({...bare(),...obj(keep.get('baaz-stats'))}),top=(a,b)=>{const o={...obj(a)};for(const[k,v]of Object.entries(obj(b)))o[k]=Math.max(+o[k]||0,+v||0);return o};
  const recent=o=>Object.fromEntries(Object.entries(o).sort().slice(-31));
  /* ads: av counts showings by place, ac counts taps, ad counts showings by day for two weeks */
  const fortnight=o=>{const from=day(Date.now()-13*864e5);return Object.fromEntries(Object.entries(o).filter(([k])=>k>=from).sort().slice(-150))};
  /* two phones of one player: every counter keeps the higher number */
- const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),av:top(a.av,b.av),ac:top(a.ac,b.ac),ad:fortnight(top(a.ad,b.ad)),...((+a.okAt||0)>=(+b.okAt||0)?{ok:a.ok,okAt:a.okAt}:{ok:b.ok,okAt:b.okAt}),lg:(a.last>=b.last?a:b).lg}};
+ /* the last 60 finished games: which game, when (in minutes), 1 with others or 0 alone, 1 if won */
+ const games=(...l)=>[...new Map(l.flat().filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[x[0]+x[1],x])).values()].sort((a,b)=>a[1]-b[1]).slice(-60);
+ const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),log:games(a.log,b.log),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),av:top(a.av,b.av),ac:top(a.ac,b.ac),ad:fortnight(top(a.ad,b.ad)),...((+a.okAt||0)>=(+b.okAt||0)?{ok:a.ok,okAt:a.okAt}:{ok:b.ok,okAt:b.okAt}),lg:(a.last>=b.last?a:b).lg}};
  let post=null,postT=0;const statId=async()=>'st/'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz stat '+get('rung-id')))).slice(0,20);
  async function report(){const id=await statId();if(!post){const d=openTable(STATS,BROKERS(),()=>{},{only:id});post=new Promise(r=>d.doc(id).onSnapshot(()=>r(d)))}const d=await post,{lg,ok,okAt,...s}=stats();await d.doc(id).set(await forOwner({...s,contact:ok===1?info()?.label||'':'',said:okAt?ok===1?1:0:-1,name:get('rung-name').trim().slice(0,14),at:Date.now()}))}
  const note=s=>{keep.set('baaz-stats',s);if(db)db.db.doc('stats').set(s).catch(()=>{});keep.set('baaz-stat-due',null);clearTimeout(postT);postT=setTimeout(()=>report().catch(()=>keep.set('baaz-stat-due',1)),600)};
@@ -52,7 +54,7 @@ const account=(()=>{
   /* an ad was shown (place: 'b' signboard, 't' table) or tapped */
   ad(id,place){const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(place)up(s.av,id+'.'+place),up(s.ad,day()+'|'+id);else up(s.ac,id);s.ad=fortnight(s.ad);keep.set('baaz-stats',s);keep.set('baaz-stat-due',1);if(!place)flush();else if(!adT)adT=setTimeout(flush,window.AD_MS||60000)},
   /* a game has ended. solo: against bots only; won: by this player; lead: the one phone at the table that counts the game itself */
-  game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won){const was=badgeOf(winsOf(s));up(s.w,key);const now=badgeOf(winsOf(s));if(now>was)document.dispatchEvent(new CustomEvent('newbadge',{detail:now}))}if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
+  game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);s.log=games(s.log||[],[[key,Math.floor(Date.now()/6e4),solo?0:1,won?1:0]]);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won){const was=badgeOf(winsOf(s));up(s.w,key);const now=badgeOf(winsOf(s));if(now>was)document.dispatchEvent(new CustomEvent('newbadge',{detail:now}))}if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
   /* may the owner see the number or email? true, false, or null if this player was never asked */
   shares(){const s=stats();return s.okAt?s.ok===1:null},
   share(yes){note({...stats(),ok:yes?1:0,okAt:Date.now()})},
