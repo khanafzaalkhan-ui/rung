@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='369ff346b3')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='65337d9ea4')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -115,7 +115,7 @@ function drive(){
  if(!running()||!on_()||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:K==='p'?2000:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
- timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
+ timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
 let ac=null,hiss=null,mute=load('rung-sound')==='off';
@@ -137,6 +137,9 @@ $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn(
 
 /* Dealing */
 const STEP=36,FLY=380,GAP=75,GLIDE=430,HOLD=1000,calm=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;let dealAt=0,roundSeen=null;
+/* Closed Rung: the card itself lies face up for a moment, then its owner takes it back */
+const SHOW=3000;let showTill=0;const showLeft=()=>Math.max(0,showTill-Date.now());
+function showRung(){const g=game;showTill=Date.now()+SHOW;setTimeout(()=>{if(game?.round===g.round){showTill=0;if(!calm())flyCards([{c:g.opened.c,from:spot([50,46])}],SP[mod(g.caller-(mine()<0?0:mine()))],0);sound('gather');render()}},SHOW)}
 const dealLeft=()=>dealAt?Math.max(0,dealAt+STEP*TOTAL+FLY-Date.now()):0;
 const spot=(p)=>{const r=$('table').getBoundingClientRect();return[r.left+r.width*p[0]/100,r.top+r.height*p[1]/100]},chair=(i,base)=>spot(SP[mod(i-base)]);
 /* first game of Rung: turn cards up until somebody gets a Jack, then deal */
@@ -231,7 +234,7 @@ function talk(){const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands&&!BD||g==
  if(K==='e'&&g.last?.seep&&bot(g.last.s))return speak(g.last.s,'seep',pick,true);
  if(g.phase==='over'){const win=K==='h'?-1:[...seats.keys()].find(i=>isBot(i)&&E.side(i,g)===g.won)??-1;if(K==='h'){const l=[...seats.keys()].find(i=>isBot(i)&&i!==g.loser)??-1;if(l>=0)soon(l,'laugh',2700)}else if(win>=0)soon(win,'won',2700);else{const l=seats.findIndex((s,i)=>isBot(i));if(l>=0&&g.won>=0)soon(l,'lost',2700)}return}
  if(BD){const t=W.talk?.(g,p);if(t&&bot(t[0])){if(K==='n')soon(t[0],t[1],g.shot.ms+500);else speak(t[0],t[1],pick,true)}return}
- if(RUNG){if(p.phase==='rung'){if(bot(g.caller))speak(g.caller,K==='o'?'closed':'rung',pick,true);return}if(g.opened&&!p.opened){sound('pass');if(bot(g.opened.s))speak(g.opened.s,'openrung',pick,true);return}
+ if(RUNG){if(p.phase==='rung'){if(bot(g.caller))speak(g.caller,K==='o'?'closed':'rung',pick,true);return}if(g.opened&&!p.opened){if(g.opened.c)showRung();sound('pass');if(bot(g.opened.s))speak(g.opened.s,'openrung',pick,true);return}
   if(E.full(g)){if(bot(g.winner)&&(g.took>=0||odd(5)<.3))speak(g.winner,g.took>=0?'take':'sar',pick,g.took>=0);return}
   const x=g.trick.at(-1);if(g.trick.length>1&&!x.dead&&x.c[1]===g.rung&&g.trick[0].c[1]!==g.rung&&odd(7)<.6){const b=[1,2,3].map(k=>mod(x.s+k)).find(i=>isBot(i)&&E.side(i)!==E.side(x.s));if(b!=null)speak(b,'cut',pick)}return}
  if(TRK){if(E.full(g)&&bot(g.winner)&&odd(5)<.3)speak(g.winner,'sar',pick);return}if(CG)return;
@@ -317,7 +320,7 @@ const CV=CG?VIEWS[K]:null;
 
 function stack(n,[x,y],label,t='',up=-4){return n>0?`<div class="deck ${t}" style="left:${x}%;top:${y}%" role="img" aria-label="${label}">${Array.from({length:Math.min(n,7)},(_,k)=>`<i style="transform:translateY(${k*up}px) rotate(${k%2?7:-5}deg)"></i>`).join('')}<b style="top:${(Math.min(n,7)-1)*up}px">${n}</b></div>`:''}
 function handHtml(g,m,dealing){
- let h=g.hands[m];if(CV?.nohand)return'';if(g.phase==='rung')h=h.slice(0,5);const pickR=K==='o'&&g.phase==='rung'&&g.turn===m;if(K==='e'&&g.stage==='bid')h=m===g.first?h.slice(0,4):[];const my=g.phase==='play'&&g.turn===m,ok=K==='b'||pickR?h:my?CV?.ok?CV.ok(g,m):E.legal(g,m):[];
+ let h=g.hands[m];if(CV?.nohand)return'';if(g.phase==='rung')h=h.slice(0,5);if(K==='o'&&showLeft()&&g.opened)h=h.filter(c=>c!==g.opened.c);const pickR=K==='o'&&g.phase==='rung'&&g.turn===m;if(K==='e'&&g.stage==='bid')h=m===g.first?h.slice(0,4):[];const my=g.phase==='play'&&g.turn===m,ok=K==='b'||pickR?h:my?CV?.ok?CV.ok(g,m):E.legal(g,m):[];
  const list=CV?.list?CV.list(g,m):[...h].sort((a,b)=>K==='b'?V(b)-V(a)||(a<b?-1:1):SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||V(b)-V(a)),wide=Math.min(innerWidth-24,736),cw=list.length>9?58:70,ch=list.length>9?82:innerHeight<=700?84:100,per=Math.max(6,Math.floor((wide-cw)/(cw===58?33:38))+1),rows=Math.ceil(list.length/per),each=Math.ceil(list.length/rows);let out='';
  for(let r=0;r<rows;r++){const row=list.slice(r*each,r*each+each),step=Math.min(cw+5,(wide-cw)/Math.max(1,each-1));
   out+=`<div class="hrow" style="${r?`margin-top:${-(ch-56)}px`:''}">${row.map((c,j)=>`<button class="card ${cls(c[1])} ${CV?.mark?.(c,g,m)||''} ${sel.has(c)?'sel':K!=='b'&&ok.includes(c)?'ok':my&&K!=='b'?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} ${K==='b'?`aria-pressed="${sel.has(c)}"`:''} style="width:${cw}px;height:${ch}px;font-size:${cw===58?17:20}px;${j<row.length-1?`margin-right:${step-cw}px;`:''}${dealing?`animation:arrive .28s ease-out ${dealAt+STEP*(g.hands[m].indexOf(c)*N+mod(m-g.dealer-1))+FLY*.75-Date.now()}ms both`:''}" aria-label="${say(c)}">${face(c)}</button>`).join('')}</div>`}
@@ -357,7 +360,7 @@ function render(){
   const s=trickShow,flying=s&&!s.landed&&s.g.v<=g.v;
   if(RUNG){if(g.rung)h+=`<div class="rung small ${cls(g.rung)}" style="left:42%;top:${PILE[1]}%" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
    if(g.hid)h+=m===g.caller?`<div class="card played shutc own ${cls(g.hid[1])}" style="left:39%;top:${PILE[1]}%" role="img" aria-label="Your closed rung: ${say(g.hid)}">${face(g.hid)}</div>`:`<div class="card played hid shutc" style="left:39%;top:${PILE[1]}%" role="img" aria-label="The rung is closed"><b>?</b></div>`;
-   if(g.opened&&g.opened.v===g.v&&g.phase==='play')h+=`<div class="claim openr"><span>The rung is open!</span><b>${G[g.rung]} <span>${SN[g.rung]}</span></b></div>`;
+   if(g.opened?.c&&showLeft()&&g.phase==='play')h+=`<div class="claim openr"><span>The rung is open!</span><i class="card ${cls(g.rung)}" role="img" aria-label="${say(g.opened.c)}">${face(g.opened.c)}</i></div>`;
    const same=flying&&E.full(g);h+=stack(same?(g.took>=0?g.taken-1:g.pile-1):g.pile,PILE,`${g.pile} sars in the middle`,'mid1');
    for(let t=0;t<E.sides;t++){const slot=R4?(t===base%2?0:1):mod(t-base);h+=stack(g.got[t]-(same&&g.took===t?g.taken:0),DECK[slot],`${g.got[t]} sars collected`,'t'+t,slot===1&&R4?4:-4)}}
   else if(TRK){if(!(K==='a'&&over&&s&&!s.landed))h+=CV.table(g,base)}
@@ -398,6 +401,7 @@ function render(){
    if(my&&K==='o'){if(E.mayCall(g,m)){st=`You have no ${SN[led]}. Call for the rung, or play any card.`;act='<button class="bluff" data-do="showrung">Show the rung!</button>'}else if(g.hid&&led&&!has&&m===g.caller)st=`You have no ${SN[led]}. Your card goes face down.`;else if(g.opened&&g.opened.v===g.v)st=(g.opened.s===m?`The rung is ${SN[g.rung]}. `:`The rung is open: ${SN[g.rung]}. `)+(led&&!has?'Play any card.':led?`Follow ${SN[led]}.`:'Lead any card.')}
    else if(g.opened&&g.opened.v===g.v)st=g.opened.s<0?`The rung is open: ${SN[g.rung]}. Waiting for ${nm(w)}`:`${nm(g.opened.s)} called for the rung: ${SN[g.rung]}!`;
    else st=E.full(g)?g.pickup>=0?`${nm(g.by)} threw a thulla. ${are(g.pickup,'pick','picks')} up.`:RUNG?g.took>=0?`${are(g.winner,'collect','collects')} ${g.taken} sar${g.taken>1?'s':''}`:`${are(g.winner,'won','won')} the sar`:`Waiting for ${nm(w)}`:`Waiting for ${nm(w)}`;
+   if(!note&&K==='o'&&g.opened&&g.opened.v===g.v&&m===g.caller&&g.opened.c)note=showLeft()?'Everyone sees your rung card. Then it comes back to your hand.':'Your rung card is back in your hand. You can play it now.';
    if(!note&&RUNG&&g.phase==='play'&&g.k<E.all){const c=g.pile+1,u=g.run??-1;note=g.hid&&g.k+1<E.all?m===g.caller?'Your rung is closed. Only you can see it.':'The rung is closed. Nobody can pick up sars yet.':g.k+1===E.all?`Last sar: the winner collects ${c}.`:K!=='o'&&g.k+1<E.first?`Win two sars in a row to collect, from sar ${E.first}.`:u<0?'Win two sars in a row to collect.':u===m?`Win this sar too, without an Ace, and you collect ${c}.`:`If ${nm(u)} wins this sar too, without an Ace, they collect ${c}.`;if(m>=0&&g.ace===m&&E.can(g)&&g.hands[m].some(c=>c[0]==='A'))note+=' Your Ace counts as a two now.'}
    if(!note&&K==='h'&&m>=0&&g.out.includes(m))note='You are safe. Watch who is left with the cards.'}
   if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All seats are taken. You can watch, and tap Voice to talk.';
@@ -423,7 +427,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cel
  else if(d.lc&&m>=0&&g.phase==='play'){const c=aceUp,k=d.lc;if(k==='no'){aceUp='';render()}else if(SUITS.includes(k)){aceUp='';wish(x=>x.turn===m&&x.hands[m].includes(c),x=>E.play(x,m,c,k))}else{const v=g.v;wish(x=>k==='say'?x.one===m:x.turn===m&&x.v===v,x=>k==='say'?E.say(x,m):k==='pass'?E.pass(x,m):E.draw(x,m))}}
  else if(LC&&d.c&&d.c[0]==='A'&&m>=0&&g.phase==='play'&&g.turn===m&&g.hands[m].length>1&&E.legal(g,m).includes(d.c)){aceUp=d.c;render()}
  else if(d.c&&CV?.card&&m>=0&&g.phase==='play'){if(g.turn===m&&E.legal(g,m).includes(d.c))CV.card(d.c)}
- else if(d.c&&m>=0&&g.phase==='play'){if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
+ else if(d.c&&m>=0&&g.phase==='play'){if(showLeft())return;if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
  else if((d.rank||d.do==='put')&&g.turn===m&&sel.size>=E.least(g,m)){const cs=[...sel],r=d.rank;wish(x=>x.turn===m&&cs.every(c=>x.hands[m].includes(c))&&(!r||!x.rank),x=>E.play(x,m,cs,r))}
  else if(d.do==='pass'){const id=g.last?.id;wish(x=>x.turn===m&&x.last?.id===id,x=>E.pass(x,m))}
  else if(d.do==='bluff'&&g.last){const id=g.last.id;wish(x=>x.last?.id===id,x=>E.call(x,m))}});

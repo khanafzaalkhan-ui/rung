@@ -86,6 +86,10 @@ It lies face down, and only you know it.|یہ الٹا رہے گا، اور صر
 The rung is open: {s}.|رنگ کھل گیا: {s}۔
 {n} called for the rung: {s}!|{n} نے رنگ کھلوا دیا: {s}!
 You have no {s}.|آپ کے پاس {s} نہیں۔
+Everyone sees your rung card.|سب آپ کا رنگ والا پتا دیکھ رہے ہیں۔
+Then it comes back to your hand.|پھر یہ آپ کے ہاتھ میں واپس آ جائے گا۔
+Your rung card is back in your hand.|رنگ والا پتا آپ کے ہاتھ میں واپس آ گیا۔
+You can play it now.|اب آپ اسے کھیل سکتے ہیں۔
 Your card goes face down.|آپ کا پتا الٹا رکھا جائے گا۔
 {n}: a card face down|{n}: الٹا پتا
 Call for the rung, or play any card.|رنگ کھلوائیں، یا کوئی بھی پتا چلیں۔
@@ -1035,6 +1039,8 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 #share .pin{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:3px 9px;margin:0;text-align:start}#share .pin[hidden]{display:none}#share .pin span{grid-column:1/-1;font-size:14px;line-height:1.2;color:#6b5a45}#share .pin b{text-align:center;padding:8px 0 6px .12em;font-size:26px}
 .inlobby.bd #voice,.inlobby.bd footer>#emoBtn{order:6;flex:1 0 100%;margin-top:2px}.inlobby #hand{flex:1 0 100%;order:9;padding:0}.inlobby.bd footer>#emoBtn{flex:none}html:lang(ur) #share .pin span{line-height:2}
 .mydown{opacity:.72;outline:3px dashed #ffc94d}
+.openr{top:46%;width:auto;padding:8px 18px 14px}.openr>span{white-space:nowrap}.openr .card{position:relative;display:block;width:76px;height:108px;font-size:23px;font-style:normal;margin:8px auto 0;animation:turnup .55s ease-out}@keyframes turnup{from{transform:rotateY(90deg) scale(.6)}}
+.openr .card,.openr .card *{text-shadow:none!important;filter:none}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1413,7 +1419,7 @@ const RULES_UR={
   'چار کھلاڑی، دو ٹیمیں، ساتھی آمنے سامنے۔ ہر ایک کو 13 پتے ملتے ہیں۔',
   'بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتوں میں سے ایک پتا رنگ کے لیے چن کر میز پر الٹا رکھتا ہے۔ یہ پتا صرف اسی کو معلوم ہوتا ہے۔ پھر وہی پہلا پتا چلتا ہے۔',
   'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ جب تک رنگ بند ہے، کوئی پتا کاٹ نہیں سکتا: چلے گئے رنگ کا سب سے بڑا پتا سر جیتتا ہے۔',
-  'رنگ صرف دوسری ٹیم کھلوا سکتی ہے۔ ان میں سے جس کے پاس چلی گئی قسم کا پتا نہ ہو، وہ رنگ دکھانے کو کہہ سکتا ہے۔ تب رنگ سب کے سامنے کھل جاتا ہے اور چننے والے کے ہاتھ میں واپس چلا جاتا ہے۔ چاہے تو کوئی بھی پتا پھینک کر رنگ بند رہنے دے۔',
+  'رنگ صرف دوسری ٹیم کھلوا سکتی ہے۔ ان میں سے جس کے پاس چلی گئی قسم کا پتا نہ ہو، وہ رنگ دکھانے کو کہہ سکتا ہے۔ تب وہ پتا سیدھا کر کے سب کو دکھایا جاتا ہے۔ پھر رنگ چننے والا اسے واپس ہاتھ میں لے لیتا ہے اور باقی پتوں کی طرح کھیل سکتا ہے۔ چاہے تو کوئی بھی پتا پھینک کر رنگ بند رہنے دے۔',
   'جب تک رنگ بند ہے، رنگ چننے والے کا ساتھی اسے نہیں کھلوا سکتا۔ چلی گئی قسم کا پتا نہ ہو تو وہ کوئی بھی پتا دیتا ہے۔ خود رنگ چننے والے کے پاس وہ قسم نہ ہو تو اس کا پتا میز پر الٹا جاتا ہے اور دوسرے اسے نہیں دیکھتے۔',
   'اس کے بعد وہی رنگ ہے۔ جو پتے رنگ کھلنے سے پہلے پھینکے گئے، وہ اب کاٹ نہیں سکتے۔',
   'جب تک رنگ بند ہے، سارے سر بیچ میں رہتے ہیں اور کوئی انہیں اٹھا نہیں سکتا۔',
@@ -1806,7 +1812,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='369ff346b3')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='65337d9ea4')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

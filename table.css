@@ -184,6 +184,8 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 #share .pin{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:3px 9px;margin:0;text-align:start}#share .pin[hidden]{display:none}#share .pin span{grid-column:1/-1;font-size:14px;line-height:1.2;color:#6b5a45}#share .pin b{text-align:center;padding:8px 0 6px .12em;font-size:26px}
 .inlobby.bd #voice,.inlobby.bd footer>#emoBtn{order:6;flex:1 0 100%;margin-top:2px}.inlobby #hand{flex:1 0 100%;order:9;padding:0}.inlobby.bd footer>#emoBtn{flex:none}html:lang(ur) #share .pin span{line-height:2}
 .mydown{opacity:.72;outline:3px dashed #ffc94d}
+.openr{top:46%;width:auto;padding:8px 18px 14px}.openr>span{white-space:nowrap}.openr .card{position:relative;display:block;width:76px;height:108px;font-size:23px;font-style:normal;margin:8px auto 0;animation:turnup .55s ease-out}@keyframes turnup{from{transform:rotateY(90deg) scale(.6)}}
+.openr .card,.openr .card *{text-shadow:none!important;filter:none}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}

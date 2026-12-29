@@ -82,6 +82,10 @@ It lies face down, and only you know it.|یہ الٹا رہے گا، اور صر
 The rung is open: {s}.|رنگ کھل گیا: {s}۔
 {n} called for the rung: {s}!|{n} نے رنگ کھلوا دیا: {s}!
 You have no {s}.|آپ کے پاس {s} نہیں۔
+Everyone sees your rung card.|سب آپ کا رنگ والا پتا دیکھ رہے ہیں۔
+Then it comes back to your hand.|پھر یہ آپ کے ہاتھ میں واپس آ جائے گا۔
+Your rung card is back in your hand.|رنگ والا پتا آپ کے ہاتھ میں واپس آ گیا۔
+You can play it now.|اب آپ اسے کھیل سکتے ہیں۔
 Your card goes face down.|آپ کا پتا الٹا رکھا جائے گا۔
 {n}: a card face down|{n}: الٹا پتا
 Call for the rung, or play any card.|رنگ کھلوائیں، یا کوئی بھی پتا چلیں۔
