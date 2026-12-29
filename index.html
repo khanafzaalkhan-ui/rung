@@ -26,8 +26,13 @@ Save|محفوظ کریں
 I already have an account|میرا اکاؤنٹ پہلے سے ہے
 I am new here: sign up|میں نیا ہوں: اکاؤنٹ بنائیں
 Sign out on this phone|اس فون سے سائن آؤٹ کریں
-Players at your table see your name and photo, never your number or email.|میز پر بیٹھے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
-One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں۔
+Other players see your name and photo, never your number or email.|دوسرے کھلاڑی آپ کا نام اور تصویر دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
+One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo. The owner of Online Baithak can also see your number or email, but never your password.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں۔ آن لائن بیٹھک کا مالک آپ کا نمبر یا ای میل بھی دیکھ سکتا ہے، مگر پاس ورڈ کبھی نہیں۔
+May the owner see your number or email?|کیا مالک آپ کا نمبر یا ای میل دیکھ سکتا ہے؟
+The owner of Online Baithak would like to see the mobile number or email you signed up with. Other players never see it. You can play either way, and change this later under Change.|آن لائن بیٹھک کا مالک وہ موبائل نمبر یا ای میل دیکھنا چاہتا ہے جس سے آپ نے اکاؤنٹ بنایا۔ دوسرے کھلاڑی اسے کبھی نہیں دیکھتے۔ آپ ہاں کہیں یا نہیں، کھیل سکتے ہیں، اور بعد میں "بدلیں" میں اسے بدل سکتے ہیں۔
+Yes, allow|ہاں، اجازت ہے
+No, keep it private|نہیں، نجی رکھیں
+The owner can see my number or email|مالک میرا نمبر یا ای میل دیکھ سکتا ہے
 Use the same details in the app and on every phone, and you are the same player everywhere.|ایپ میں اور ہر فون پر یہی نمبر یا ای میل اور پاس ورڈ استعمال کریں، تو آپ ہر جگہ وہی کھلاڑی رہیں گے۔
 Signed in with {x}|سائن اِن: {x}
 That picture could not be used. Try another one.|یہ تصویر نہیں لگ سکی۔ کوئی اور آزمائیں۔
@@ -1061,6 +1066,7 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 .openr{top:46%;width:auto;padding:8px 18px 14px}.openr>span{white-space:nowrap}.openr .card{position:relative;display:block;width:76px;height:108px;font-size:23px;font-style:normal;margin:8px auto 0;animation:turnup .55s ease-out}@keyframes turnup{from{transform:rotateY(90deg) scale(.6)}}
 .openr .card,.openr .card *{text-shadow:none!important;filter:none}
 .slips{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(4,33px);grid-auto-rows:34px;gap:6px}.slip{display:block;width:100%;height:100%;min-height:0;padding:0;border-radius:4px;border:1.5px solid #a9814a;background:linear-gradient(100deg,#f8ecd0 0 48%,#d9bd85 49% 52%,#efdcb4 53%);box-shadow:0 2px 5px #0007;transform:rotate(var(--r,0deg));opacity:1!important}.slip.can{outline:2.5px solid #ffc94d}.slip.shown{background:#fffdf7;scale:1.35;z-index:2;display:grid;place-items:center}.gem{display:block;width:28px;height:28px}.gemsat{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(2,24px);gap:2px;background:#fff6e8e6;border-radius:9px;padding:3px}.gemsat.flat{grid-template-columns:none;grid-auto-flow:column}.gemsat .gem{width:24px;height:24px}.gems{display:inline-flex}.gems .gem{width:20px;height:20px}
+#askOk{background:#fff3d3;border:2px solid #e3ab2b;border-radius:16px;padding:12px 14px;margin:0 0 14px}#askOk[hidden]{display:none}#askOk p{margin:4px 0 10px;font-size:15px}#askOk div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#askOk button{min-height:48px;font-size:16px;padding:4px 8px}#okBox{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}#okBox[hidden]{display:none}#form #okBox input{width:24px;min-width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#form #okBox span{flex:1;min-width:0}#stats .contact{display:block;font-size:14px;color:#17696a;overflow-wrap:anywhere;padding:3px 0}#stats .people td small{display:block}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1610,7 +1616,7 @@ const RULES_UR={
 const RULES_UR_IDLE=t=>`اگر کوئی کھلاڑی اپنی باری پر ${t==='1 minute'?'ایک منٹ':'30 سیکنڈ'} تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔`,RULES_UR_PRIVATE='اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔';
 /* Signing in with a phone number or email and a password, so the app, the browser and other phones are the same player.
    There is no server: the two together make a secret key on the phone, and the player's name, photo and seat are kept encrypted under it.
-   The number, the email and the password themselves are never sent anywhere. */
+   The password is never sent anywhere. The number or email goes to nobody but the owner of Online Baithak, locked so that only the owner can read it, and only if the player signed up knowing this or said yes later. */
 const account=(()=>{
  const info=()=>{const a=keep.get('baaz-account');return a&&/^acc[a-f0-9]{64}$/.test(a.code)?a:null},wait=ms=>new Promise(r=>setTimeout(r,ms)),get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
  /* 0300 1234567, +92 300 1234567 and 923001234567 are the same number */
@@ -1635,9 +1641,9 @@ const account=(()=>{
  /* ads: av counts showings by place, ac counts taps, ad counts showings by day for two weeks */
  const fortnight=o=>{const from=day(Date.now()-13*864e5);return Object.fromEntries(Object.entries(o).filter(([k])=>k>=from).sort().slice(-150))};
  /* two phones of one player: every counter keeps the higher number */
- const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),av:top(a.av,b.av),ac:top(a.ac,b.ac),ad:fortnight(top(a.ad,b.ad)),lg:(a.last>=b.last?a:b).lg}};
+ const merge=(a,b)=>{a={...bare(),...a};b={...bare(),...b};return{made:a.made&&b.made?Math.min(a.made,b.made):a.made||b.made,last:Math.max(a.last,b.last),act:[...new Set([...a.act,...b.act])].sort().slice(-31),p:top(a.p,b.p),w:top(a.w,b.w),g:top(a.g,b.g),s:top(a.s,b.s),gd:recent(top(a.gd,b.gd)),av:top(a.av,b.av),ac:top(a.ac,b.ac),ad:fortnight(top(a.ad,b.ad)),...((+a.okAt||0)>=(+b.okAt||0)?{ok:a.ok,okAt:a.okAt}:{ok:b.ok,okAt:b.okAt}),lg:(a.last>=b.last?a:b).lg}};
  let post=null,postT=0;const statId=async()=>'st/'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz stat '+get('rung-id')))).slice(0,20);
- async function report(){const id=await statId();if(!post){const d=openTable(STATS,BROKERS(),()=>{},{only:id});post=new Promise(r=>d.doc(id).onSnapshot(()=>r(d)))}const d=await post,{lg,...s}=stats();await d.doc(id).set(await forOwner({...s,name:get('rung-name').trim().slice(0,14),at:Date.now()}))}
+ async function report(){const id=await statId();if(!post){const d=openTable(STATS,BROKERS(),()=>{},{only:id});post=new Promise(r=>d.doc(id).onSnapshot(()=>r(d)))}const d=await post,{lg,ok,okAt,...s}=stats();await d.doc(id).set(await forOwner({...s,contact:ok===1?info()?.label||'':'',said:okAt?ok===1?1:0:-1,name:get('rung-name').trim().slice(0,14),at:Date.now()}))}
  const note=s=>{keep.set('baaz-stats',s);if(db)db.db.doc('stats').set(s).catch(()=>{});keep.set('baaz-stat-due',null);clearTimeout(postT);postT=setTimeout(()=>report().catch(()=>keep.set('baaz-stat-due',1)),600)};
  /* showings are many, so they are sent together, at most once a minute */
  let adT=0;const flush=()=>{clearTimeout(adT);adT=0;if(db&&info()&&keep.get('baaz-stat-due'))note(stats())};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -1651,7 +1657,7 @@ const account=(()=>{
   guard(gone){const a=info();if(!a?.reg)return;const n=openTable(a.reg,BROKERS(),()=>{},true);let mark=null,ok=false;n.doc('mark').onSnapshot(s=>{mark=s.exists?s.data():null;if(!ok){ok=true;wait(4000).then(async()=>{if(mark&&info()&&mark.k===await print(a.code))visit(mark.at);if(!mark&&info())n.doc('mark').set({k:await print(a.code),at:keep.get('baaz-me-at')||Date.now()}).catch(()=>{})})}});
    n.doc('reset').onSnapshot(async s=>{if(!s.exists)return;const r=s.data();await wait(1500);if(info()&&r.closed&&await genuine(r,a.reg)&&(mark?mark.at<r.at||mark.k!==await print(a.code):true)){try{const id=await statId(),d=openTable(STATS,BROKERS(),()=>{},{only:id});await new Promise(r=>d.doc(id).onSnapshot(r));d.forget(id);await wait(600)}catch{}gone()}})},
   /* use what was found, or start a new account with the player on this phone */
-  async use(f,make){if(f.me)adopt(f.me);else if(make){if(!get('rung-id'))put('rung-id','p'+Math.random().toString(36).slice(2,12));const at=Date.now();keep.set('baaz-me-at',at);await f.db.doc('me').set(mineNow(at));if(!f.right)await f.n.doc('mark').set({k:await print(f.code),at});await wait(900)}else return false;
+  async use(f,make){if(f.me)adopt(f.me);else if(make){if(!get('rung-id'))put('rung-id','p'+Math.random().toString(36).slice(2,12));const at=Date.now();keep.set('baaz-me-at',at);keep.set('baaz-stats',{...stats(),ok:1,okAt:at});/* the sign-up page says that the owner sees the number or email */await f.db.doc('me').set(mineNow(at));if(!f.right)await f.n.doc('mark').set({k:await print(f.code),at});await wait(900)}else return false;
    keep.set('baaz-account',{code:f.code,label:f.label,reg:f.reg});try{const s=await f.db.doc('seats').get();if(s.exists&&Array.isArray(s.data().list))keep.set('baaz-seats',s.data().list.map(String).slice(0,6))}catch{}return true},
   /* on every page: keep this phone and the account the same; the newest change wins. redo: called when the player changed */
   start(redo,seats){const a=info();if(!a)return;db=open(a.code);heard=new Promise(r=>first=r);
@@ -1663,6 +1669,9 @@ const account=(()=>{
   ad(id,place){const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(place)up(s.av,id+'.'+place),up(s.ad,day()+'|'+id);else up(s.ac,id);s.ad=fortnight(s.ad);keep.set('baaz-stats',s);keep.set('baaz-stat-due',1);if(!place)flush();else if(!adT)adT=setTimeout(flush,window.AD_MS||60000)},
   /* a game has ended. solo: against bots only; won: by this player; lead: the one phone at the table that counts the game itself */
   game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won){const was=badgeOf(winsOf(s));up(s.w,key);const now=badgeOf(winsOf(s));if(now>was)document.dispatchEvent(new CustomEvent('newbadge',{detail:now}))}if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
+  /* may the owner see the number or email? true, false, or null if this player was never asked */
+  shares(){const s=stats();return s.okAt?s.ok===1:null},
+  share(yes){note({...stats(),ok:yes?1:0,okAt:Date.now()})},
   ready:()=>heard?Promise.race([heard,wait(5000)]):Promise.resolve(),
   /* a new name or photo */
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
@@ -1877,7 +1886,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='5f9a9c92e8')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='1c2828b5be')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

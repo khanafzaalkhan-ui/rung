@@ -22,8 +22,13 @@ Save|محفوظ کریں
 I already have an account|میرا اکاؤنٹ پہلے سے ہے
 I am new here: sign up|میں نیا ہوں: اکاؤنٹ بنائیں
 Sign out on this phone|اس فون سے سائن آؤٹ کریں
-Players at your table see your name and photo, never your number or email.|میز پر بیٹھے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
-One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں۔
+Other players see your name and photo, never your number or email.|دوسرے کھلاڑی آپ کا نام اور تصویر دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
+One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo. The owner of Online Baithak can also see your number or email, but never your password.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں۔ آن لائن بیٹھک کا مالک آپ کا نمبر یا ای میل بھی دیکھ سکتا ہے، مگر پاس ورڈ کبھی نہیں۔
+May the owner see your number or email?|کیا مالک آپ کا نمبر یا ای میل دیکھ سکتا ہے؟
+The owner of Online Baithak would like to see the mobile number or email you signed up with. Other players never see it. You can play either way, and change this later under Change.|آن لائن بیٹھک کا مالک وہ موبائل نمبر یا ای میل دیکھنا چاہتا ہے جس سے آپ نے اکاؤنٹ بنایا۔ دوسرے کھلاڑی اسے کبھی نہیں دیکھتے۔ آپ ہاں کہیں یا نہیں، کھیل سکتے ہیں، اور بعد میں "بدلیں" میں اسے بدل سکتے ہیں۔
+Yes, allow|ہاں، اجازت ہے
+No, keep it private|نہیں، نجی رکھیں
+The owner can see my number or email|مالک میرا نمبر یا ای میل دیکھ سکتا ہے
 Use the same details in the app and on every phone, and you are the same player everywhere.|ایپ میں اور ہر فون پر یہی نمبر یا ای میل اور پاس ورڈ استعمال کریں، تو آپ ہر جگہ وہی کھلاڑی رہیں گے۔
 Signed in with {x}|سائن اِن: {x}
 That picture could not be used. Try another one.|یہ تصویر نہیں لگ سکی۔ کوئی اور آزمائیں۔
