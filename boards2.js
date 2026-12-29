@@ -3,7 +3,7 @@
 /* ---- Snakes and Ladders ---- */
 const LADDERS={3:22,8:30,20:41,28:55,36:57,50:72,63:84,71:91},SNAKES={17:5,34:12,47:26,62:38,78:54,88:65,95:73,98:60},SCOL=['#f5b921','#2fa866','#e0573f','#3480d6','#8b4fc0','#e36fa6'];
 const Snakes={side:i=>i,full:()=>false,
- deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd);return{...s,turn:(s.dealer+1)%n,pos:Array(n).fill(1),sixes:0,shown:null}},
+ deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd);return{...s,turn:s.dealer,pos:Array(n).fill(1),sixes:0,shown:null}},
  roll(g,i,d){if(g.phase!=='play'||g.turn!==i||!(d>=1&&d<=6)||d%1)return null;const from=g.pos[i],six=d===6?g.sixes+1:0,x={...g,v:g.v+1,pos:[...g.pos],sixes:six};
   /* three sixes in a row: the third one does not count and the turn is lost */
   if(six===3){x.sixes=0;x.turn=(i+1)%g.n;x.shown={s:i,d,from,land:from,to:from,out:'three'};return x}
@@ -33,7 +33,7 @@ const SnakesView={hue:i=>SCOL[i],
 /* ---- Four in a Row ---- */
 const FOURS=(()=>{const L=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[a,b]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[0,1,2,3].map(k=>[r+a*k,c+b*k]);if(l.every(([y,x])=>y>=0&&y<6&&x>=0&&x<7))L.push(l.map(([y,x])=>y*7+x))}return L})();
 const Four={side:i=>i,full:()=>false,
- deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,board:Array(42).fill(-1),turn:(s.dealer+1)%2,line:null,last:-1}},
+ deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,board:Array(42).fill(-1),turn:s.dealer,line:null,last:-1}},
  spot:(b,c)=>{for(let r=5;r>=0;r--)if(b[r*7+c]<0)return r*7+c;return-1},
  won:(b,k)=>FOURS.find(l=>l.includes(k)&&l.every(j=>b[j]===b[k])),
  put(g,i,c){if(g.phase!=='play'||g.turn!==i||!(c>=0&&c<7)||c%1)return null;const k=Four.spot(g.board,c);if(k<0)return null;const x={...g,v:g.v+1,board:g.board.map((b,j)=>j===k?i:b),turn:1-i,last:k};x.line=Four.won(x.board,k)||null;return x.line?finish(x,i,''):x.board.includes(-1)?x:finish(x,-1,'draw')},
@@ -53,7 +53,7 @@ const FourView={hue:i=>FCOL[i],
 /* ---- Draughts and Barah Goti: b is a string of squares; a, b are the two sides' pieces, A, B their kings, . is empty. A move is {f,t,x}: from, to, and the square of the piece taken (-1: none) ---- */
 const sideOf=c=>c==='.'?-1:c==='a'||c==='A'?0:1,setAt=(b,L)=>{const a=[...b];for(const[k,c]of L)a[k]=c;return a.join('')};
 const jumper=E0=>{const E={side:i=>i,full:()=>false,
- deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,b:E0.start,turn:(s.dealer+1)%2,chain:-1,still:0,last:null}},
+ deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,b:E0.start,turn:s.dealer,chain:-1,still:0,last:null}},
  /* what the player to move may do. chain: this piece has just taken one and may (Draughts: must) go on */
  moves(b,i,chain){const J=[],S=[];for(let k=0;k<b.length;k++)if(sideOf(b[k])===i&&(chain<0||chain===k))for(const[n,o]of E0.near(b,k)){if(b[n]==='.')S.push({f:k,t:n,x:-1});else if(sideOf(b[n])===1-i&&o>=0&&b[o]==='.')J.push({f:k,t:o,x:n})}return chain>=0?J:E0.must?J.length?J:S:[...J,...S]},
  after(b,i,m,chain){let nb=setAt(b,[[m.f,'.'],[m.t,b[m.f]],...(m.x>=0?[[m.x,'.']]:[])]),crowned=false;if(E0.king&&nb[m.t]===nb[m.t].toLowerCase()&&E0.king(m.t,i)){nb=setAt(nb,[[m.t,nb[m.t].toUpperCase()]]);crowned=true}const more=m.x>=0&&!crowned&&E.moves(nb,i,m.t).length>0;return{b:nb,turn:more?i:1-i,chain:more?m.t:-1,crowned}},

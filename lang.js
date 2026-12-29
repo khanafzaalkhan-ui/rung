@@ -72,6 +72,36 @@ Board|بورڈ
 Start {g} again|{g} پھر سے شروع کریں
 🎈 Kids Corner|🎈 بچوں کا کونا
 Easy games for children. Tables here open only with your link, so strangers do not come in.|بچوں کی آسان گیمز۔ یہاں کی میزیں صرف آپ کے لنک سے کھلتی ہیں، تاکہ اجنبی نہ آئیں۔
+Strike the pieces into the pockets|گوٹیاں پاکٹ میں ڈالیں
+Carrom board|کیرم بورڈ
+White, {d} left|سفید، {d} باقی
+Black, {d} left|کالا، {d} باقی
+Striker|اسٹرائیکر
+Power|زور
+Strike!|اسٹرائیک!
+There it goes!|یہ گیا!
+{n} strikes|{n} کھیل رہے ہیں
+Aim and strike.|نشانہ لیں اور اسٹرائیک کریں۔
+Cover the queen now.|اب رانی کو کور کریں۔
+{n} pocketed {d} piece.|{n} نے {d} گوٹی ڈالی۔
+{n} pocketed {d} pieces.|{n} نے {d} گوٹیاں ڈالیں۔
+{n} pocketed a piece of the other side.|{n} نے دوسرے کی گوٹی ڈال دی۔
+Foul!|فاؤل!
+The striker went in.|اسٹرائیکر پاکٹ میں چلا گیا۔
+The queen is in!|رانی چلی گئی!
+She must be covered with the next strike.|اگلی اسٹرائیک میں اسے کور کرنا ہے۔
+The queen is covered!|رانی کور ہو گئی!
+The queen was not covered, so she comes back.|رانی کور نہیں ہوئی، اس لیے واپس آ گئی۔
+The queen must be covered before the last piece.|آخری گوٹی سے پہلے رانی کور کرنا ضروری ہے۔
+Points: white {d}, black {d2}.|پوائنٹ: سفید {d}، کالا {d2}۔
+{d} wins the game.|{d} پر گیم جیت۔
+{n} and {n2} win this board: {d} points.|{n} اور {n2} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} and {n2} win this board: {d} point.|{n} اور {n2} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} win this board: {d} points.|{n} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} wins this board: {d} points.|{n} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} win this board: {d} point.|{n} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} wins this board: {d} point.|{n} نے یہ بورڈ جیتا: {d} پوائنٹ۔
+{n} and {n2} win the game with {d} points!|{n} اور {n2} {d} پوائنٹ کے ساتھ گیم جیت گئے!
 Party game|محفل کی گیم
 Say how many sars you will win|بتائیں کتنے سر جیتیں گے
 Two teams fight for the four tens|چار دہلوں کے لیے دو ٹیموں کی لڑائی
@@ -675,7 +705,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};

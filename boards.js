@@ -5,7 +5,7 @@ const finish=(x,w,why)=>{x.phase='over';x.won=w;x.why=why;x.next=(x.dealer+1)%x.
 /* ---- Tic Tac Toe ---- */
 const LINES3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const Tic={side:i=>i,full:()=>false,
- deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,board:Array(9).fill(-1),turn:(s.dealer+1)%2,cross:(s.dealer+1)%2,line:null,last:-1}},
+ deal(p,rnd=Math.random){const s=fresh2(p,2,rnd);return{...s,board:Array(9).fill(-1),turn:s.dealer,cross:s.dealer,line:null,last:-1}},
  put(g,i,c){if(g.phase!=='play'||g.turn!==i||!(c>=0&&c<9)||g.board[c]!==-1)return null;const x={...g,v:g.v+1,board:g.board.map((b,k)=>k===c?i:b),turn:1-i,last:c};
   x.line=LINES3.find(l=>l.every(k=>x.board[k]===i))||null;return x.line?finish(x,i,''):x.board.includes(-1)?x:finish(x,-1,'draw')},
  bot(g){const i=g.turn,free=g.board.map((b,k)=>b===-1?k:-1).filter(k=>k>=0),win=s=>free.find(c=>LINES3.some(l=>l.includes(c)&&l.every(k=>k===c||g.board[k]===s)));
@@ -25,7 +25,7 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
  goes:(g,o,p,d)=>p<0?d===6:p+d<=(p>50||Ludo.killer(g,o)?HOME:50)&&p<HOME,
  /* nobody at the table can ever move again: nobody has killed and every piece waits at its end */
  dead:g=>g.pos.every((r,i)=>r.every(p=>p===HOME||![1,2,3,4,5,6].some(d=>Ludo.goes(g,i,p,d)))),
- deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd),o=p.opts||{};return{...s,opts:{two:!!o.two,team:!!o.team},two:!!o.two,team:n===4&&!!o.team,pos:Array.from({length:n},()=>[-1,-1,-1,-1]),kin:Array.from({length:n},()=>[0,0,0,0]),killer:Array(n).fill(false),kills:Array(n).fill(0),big:[],open:Array(n).fill(false),turn:(s.dealer+1)%n,dice:[],bank:[],again:false,sixes:0,shown:null,moved:null,hit:null,missed:null,chances:[],killed:[]}},
+ deal(p,rnd=Math.random,n){const s=fresh2(p,n,rnd),o=p.opts||{};return{...s,opts:{two:!!o.two,team:!!o.team},two:!!o.two,team:n===4&&!!o.team,pos:Array.from({length:n},()=>[-1,-1,-1,-1]),kin:Array.from({length:n},()=>[0,0,0,0]),killer:Array(n).fill(false),kills:Array(n).fill(0),big:[],open:Array(n).fill(false),turn:s.dealer,dice:[],bank:[],again:false,sixes:0,shown:null,moved:null,hit:null,missed:null,chances:[],killed:[]}},
  done:(g,i)=>g.pos[i].every(p=>p===HOME),
  /* whose pieces this player moves now: his own, his partner's, or nobody's (-1) while he waits for his six */
  whose:(g,i)=>!Ludo.done(g,i)?i:g.team&&g.open[i]&&!Ludo.done(g,(i+2)%4)?(i+2)%4:-1,
@@ -69,7 +69,7 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
 /* ---- Chess (the moves themselves come from chess.js) ---- */
 const PV={p:100,n:320,b:330,r:500,q:900,k:0},middle=s=>{const c=s.charCodeAt(0)-97,r=+s[1]-1;return 3.5-Math.max(Math.abs(c-3.5),Math.abs(r-3.5))};
 const Knight={side:i=>i,full:()=>false,colour:(g,i)=>i===g.white?'w':'b',
- deal(p,rnd=Math.random){const s=fresh2(p,2,rnd),white=(s.dealer+1)%2;return{...s,fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',white,turn:white,last:null,seen:{},offer:-1,check:false,took:['',''],opts:{timer:!!p.opts?.timer},left:p.opts?.timer?[Knight.HALF,Knight.HALF]:null,since:Date.now()}},
+ deal(p,rnd=Math.random){const s=fresh2(p,2,rnd),white=s.dealer;return{...s,fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',white,turn:white,last:null,seen:{},offer:-1,check:false,took:['',''],opts:{timer:!!p.opts?.timer},left:p.opts?.timer?[Knight.HALF,Knight.HALF]:null,since:Date.now()}},
  /* a ten minute game: five minutes for each player. used() is how long the player to move has been thinking; the table page measures it */
  HALF:300000,used:g=>Math.max(0,Date.now()-(g.since||Date.now())),
  /* time is up: the other player wins, or it is a draw if a bare king is all that is left on that side */

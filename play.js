@@ -18,7 +18,7 @@ const invite=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(LANG.ur?
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Link copied'}catch{msg=link;render()}setTimeout(()=>$('copy').textContent='Copy link',2500)};
 $('homeBtn').onclick=()=>location.href='home.html';
 /* where chairs and played cards go, the viewer first and then round to the right */
-const SP=BD?{2:[[24,93],[24,7]],3:[[25,93],[25,7],[75,7]],4:[[25,93],[25,7],[75,7],[75,93]],5:[[17,93],[17,7],[50,7],[83,7],[83,93]],6:[[17,93],[17,7],[50,7],[83,7],[83,93],[50,93]]}[N]:{2:[[50,93],[50,7]],3:[[50,93],[86,32],[14,32]],4:[[50,93],[86,48],[50,7],[14,48]],5:[[50,93],[86,66],[74,21],[26,21],[14,66]],6:[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]]}[N];
+const SP=K==='n'&&N===4?[[25,93],[75,93],[75,7],[25,7]]:BD?{2:[[24,93],[24,7]],3:[[25,93],[25,7],[75,7]],4:[[25,93],[25,7],[75,7],[75,93]],5:[[17,93],[17,7],[50,7],[83,7],[83,93]],6:[[17,93],[17,7],[50,7],[83,7],[83,93],[50,93]]}[N]:{2:[[50,93],[50,7]],3:[[50,93],[86,32],[14,32]],4:[[50,93],[86,48],[50,7],[14,48]],5:[[50,93],[86,66],[74,21],[26,21],[14,66]],6:[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]]}[N];
 const CP=BD?SP:{2:[[50,73],[50,26]],3:[[50,73],[68,59],[32,59]],4:[[50,75],[68,65],[50,26],[32,65]],5:[[50,73],[68,60],[61,36],[39,36],[32,60]],6:[[50,72],[67,60],[67,37],[50,26],[33,37],[33,60]]}[N];
 const DECK=K==='r'?[[69,85],[31,15]]:[[70,86],[86,53],[14,53]],PILE=[59,{3:39,4:46}[N]||49];
 const NAMES={T:'10',J:'Jack',Q:'Queen',K:'King',A:'Ace'},many=(n,r)=>`${['No','One','Two','Three','Four'][n]} ${(NAMES[r]||r).toLowerCase()}${n>1||n===0?r==='6'?'es':'s':''}`;
@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9a24838f4c')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ead1896f4b')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -111,7 +111,7 @@ function drive(){
  const on_=()=>auto(actor(game))||game.phase==='over'&&game.more;/* a longer match goes on by itself */
  if(!running()||!on_()||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
- const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:1100:CG&&!TRK?K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
+ const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
@@ -173,7 +173,7 @@ function confetti(t,n){
  for(let k=0;k<n;k++){const c=$('party').appendChild(document.createElement('i')),left=k%2,x=r.left+(left?0:r.width),y=r.top+r.height*.75,tx=r.left+r.width*(left?.05+Math.random()*.75:.95-Math.random()*.75),up=r.top+r.height*Math.random()*.3,s=Math.random()*900-450;
   c.style.background=col[k%3];c.animate([{transform:`translate(${x}px,${y}px)`,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${(x+tx*2)/3}px,${up}px) rotate(${s}deg)`,offset:.35,easing:'ease-in'},{transform:`translate(${tx}px,${innerHeight+30}px) rotate(${s*2.4}deg)`}],{duration:1700+Math.random()*900,delay:Math.random()*350,fill:'both'}).onfinish=()=>c.remove()}}
 
-function party(){partyEnd();if(document.hidden)return;const g=game,m=mine(),wait=BD?K==='s'?1400:700:K==='b'||LC||CG&&!TRK?900:HOLD+GAP*N+GLIDE+200,later=(f,t)=>partyT.push(setTimeout(()=>{if(game?.round===g.round&&game.phase==='over')f()},t));
+function party(){partyEnd();if(document.hidden)return;const g=game,m=mine(),wait=BD?K==='s'?1400:K==='n'?g.shot.ms+900:700:K==='b'||LC||CG&&!TRK?900:HOLD+GAP*N+GLIDE+200,later=(f,t)=>partyT.push(setTimeout(()=>{if(game?.round===g.round&&game.phase==='over')f()},t));
  if(g.more)return;celebrate(K,g,N,later,wait,sound);
  later(()=>{if(K==='h'){showLoser=true;render();if(g.loser>=0&&g.loser!==m){sound('win');confetti(1,40)}return}
   if(g.won<0)return banner(0,BD?'A draw!':'Level!',BD?'Nobody wins this game':'Nobody wins this round',0,2900);
@@ -197,7 +197,7 @@ const LINES={rung:[['Mera rung {S}!','میرا رنگ {U}!','मेरा रं
  caught:[['Oho, pakra gaya!','اوہو، پکڑا گیا!','ओहो, पकड़ा गया!','Oh no, you caught me!']],
  honest:[['Dekha? Sach bola tha!','دیکھا؟ سچ بولا تھا!','देखा? सच बोला था!','See? I told the truth!']]};
 if(LC)LINES.lastcard=[['Last card!','لاسٹ کارڈ!','लास्ट कार्ड!','Last card!'],['Bas ek patta bacha hai!','بس ایک پتا بچا ہے!','बस एक पत्ता बचा है!','Only one card left!']];
-if(BD)Object.assign(LINES,{took:[['Goti maar di!','گوٹی مار دی!','गोटी मार दी!','Got one of yours!'],['Yeh gayi!','یہ گئی!','ये गई!','That one is gone!']],ladder:[['Seerhi mil gayi!','سیڑھی مل گئی!','सीढ़ी मिल गई!','A ladder for me!']],snake:[['Hai! Saanp ne kaat liya!','ہائے! سانپ نے کاٹ لیا!','हाय! साँप ने काट लिया!','Oh no, a snake got me!']],crown:[['Badshah ban gaya!','بادشاہ بن گیا!','बादशाह बन गया!','I made a king!']],six:[['Chhakka!','چھکا!','छक्का!','A six!'],['Phir se chhakka mere paas!','پھر سے باری میری!','फिर से बारी मेरी!','I roll again!']],
+if(BD)Object.assign(LINES,{potted:[['Goti andar!','گوٹی اندر!','गोटी अंदर!','In it goes!'],['Kya nishana hai!','کیا نشانہ ہے!','क्या निशाना है!','What a shot!']],rani:[['Rani meri!','رانی میری!','रानी मेरी!','The queen is mine!']],ouch2:[['Arre, striker chala gaya!','ارے، اسٹرائیکر چلا گیا!','अरे, स्ट्राइकर चला गया!','Oh no, my striker!']],took:[['Goti maar di!','گوٹی مار دی!','गोटी मार दी!','Got one of yours!'],['Yeh gayi!','یہ گئی!','ये गई!','That one is gone!']],ladder:[['Seerhi mil gayi!','سیڑھی مل گئی!','सीढ़ी मिल गई!','A ladder for me!']],snake:[['Hai! Saanp ne kaat liya!','ہائے! سانپ نے کاٹ لیا!','हाय! साँप ने काट लिया!','Oh no, a snake got me!']],crown:[['Badshah ban gaya!','بادشاہ بن گیا!','बादशाह बन गया!','I made a king!']],six:[['Chhakka!','چھکا!','छक्का!','A six!'],['Phir se chhakka mere paas!','پھر سے باری میری!','फिर से बारी मेरी!','I roll again!']],
  hitone:[['Goti maar di!','گوٹی مار دی!','गोटी मार दी!','Sent you home!'],['Wapas jao bhai!','واپس جاؤ بھائی!','वापस जाओ भाई!','Back you go!']],homeone:[['Goti ghar pahunch gayi!','گوٹی گھر پہنچ گئی!','गोटी घर पहुँच गई!','One is home!']],
  chk:[['Sheh! Raja bachao!','شہ! بادشاہ بچاؤ!','शह! राजा बचाओ!','Check! Save your king!']]});
 const SUIT={S:['Hukum','حکم','हुकुम','Spades'],H:['Paan','پان','पान','Hearts'],C:['Chirya','چڑیا','चिड़िया','Clubs'],D:['Eent','اینٹ','ईंट','Diamonds']};
@@ -224,7 +224,7 @@ function talk(){const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands&&!BD||g==
  if(K==='w'){const w=E.who(g,'W'),c=E.who(g,'C'),b=E.who(g,'B');if(g.stage==='guess'&&g.phase==='play'){if(bot(b)){speak(b,'mywaz',pick,true);soon(b,'findchor',2700)}}else if(g.phase==='over'){if(g.right&&bot(w))speak(w,'gotchor',pick,true);else if(!g.right&&bot(c))speak(c,'freechor',pick,true)}return}
  if(K==='e'&&g.last?.seep&&bot(g.last.s))return speak(g.last.s,'seep',pick,true);
  if(g.phase==='over'){const win=K==='h'?-1:[...seats.keys()].find(i=>isBot(i)&&E.side(i,g)===g.won)??-1;if(K==='h'){const l=[...seats.keys()].find(i=>isBot(i)&&i!==g.loser)??-1;if(l>=0)soon(l,'laugh',2700)}else if(win>=0)soon(win,'won',2700);else{const l=seats.findIndex((s,i)=>isBot(i));if(l>=0&&g.won>=0)soon(l,'lost',2700)}return}
- if(BD){const t=W.talk?.(g,p);if(t&&bot(t[0]))speak(t[0],t[1],pick,true);return}
+ if(BD){const t=W.talk?.(g,p);if(t&&bot(t[0])){if(K==='n')soon(t[0],t[1],g.shot.ms+500);else speak(t[0],t[1],pick,true)}return}
  if(RUNG){if(p.phase==='rung'){if(bot(g.caller))speak(g.caller,'rung',pick,true);return}
   if(E.full(g)){if(bot(g.winner)&&(g.took>=0||odd(5)<.3))speak(g.winner,g.took>=0?'take':'sar',pick,g.took>=0);return}
   const x=g.trick.at(-1);if(g.trick.length>1&&x.c[1]===g.rung&&g.trick[0].c[1]!==g.rung&&odd(7)<.6){const b=[1,2,3].map(k=>mod(x.s+k)).find(i=>isBot(i)&&E.side(i)!==E.side(x.s));if(b!=null)speak(b,'cut',pick)}return}
@@ -311,14 +311,15 @@ function handHtml(g,m,dealing){
 /* board games: the board has its own place, redrawn only when it changes, so moves can glide */
 let boardHtml='',vSeen=0,stepping=false;
 const ctx=()=>{const g=game,m=mine();return{m,base:m<0||K==='l'?0:m,my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
-function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');vSeen=k}}
- const show=g||(paintBoard.blank=paintBoard.blank||E.deal({v:0,dealer:N-1,next:N-1},Math.random,N)),h=W.view(show,g?ctx():{m:-1,base:0,my:false,nm,are,fresh:false});if(h!==boardHtml){boardHtml=h;$('board').innerHTML=h}}
+function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&K!=='n'&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');vSeen=k}}
+ const show=g||(paintBoard.blank=paintBoard.blank||E.deal({v:0,dealer:N-1,next:N-1},Math.random,N)),h=W.view(show,g?ctx():{m:-1,base:0,my:false,nm,are,fresh:false});if(h!==boardHtml){boardHtml=h;$('board').innerHTML=h;W.after?.(g)}}
+if(K==='n'){W.hook={sound,done:()=>{boardHtml='';render()}};W.wire(()=>game)}
 
 function render(){
- const m=mine(),base=m<0||K==='l'?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
+ const m=mine(),base=m<0||K==='l'?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(K==='n'&&!lobby)W.see(g);const still=K==='n'&&!lobby&&W.busy(g);/* the pieces are still moving: the result waits */
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase!=='over'&&g.v===g.round&&!BD)dealShow(base);roundSeen=r;watch(base);talk();
   const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0&&!g.more)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
- const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over';
+ const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over'&&!still;
  if(TM&&K!=='r')for(const t of[0,1]){const v=on&&!lobby?K==='e'?g.total[t]:+(g.score[t]||0):0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b>${v}</b><small style="grid-column:1/3;font-weight:500">${CV.head(on&&!lobby?g:null,t)}</small>`}
  if(K==='r')for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><small style="grid-column:1/3;font-weight:500">${+n} sar${+n===1?'':'s'}</small>`}
  tableAd(code,on&&g?.round);if(BD)paintBoard(on,lobby);
@@ -328,7 +329,7 @@ function render(){
   const canSit=!solo()&&isBot(i)&&(lobby||m<0),cards=lobby||BD?0:g.hands[i].length,sc=!lobby&&g.score[side]?K==='h'?`, lost ${+g.score[side]}`:`, won ${+g.score[side]}`:'';
   let sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?TM?`Team ${TEAM[i%2]}`:canSit?'Empty':'Ready':canSit?'Sit here':BD?over&&i===next(g)?'Starts next':W.sub(g,i)+sc:CV?over&&!g.more&&i===next(g)?'Deals next':CV.sub(g,i)+(K==='w'||K==='e'?'':sc):over&&i===next(g)?'Deals next':K==='h'&&g.out.includes(i)?'Safe'+sc:RUNG?`${i===g.caller?'Caller, ':''}${K==='t'?`${g.got[i]} sar${g.got[i]===1?'':'s'}${sc}`:cards+' cards'}`:`${cards} card${cards===1?'':'s'}${sc}`;
   if(i===m&&seats[i].name)sub='You, '+sub.replace(/^[A-Z]/,x=>x.toLowerCase());
-  const turn=!lobby&&!dealing&&!over&&g.turn===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g)),mask=K==='l'?over&&!lobby&&g.big?.includes(i):K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
+  const turn=!lobby&&!dealing&&!over&&(still?g.shot.s:g.turn)===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g)),mask=K==='l'?over&&!lobby&&g.big?.includes(i):K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
   h+=`<${tag} data-i="${i}" class="seat t${side}${turn?' turn':''}${win?' cheer':''}${liar?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x>=25&&x<=75||BD?x===50&&!BD?'side':'down':y<50?'up':'down'}" style="${BD&&x===50?'left:-32px;--tip:50%':x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${liar?`<span class="tag">${liar}</span>`:''}${BD&&!lobby&&W.extra?W.extra(g,i):''}${!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,BD?'right':k===0?'left':y<15?'right':''):''}${(RUNG||K==='m')&&!lobby&&g.rung&&g.caller===i?`<span class="crown" role="img" aria-label="Chose rung">${CROWN}</span>`:''}${mask?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(BD);
  else if(!lobby&&LC){const top=g.heap.at(-1),l=g.last,kk=g.round+':'+g.v;
@@ -361,7 +362,7 @@ function render(){
   if(dealing)st=K==='w'?are(g.dealer,'are','is')+' giving out the slips':tossing>Date.now()?tossing-Date.now()<1800?`${are(g.dealer,'have','has')} the first Jack and ${g.dealer===m?'deal':'deals'}!`:'The first Jack will deal':are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){if(g.toss)note=note||`${are(g.dealer,'got','got')} the first Jack and dealt.`+(my?' Choose from your first five cards.':'');st=my?'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}
   else if(over){const nd=next(g);st=BD?W.end(g,ctx()):CV?CV.end(g):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':K==='r'?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:g.more?'':`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(m>=0)act+='<button class="main" data-do="deal">'+(g.more?'Next round':'Play again')+'</button><button data-do="leave">Leave table</button>'}
-  else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act}
+  else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act;note=note||r.note||''}
   else if(CV){const r=CV.hud(g,m,my);st=r.st;act=r.act||'';note=note||r.note||''}
   else if(LC){const l=g.last,f=x=>`${are(x.s,'forgot','forgot')} to say Last card, ${x.n} card${x.n===1?'':'s'} more! `,L=my?E.legal(g,m):[];if(!my||!g.hands[m].includes(aceUp))aceUp='';
    const did=l.caught?f(l.caught):l.s===m||l.s<0?'':l.k==='pick'?`${nm(l.s)} picked up ${l.n}. `:l.k==='draw'?`${nm(l.s)} took a card. `:l.k==='play'&&l.c[0]==='A'?`${nm(l.s)} chose ${SN[g.suit]}. `:l.k==='pass'?`${nm(l.s)} passed. `:l.k==='say'?`${nm(l.s)} said Last card! `:'';
@@ -391,7 +392,7 @@ function render(){
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-cell]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();
- if(BD&&(d.cell!=null||d.go)){if(m>=0&&g?.phase==='play')W.tap(d.cell??d.go,g,m,wish,()=>{render()});return}
+ if(BD&&(d.cell!=null||d.go)){if(m>=0&&g?.phase==='play'&&mode!=='wait')W.tap(d.cell??d.go,g,m,wish,()=>{render()});return}
  if(d.cv){if(CV&&m>=0&&g?.phase==='play')CV.tap(d.cv,g,m);return}
  if(d.opt){const[k,v]=d.opt.split('-');if(g&&(g.phase==='lobby'||g.phase==='over'))commit({...g,v:g.v+1,opts:{...g.opts,[k]:v==='1'},moved:null,hit:null,shown:null});return}
  if(d.hue){if(d.hue==='no'){hue=false;render()}else goSolo(+d.hue);return}
