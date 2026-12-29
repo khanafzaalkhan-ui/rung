@@ -801,7 +801,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Patta Chor':'پتا چور','Closed Rung':'بند رنگ'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Dakaiti':'ڈکیتی','Closed Rung':'بند رنگ'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};
@@ -1364,7 +1364,7 @@ function oneSeat(code,me,db){
    if(pick===2){d.remove();return false}
    b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
 /* which game a table code is for; the 6 Baaz page does not load the other games */
-function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpo])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Patta Chor',o:'Closed Rung'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
+function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpo])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Dakaiti',o:'Closed Rung'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
 /* the small i button: all the rules of one game, in English or Urdu. key: which game; atTable: also the lines about this table */
 function showRules(name,list,key,idle,atTable){const d=document.createElement('dialog'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button'),sw=document.createElement('div'),L={en:'English',ur:'اردو'};d.className='rulesbox';sw.className='lang';
  const paint=l=>{const ur=l==='ur',R=RULES_UR[key];d.lang=l;d.dir=ur?'rtl':'ltr';h.textContent=ur?R.name+' کے اصول':name+': the rules';b.textContent=ur?'بند کریں':'Close';u.replaceChildren(...(ur?[...R.rules,...(key==='6'?[]:[RULES_UR_IDLE(idle)]),...(atTable?[RULES_UR_PRIVATE]:[])]:list).map(t=>{const x=document.createElement('li');x.textContent=t;return x}));for(const e of sw.children){const on=e.lang===l;e.className=on?'on':'';e.setAttribute('aria-pressed',on)}d.scrollTop=0};
@@ -1506,7 +1506,7 @@ const RULES_UR={
   'سیپ: پورا فرش صاف کرنے پر 50 پوائنٹ زیادہ، بالکل پہلی چال پر 25، اور راؤنڈ کے آخری پتے پر کچھ نہیں۔',
   'آخر میں فرش پر بچے پتے اس طرف کو ملتے ہیں جس نے آخری بار اٹھایا ہو۔',
   'پوائنٹ ہر راؤنڈ میں جمع ہوتے رہتے ہیں۔ جو طرف 100 آگے نکل جائے وہ گیم جیتتی ہے۔ جو طرف ایک راؤنڈ میں 9 سے کم پوائنٹ لے وہ اسی وقت ہار جاتی ہے۔']},
- p:{name:'پتا چور',rules:[
+ p:{name:'ڈکیتی',rules:[
   'انگریزی میں اسے Stealing Bundles کہتے ہیں۔ ہر کھلاڑی اکیلا کھیلتا ہے۔ ہر ایک کو چار پتے ملتے ہیں، چار پتے میز پر کھلے ہوتے ہیں، باقی گڈی میں رہتے ہیں۔',
   'آپ کی باری پر گڈی سے ایک پتا خود آپ کے پاس آ جاتا ہے۔ پھر آپ ایک پتا کھیلتے ہیں۔',
   'آپ کا پتا میز کے کسی پتے جیسا ہو، جیسے دکی اور دکی یا بادشاہ اور بادشاہ، تو اس قسم کے سارے پتے اٹھا کر اپنی ڈھیری پر سیدھے رکھیں۔',
@@ -1812,7 +1812,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='65337d9ea4')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='8ece9d2759')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

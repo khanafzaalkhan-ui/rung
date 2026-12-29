@@ -1,4 +1,4 @@
-/* More card games: Call Break, Mendikot, Satte pe Satta, Seep, Rummy, Patta Chor, and Badshah Wazeer Chor Sipahi.
+/* More card games: Call Break, Mendikot, Satte pe Satta, Seep, Rummy, Dakaiti, and Badshah Wazeer Chor Sipahi.
    Rules first (pure, as in games.js), then how each looks: a view gives the table, the seats' second line, the status line with its buttons, and which cards can be tapped.
    more: the match goes on after this round. */
 const scored=(s,n)=>s.score.length===n?[...s.score]:Array(n).fill(0),bySuit=(a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||V(b)-V(a);
@@ -113,7 +113,7 @@ const Wazeer={side:i=>i,ROUNDS:10,full:()=>false,
  guess(g,i,j){if(g.phase!=='play'||g.stage!=='guess'||g.turn!==i||!'SC'.includes(g.hands[j]?.[0]||'-'))return null;const right=g.hands[j][0]==='C',x={...g,v:g.v+1,phase:'over',guess:j,right,next:(g.dealer+1)%4};x.plus=g.hands.map(([r])=>r==='W'?right?800:0:r==='C'?right?0:800:ROLE[r][2]);x.total=g.total.map((t,k)=>t+x.plus[k]);
   const m=Math.max(...x.total),L=[0,1,2,3].filter(k=>x.total[k]===m);x.more=g.hand<Wazeer.ROUNDS||L.length>1;if(!x.more){x.won=L[0];x.score=[...g.score];x.score[x.won]++}return x},
  bot(g){const i=g.turn;if(g.stage==='call')return Wazeer.call(g,i);const L=[0,1,2,3].filter(j=>'SC'.includes(g.hands[j][0]));return Wazeer.guess(g,i,L[dice(g,1)<.5?0:1])}};
-/* ---- Patta Chor (Stealing Bundles): everyone alone; pick up cards of the same kind from the table, or steal them from the top of another player's pile ---- */
+/* ---- Dakaiti (Stealing Bundles): everyone alone; pick up cards of the same kind from the table, or steal them from the top of another player's pile ---- */
 const PCV=c=>c[0]==='A'?20:'TJQK'.includes(c[0])?10:5,PC=L=>L.reduce((a,c)=>a+PCV(c),0);
 /* the cards of one kind that lie on top of a pile */
 const topRun=L=>{let k=L.length;while(k&&L[k-1][0]===L.at(-1)[0])k--;return L.slice(k)};

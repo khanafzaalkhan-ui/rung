@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='65337d9ea4')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='8ece9d2759')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -253,7 +253,7 @@ const cvB=(k,t,c='')=>`<button ${c?`class="${c}"`:''} data-cv="${k}">${t}</butto
 /* a small score sheet in the middle of the table. rows: [seat, cells...] */
 const sheet=(head,rows,top)=>`<div class="sheet"><table><tr><th></th>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(([n,...c],i)=>`<tr class="${i===top?'top':''}"><td>${esc(n)}</td>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const teamOf=s=>TM?`Team ${TEAM[s]}`:nm(s),trickHud=(g,m,my,extra)=>{const E1=E,t=E1.full(g)?[]:g.trick,led=t[0]?.c[1],has=my&&led&&g.hands[m].some(c=>c[1]===led);return my?(E1.full(g)&&g.winner===m?'You won the sar. ':'')+(extra||(led?has?`Follow ${SN[led]}.`:`You have no ${SN[led]}, so play any card.`:'Lead any card.')):E1.full(g)?`${are(g.winner,'won','won')} the sar`:`Waiting for ${nm(g.turn)}`};
-/* where each player's own pile lies in Patta Chor */
+/* where each player's own pile lies in Dakaiti */
 const PP={2:[[50,79,0],[50,20,0]],3:[[50,79,0],[82,32,50],[18,32,50]],4:[[50,79,0],[81,48,50],[50,20,0],[19,48,50]],5:[[50,79,0],[81,66,-50],[74,21,50],[26,21,50],[19,66,-50]],6:[[50,79,0],[81,70,-50],[81,27,50],[50,20,0],[19,27,50],[19,70,-50]]}[N];
 const VIEWS={
  p:{total:0,sub:(g,i)=>`${PC(g.piles[i])} points`,
