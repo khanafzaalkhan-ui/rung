@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ed0bdcccf3')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9437be76f7')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -69,6 +69,7 @@ async function commit(x){
  busy=false;render()}
 /* the name comes from the account; it is asked for here only if there is none */
 const named=!!$('name').value.trim();
+const looks=tableDesign({code,db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
 const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k)});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 const deal=()=>commit(E.deal(game,Math.random,N));
@@ -434,7 +435,7 @@ function render(){
  if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${TM?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
- paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();if(want&&!busy)setTimeout(push,350);drive()}
+ paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();if(want&&!busy)setTimeout(push,350);drive()}
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-cell]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();if(d.here){if(d.here==='ask')askHere();else if(d.here==='take'&&Here.ask>=0){Here.take();sound('play');render()}else if(d.here==='pass'){Here.passed=g.v;render()}return}

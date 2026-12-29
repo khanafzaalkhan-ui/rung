@@ -135,6 +135,7 @@ A game code has 6 letters and numbers, like K7M2PQ.|گیم کوڈ میں 6 حر�
 Looking for the table|میز ڈھونڈ رہے ہیں
 Table found.|میز مل گئی۔
 Opening it.|کھول رہے ہیں۔
+No connection. Try again.|انٹرنیٹ نہیں ہے۔ دوبارہ کوشش کریں۔
 No connection.|انٹرنیٹ نہیں ہے۔
 Check your internet and try again.|انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔
 No table has this code.|اس کوڈ کی کوئی میز نہیں۔
@@ -435,6 +436,25 @@ Offer my last card to {n}|اپنا آخری پتا {n} کو دیں
 {n} took your last card.|{n} نے آپ کا آخری پتا لے لیا۔
 {n} refused your last card.|{n} نے آپ کا آخری پتا لینے سے منع کیا۔
 Together on this phone|اسی فون پر مل کر
+Change table design|میز کا ڈیزائن بدلیں
+Change table and card design|میز اور پتوں کا ڈیزائن بدلیں
+Card design|پتوں کا ڈیزائن
+Classic|سادہ
+Golden|سنہری
+Garden|پھولوں والے
+Blue tile|نیلی ٹائل
+Old paper|پرانا کاغذ
+Table design|میز کا ڈیزائن
+Tap a design.|کسی ڈیزائن پر ٹیپ کریں۔
+Tap a design. It changes for everyone at the table.|کسی ڈیزائن پر ٹیپ کریں۔ یہ میز پر سب کے لیے بدل جائے گا۔
+Brown wood|بھوری لکڑی
+Green felt|سبز کپڑا
+Royal blue|شاہی نیلا
+White marble|سفید سنگ مرمر
+Truck art|ٹرک آرٹ
+Ajrak|اجرک
+Multani tiles|ملتانی ٹائلیں
+Red carpet|سرخ قالین
 Play together on this phone|اسی فون پر مل کر کھیلیں
 Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔
 In card games each player sees only their own cards.|تاش کی گیمز میں ہر کھلاڑی صرف اپنے پتے دیکھتا ہے۔
