@@ -69,7 +69,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='2f3a694b52')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='bbb46b911e')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
