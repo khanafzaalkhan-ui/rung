@@ -581,7 +581,7 @@ return{again:e=>{if(now==='ur'&&e)each(e,text,attr)},get ur(){return now==='ur'}
 <script>{const c=location.hash.slice(1);if(/^z[rthbklxc][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
 <meta name="description" content="Online Baithak: play 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe with friends, with voice chat.">
 <meta property="og:title" content="Online Baithak"><meta property="og:description" content="Come and sit with us! 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe, with voice chat.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rakkas&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:dark;--bg:#74141f;--deep:#560d17;--table:#1c2b63;--ink:#fff6e8;--soft:#f0cfc4;--gold:#ffc94d;--aqua:#7fe0d6;--red:#c2182b;--black:#1b1b24}
 *{box-sizing:border-box;min-width:0}
@@ -730,7 +730,7 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 .rulesbox :lang(ur){font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}.rulesbox:lang(ur) ul{padding:0 20px 0 0;line-height:2.25;font-size:16px;gap:6px}.rulesbox:lang(ur) h2{line-height:2;margin-bottom:4px;font-weight:700}.rulesbox:lang(ur) .main{line-height:1.7}.rulesbox [lang=en]{font-family:Hind,system-ui,sans-serif}
 .crown{position:absolute;left:-5px;top:-19px;width:34px;height:26px;rotate:-14deg;z-index:2;filter:drop-shadow(0 1px 1px #0007);pointer-events:none}.crown svg{display:block;width:100%;height:100%;overflow:visible}.crown.high{left:-8px;top:-41px;rotate:-6deg}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
-.langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
+.langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
 html:lang(ur){--nas:Hind,'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Naskh Arabic',system-ui,sans-serif;--nsk:Hind,'Noto Naskh Arabic',system-ui,sans-serif}
 html:lang(ur) body{font-family:var(--nas);line-height:1.95}
@@ -1358,7 +1358,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b3e829dbce')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='391528db41')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
