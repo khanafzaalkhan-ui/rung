@@ -83,6 +83,10 @@ The deck is finished. Play the cards you have left.|گڈی ختم۔ اپنے ب�
 The deck is finished.|گڈی ختم۔
 Play the cards you have left.|اپنے بچے ہوئے پتے کھیلیں۔
 Pick up with a marked card.|نشان والے پتے سے اٹھائیں۔
+{n} goes on.|{n} کی باری جاری ہے۔
+Go on!|جاری رکھیں!
+Pick up again with a marked card.|نشان والے پتے سے پھر اٹھائیں۔
+Nothing more matches.|اب کچھ نہیں ملتا۔
 Nothing matches.|کچھ نہیں ملتا۔
 Put one card on the table.|ایک پتا میز پر رکھیں۔
 Strike the pieces into the pockets|گوٹیاں پاکٹ میں ڈالیں

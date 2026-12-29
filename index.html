@@ -87,6 +87,10 @@ The deck is finished. Play the cards you have left.|گڈی ختم۔ اپنے ب�
 The deck is finished.|گڈی ختم۔
 Play the cards you have left.|اپنے بچے ہوئے پتے کھیلیں۔
 Pick up with a marked card.|نشان والے پتے سے اٹھائیں۔
+{n} goes on.|{n} کی باری جاری ہے۔
+Go on!|جاری رکھیں!
+Pick up again with a marked card.|نشان والے پتے سے پھر اٹھائیں۔
+Nothing more matches.|اب کچھ نہیں ملتا۔
 Nothing matches.|کچھ نہیں ملتا۔
 Put one card on the table.|ایک پتا میز پر رکھیں۔
 Strike the pieces into the pockets|گوٹیاں پاکٹ میں ڈالیں
@@ -1386,7 +1390,8 @@ const RULES_UR={
   'آپ کا پتا میز کے کسی پتے جیسا ہو، جیسے دکی اور دکی یا بادشاہ اور بادشاہ، تو اس قسم کے سارے پتے اٹھا کر اپنی ڈھیری پر سیدھے رکھیں۔',
   'آپ چوری بھی کر سکتے ہیں۔ آپ کا پتا کسی اور کی ڈھیری کے اوپر والے پتے جیسا ہو تو اوپر سے اس قسم کے سارے پتے آپ کے۔ نیچے والے پتے اسی کے پاس رہتے ہیں۔',
   'آپ کا پتا اپنی ڈھیری کے اوپر والے پتے جیسا ہو تو وہاں رکھ سکتے ہیں۔',
-  'پتا ملتا ہو تو ملانا ضروری ہے۔ کچھ نہ ملے تو اپنی مرضی کا ایک پتا میز پر کھلا رکھیں۔',
+  'اٹھانے یا چرانے کے بعد گڈی سے ایک نیا پتا ملتا ہے اور باری جاری رہتی ہے۔ جب تک کچھ ملتا رہے، آپ اٹھاتے رہیں۔',
+  'جب کچھ نہ ملے تو اپنی مرضی کا ایک پتا میز پر کھلا رکھیں۔ پھر اگلا کھلاڑی کھیلتا ہے۔ پتا ملتا ہو تو ملانا ضروری ہے۔',
   'گڈی ختم ہو جائے تو سب اپنے بچے ہوئے پتے کھیلتے ہیں۔ آخر میں میز پر بچے پتے کسی کے نہیں۔',
   'پوائنٹ: 2 سے 9 تک ہر پتا 5، دہلا، غلام، بیگم اور بادشاہ 10، اور اکا 20۔ جس کے پوائنٹ زیادہ، وہ جیتا۔']},
  q:{name:'ستے پہ ستا',rules:[
@@ -1668,7 +1673,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='1cf448a0d0')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fd5eac9df8')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

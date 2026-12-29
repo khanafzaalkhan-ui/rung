@@ -126,8 +126,10 @@ const Patta={side:i=>i,full:()=>false,
  play(g,i,c){if(g.phase!=='play'||g.turn!==i||!Patta.legal(g,i).includes(c))return null;const w=Patta.gets(g,c),x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):[...h]),floor:[...g.floor],piles:g.piles.map(l=>[...l]),stock:[...g.stock],drew:'',turn:(i+1)%g.n};
   if(w.floor.length||w.from.length){const got=[],from=w.from.filter(j=>j!==i);for(const j of from){const r=topRun(x.piles[j]);x.piles[j].splice(-r.length);got.push(...r)}const stolen=got.length;x.floor=without(x.floor,w.floor);x.piles[i].push(...got,...w.floor,c);x.last={s:i,k:'take',c,n:got.length+w.floor.length,stolen,from}}
   else{x.floor.push(c);x.last={s:i,k:'down',c}}
+  /* whoever picks something up takes a new card from the deck and goes on; the turn ends with a card put on the table. Without a deck, players with no cards left are passed over */
+  if(x.last.k==='take')x.turn=i;for(let k=0;k<g.n&&!x.stock.length&&!x.hands[x.turn].length;k++)x.turn=(x.turn+1)%g.n;
   if(x.stock.length){x.drew=x.stock.pop();x.hands[x.turn].push(x.drew)}else if(x.hands.every(h=>!h.length)){x.phase='over';x.plus=x.piles.map(PC);const m=Math.max(...x.plus),L=x.plus.map((p,j)=>p===m?j:-1).filter(j=>j>=0);x.won=L.length===1?L[0]:-1;if(x.won>=0){x.score=[...x.score];x.score[x.won]++}x.next=(g.dealer+1)%g.n}return x},
  bot(g){const i=g.turn,h=g.hands[i],L=Patta.legal(g,i),seen=[...g.floor,...g.piles.flat(),...h],out=c=>4-seen.filter(d=>d[0]===c[0]).length,can=Patta.fits(g,L[0]);let best=L[0],top=-1e9;L.forEach((c,q)=>{let v=dice(g,q)*2;
-   if(can){const x=Patta.play(g,i,c),run=topRun(x.piles[i]);v+=PC(x.piles[i])-PC(g.piles[i])+(x.last.stolen?PC(topRun(g.piles[x.last.from[0]]))*.5:0)-out(c)*PC(run)*.13}
+   if(can){const x=Patta.play(g,i,c),run=topRun(x.piles[i]);v+=PC(x.piles[i])-PC(g.piles[i])+(x.last.stolen?PC(topRun(g.piles[x.last.from[0]]))*.5:0)+out(c)*PC(run)*(L.some(d=>d[0]!==c[0])?.13:-.13)/* what can be stolen back goes under the next one */}
    else v-=out(c)*(PCV(c)*.5+2)+PCV(c)*.35-(h.filter(d=>d[0]===c[0]).length>1?4:0);if(v>top){top=v;best=c}});return Patta.play(g,i,best)}};
 const CARD_E={p:Patta,a:CallBreak,m:Mendikot,q:Satta,e:Seep,u:Rummy,w:Wazeer};
