@@ -552,6 +552,9 @@ You collect {d} sar|آپ نے {d} سر اٹھایا
 Last sar: the winner collects {d}.|آخری سر: جیتنے والا {d} سر اٹھائے گا۔
 Win two sars in a row to collect, from sar {d}.|سر نمبر {d} سے، لگاتار دو سر جیت کر اٹھا سکتے ہیں۔
 Win two sars in a row to collect.|لگاتار دو سر جیتیں تو سر اٹھا سکتے ہیں۔
+Win this sar too, without an Ace or a rung card, and you collect {d}.|یہ سر بھی اِکّے یا رنگ کے بغیر جیتیں تو {d} سر آپ کے۔
+If {n} wins this sar too, without an Ace or a rung card, they collect {d}.|اگر {n} یہ سر بھی اِکّے یا رنگ کے بغیر جیت گئے تو {d} سر ان کے۔
+Like Rung, but a rung card cannot pick up the sars|رنگ جیسا، مگر رنگ کے پتے سے سر نہیں اٹھتے
 Win this sar too, without an Ace, and you collect {d}.|یہ سر بھی اِکّے کے بغیر جیتیں تو {d} سر آپ کے۔
 If {n} wins this sar too, without an Ace, they collect {d}.|اگر {n} یہ سر بھی اِکّے کے بغیر جیت گئے تو {d} سر ان کے۔
 Your Ace counts as a two now.|اب آپ کا اِکّا دُکّی کے برابر ہے۔
@@ -801,7 +804,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Dakaiti':'ڈکیتی','Closed Rung':'بند رنگ'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Dakaiti':'ڈکیتی','Closed Rung':'بند رنگ',"Dr's Rung":'ڈاکٹر کا رنگ'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};
@@ -850,7 +853,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-lang]');
 return{again:e=>{if(now==='ur'&&e)each(e,text,attr)},get ur(){return now==='ur'},add,say,set,game:g=>now==='ur'?GM[g]||g:g,/* the English of a line, whatever it shows now */en:e=>[...e.childNodes].map(n=>was.get(n)?.en??n.textContent).join('')}})();
 </script>
 <link rel="icon" href="icon.png?3"><meta property="og:image" content="https://khanafzaalkhan-ui.github.io/rung/icon.png?3">
-<script>{const c=location.hash.slice(1);if(/^z[rthbklxcsfdgamqeuwnpo][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
+<script>{const c=location.hash.slice(1);if(/^z[rthbklxcsfdgamqeuwnpov][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
 <meta name="description" content="Online Baithak: play 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe with friends, with voice chat.">
 <meta property="og:title" content="Online Baithak"><meta property="og:description" content="Come and sit with us! 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe, with voice chat.">
 <link rel="stylesheet" href="fonts.css">
@@ -1364,7 +1367,7 @@ function oneSeat(code,me,db){
    if(pick===2){d.remove();return false}
    b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
 /* which game a table code is for; the 6 Baaz page does not load the other games */
-function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpo])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Dakaiti',o:'Closed Rung'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
+function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpov])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Dakaiti',o:'Closed Rung',v:'Dr\'s Rung'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
 /* the small i button: all the rules of one game, in English or Urdu. key: which game; atTable: also the lines about this table */
 function showRules(name,list,key,idle,atTable){const d=document.createElement('dialog'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button'),sw=document.createElement('div'),L={en:'English',ur:'اردو'};d.className='rulesbox';sw.className='lang';
  const paint=l=>{const ur=l==='ur',R=RULES_UR[key];d.lang=l;d.dir=ur?'rtl':'ltr';h.textContent=ur?R.name+' کے اصول':name+': the rules';b.textContent=ur?'بند کریں':'Close';u.replaceChildren(...(ur?[...R.rules,...(key==='6'?[]:[RULES_UR_IDLE(idle)]),...(atTable?[RULES_UR_PRIVATE]:[])]:list).map(t=>{const x=document.createElement('li');x.textContent=t;return x}));for(const e of sw.children){const on=e.lang===l;e.className=on?'on':'';e.setAttribute('aria-pressed',on)}d.scrollTop=0};
@@ -1427,6 +1430,17 @@ const RULES_UR={
   'سر اٹھانے کے لیے ایک ہی کھلاڑی کو رنگ کھلنے کے بعد لگاتار دو سر جیتنے ہوتے ہیں، دوسرا اِکّے کے بغیر۔ اِکّے سے سینئر ہوں تو دوسرا اِکّا دُکّی کے برابر ہے۔',
   'کوئی نہ کہے تو بند پتا تب کھلتا ہے جب چننے والے کے پاس وہی آخری پتا رہ جائے۔ آخری سر جیتنے والا باقی سب اٹھا لیتا ہے۔',
   'پورے 13 سر کھیلے جاتے ہیں۔ جس ٹیم کے سر زیادہ ہوں وہ راؤنڈ جیتتی ہے۔ جس ٹیم نے رنگ نہیں چنا وہ پورے 13 لے جائے تو جی سی۔',
+  'بانٹنے والا رنگ گیم کی طرح طے ہوتا ہے۔']},
+ v:{name:'ڈاکٹر کا رنگ',rules:[
+  'سب کچھ رنگ گیم کی طرح ہے، بس ایک فرق ہے: رنگ کے پتے سے سر نہیں اٹھائے جا سکتے۔',
+  'چار کھلاڑی، دو ٹیمیں، ساتھی آمنے سامنے۔ ہر ایک کو 13 پتے ملتے ہیں۔ بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتے دیکھ کر رنگ بولتا ہے، پھر پہلا پتا چلتا ہے۔',
+  'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔',
+  'آپ رنگ کے پتے سے سر جیت سکتے ہیں اور اس سے سینئر ہو سکتے ہیں۔',
+  'سر بیچ میں جمع ہوتے رہتے ہیں۔ انہیں اٹھانے کے لیے ایک ہی کھلاڑی کو لگاتار دو سر جیتنے ہوتے ہیں، پانچویں سر سے۔ دوسرا سر ایسے پتے سے جیتنا ہے جو نہ رنگ ہو اور نہ اِکّا۔',
+  'اگر لگاتار دوسرا سر رنگ یا اِکّے سے جیتا ہو تو سر میز پر رہتے ہیں۔ آپ سینئر رہتے ہیں، اور اگلا سر کسی اور پتے سے جیت کر انہیں اٹھا سکتے ہیں۔',
+  'اِکّے پر اِکّا: اگر آپ اِکّے سے سینئر ہیں اور سر اٹھانے کے وقت پھر اِکّا چلیں تو وہ اِکّا دُکّی کے برابر ہے۔',
+  'ایک بار اٹھانے کے بعد پھر سے لگاتار دو سر جیتنے ہوں گے۔ آخری سر جیتنے والا باقی سب اٹھا لیتا ہے، کسی بھی پتے سے، چاہے رنگ ہو یا اِکّا۔',
+  'پورے 13 سر کھیلے جاتے ہیں۔ جس ٹیم کے سر زیادہ ہوں وہ راؤنڈ جیتتی ہے۔ جس ٹیم نے رنگ نہیں بولا وہ پورے 13 لے جائے تو جی سی۔',
   'بانٹنے والا رنگ گیم کی طرح طے ہوتا ہے۔']},
  t:{name:'رنگ (تین کھلاڑی)',rules:[
   'تین کھلاڑی، ہر کوئی اکیلا۔ ایک دُکّی نکال دی جاتی ہے، اس لیے ہر ایک کو 17 پتے ملتے ہیں۔',
@@ -1638,11 +1652,11 @@ const TEASE={cry:[['Rona nahin!','No crying!'],['Agli baar sahi!','Better luck n
 const teaseOf=(g,k=0)=>TEASE.cry[(g.round+g.v+k)%TEASE.cry.length];
 /* the end of a round: who wears the crown, who gets teased and how. n: players */
 function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[],lose=[],face='😭',line=pick,on=-1;
- if(key==='6'||key==='r'||key==='o'){if(!(g.won>=0))return{win,lose,face,line,on};win=all.filter(i=>i%2===g.won);lose=all.filter(i=>i%2!==g.won);const L=1-g.won,got=(key==='6'?g.sars:g.got)[L],need=key==='6'?g.need[L]:7;on=lose.includes(g.caller)?g.caller:lose[0];
+ if(key==='6'||key==='r'||key==='o'||key==='v'){if(!(g.won>=0))return{win,lose,face,line,on};win=all.filter(i=>i%2===g.won);lose=all.filter(i=>i%2!==g.won);const L=1-g.won,got=(key==='6'?g.sars:g.got)[L],need=key==='6'?g.need[L]:7;on=lose.includes(g.caller)?g.caller:lose[0];
   if(key==='6'&&g.rejected){face='🐔';line=['Double se dar gaye!','Scared of the double!'];on=g.caller}
   else if(key==='6'&&g.bitalTo>=0){face='😂';line=null}
   else if(key==='6'&&g.caller%2===L&&g.need[L]===7){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
-  else if((key==='r'||key==='o')&&g.gc>=0){face='🐔';line=['GC! Ek sar bhi nahin!','GC! Not even one sar!']}
+  else if((key==='r'||key==='o'||key==='v')&&g.gc>=0){face='🐔';line=['GC! Ek sar bhi nahin!','GC! Not even one sar!']}
   else if(!got){face='🐔';line=['Kot! Ek sar bhi nahin!','Not even one sar!']}
   else if(need-got===1){line=TEASE.near}
   else if(on===g.caller){face='🤡';line=['Apne hi rung mein haar!','Lost with your own rung!']}}
@@ -1791,7 +1805,7 @@ const SP=[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]],CP=[[50,72],[67,60],[6
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const me=load('rung-id')||'p'+Math.random().toString(36).slice(2,12);save('rung-id',me);$('name').value=load('rung-name')||'';
 
-let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthbklxcsfdgamqeuwnpo][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null,one=null;
+let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthbklxcsfdgamqeuwnpov][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null,one=null;
 addEventListener('hashchange',()=>location.reload());
 const link=location.href.split('#')[0]+'#'+code;
 const invite=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent((LANG.ur?'آؤ، آن لائن بیٹھک پر ہمارے ساتھ چھ باز کھیلو: ':'Come and play 6 Baaz with us on Online Baithak: ')+link+pinText());invite();addEventListener('pin',invite);addEventListener('langchange',()=>{invite();bubble=null;render()});
@@ -1812,7 +1826,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='8ece9d2759')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='4d42edb101')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
