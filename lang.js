@@ -413,9 +413,17 @@ You lose the turn.|آپ کی باری گئی۔
 A six!|چھکا!
 You are now the helping hand for {n}.|اب آپ {n} کے مددگار ہیں۔
 {n} is now the helping hand for {n2}.|اب {n} {n2} کے مددگار ہیں۔
-{n} rolled {d} and {d2}, no move.|{n} کے {d} اور {d2} آئے، کوئی چال نہیں۔
+{n} rolled {m}, no move.|{n} کے {m} آئے، کوئی چال نہیں۔
 {n} rolled {d}, no move.|{n} کا {d} آیا، کوئی چال نہیں۔
-{n} rolled {d} and {d2}|{n} کے {d} اور {d2} آئے
+{n} rolled {m}|{n} کے {m} آئے
+{n} rolled {m}.|{n} کے {m} آئے۔
+Two sixes!|دو چھکے!
+Four sixes!|چار چھکے!
+Six sixes!|چھ چھکے!
+Eight sixes!|آٹھ چھکے!
+{d} sixes!|{d} چھکے!
+Roll again, then use all the numbers.|دوبارہ پھینکیں، پھر سارے نمبر چلیں۔
+Tap another dice to use it first.|کوئی اور دانہ پہلے چلنا ہو تو اسے دبائیں۔
 {n} rolled {d}|{n} کا {d} آیا
 Kill a piece to open your lane.|اپنی لائن کھولنے کے لیے ایک گوٹی ماریں۔
 You sent one back!|آپ نے ایک گوٹی واپس بھیج دی!
@@ -522,7 +530,7 @@ const kind=(s,many)=>{s=s.toLowerCase();if(RK[s])return RK[s][many?1:0];const b=
 /* a player's own name stays as it is, kept apart so that it does not upset the order of the words */
 const who=s=>/^you$/i.test(s)?'آپ':/^Bot \d$/.test(s)?'بوٹ '+s[4]:/^Player( \d)?$/.test(s)?'کھلاڑی'+s.slice(6):'\u2068'+s+'\u2069';
 const MEN={pawn:'پیادہ',knight:'گھوڑا',bishop:'فیلہ',rook:'رخ',queen:'وزیر',king:'بادشاہ'};
-const TYPE={q:['[a-h][1-8]',x=>x],p:[Object.keys(MEN).join('|'),x=>MEN[x]],n:['.{1,16}?',who],d:['\\d+',x=>x],s:['spades|hearts|clubs|diamonds',x=>SU[x]],t:['Gold|Blue',x=>TM[x]],g:[Object.keys(GM).join('|'),x=>GM[x]],x:['.{1,120}?',x=>'\u2068'+x+'\u2069'],
+const TYPE={m:['\\d(?:, \\d)* and \\d',x=>x.replaceAll(', ','، ').replace(' and ',' اور ')],q:['[a-h][1-8]',x=>x],p:[Object.keys(MEN).join('|'),x=>MEN[x]],n:['.{1,16}?',who],d:['\\d+',x=>x],s:['spades|hearts|clubs|diamonds',x=>SU[x]],t:['Gold|Blue',x=>TM[x]],g:[Object.keys(GM).join('|'),x=>GM[x]],x:['.{1,120}?',x=>'\u2068'+x+'\u2069'],
  l:['.{1,60}?',x=>x.split(/, | and /).map(who).join('، ')],k:[rk,x=>kind(x,/s$/i.test(x))],r:['(?:No|One|Two|Three|Four) '+rk,x=>{const[a,b]=x.split(' ');return CN[a][0]+' '+kind(b,CN[a][1])}],c:['(?:10|[2-9]|Jack|Queen|King|Ace) of (?:spades|hearts|clubs|diamonds)',x=>{const[a,,b]=x.split(' ');const k=kind(a),f=/ی$|بیگم/.test(k);return SU[b]+(f?' کی ':' کا ')+k}]};
 const exact=new Map(Object.entries(GM)),forms=[],q=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
 const add=(en,ur)=>{if(!en||!ur)return;if(!/\{\w\d?\}/.test(en)){exact.set(en,ur);memo.clear();return}const keys=[];let re='';for(const p of en.split(/(\{\w\d?\})/)){const m=/^\{((\w)\d?)\}$/.exec(p);if(m){keys.push([m[1],m[2]]);re+='('+TYPE[m[2]][0]+')'}else re+=q(p)}
