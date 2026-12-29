@@ -1,4 +1,4 @@
-/* More card games: Call Break, Mendikot, Satte pe Satta, Seep, Rummy, and Badshah Wazeer Chor Sipahi.
+/* More card games: Call Break, Mendikot, Satte pe Satta, Seep, Rummy, Patta Chor, and Badshah Wazeer Chor Sipahi.
    Rules first (pure, as in games.js), then how each looks: a view gives the table, the seats' second line, the status line with its buttons, and which cards can be tapped.
    more: the match goes on after this round. */
 const scored=(s,n)=>s.score.length===n?[...s.score]:Array(n).fill(0),bySuit=(a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||V(b)-V(a);
@@ -113,4 +113,21 @@ const Wazeer={side:i=>i,ROUNDS:10,full:()=>false,
  guess(g,i,j){if(g.phase!=='play'||g.stage!=='guess'||g.turn!==i||!'SC'.includes(g.hands[j]?.[0]||'-'))return null;const right=g.hands[j][0]==='C',x={...g,v:g.v+1,phase:'over',guess:j,right,next:(g.dealer+1)%4};x.plus=g.hands.map(([r])=>r==='W'?right?800:0:r==='C'?right?0:800:ROLE[r][2]);x.total=g.total.map((t,k)=>t+x.plus[k]);
   const m=Math.max(...x.total),L=[0,1,2,3].filter(k=>x.total[k]===m);x.more=g.hand<Wazeer.ROUNDS||L.length>1;if(!x.more){x.won=L[0];x.score=[...g.score];x.score[x.won]++}return x},
  bot(g){const i=g.turn;if(g.stage==='call')return Wazeer.call(g,i);const L=[0,1,2,3].filter(j=>'SC'.includes(g.hands[j][0]));return Wazeer.guess(g,i,L[dice(g,1)<.5?0:1])}};
-const CARD_E={a:CallBreak,m:Mendikot,q:Satta,e:Seep,u:Rummy,w:Wazeer};
+/* ---- Patta Chor (Stealing Bundles): everyone alone; pick up cards of the same kind from the table, or steal them from the top of another player's pile ---- */
+const PCV=c=>c[0]==='A'?20:'TJQK'.includes(c[0])?10:5,PC=L=>L.reduce((a,c)=>a+PCV(c),0);
+/* the cards of one kind that lie on top of a pile */
+const topRun=L=>{let k=L.length;while(k&&L[k-1][0]===L.at(-1)[0])k--;return L.slice(k)};
+const Patta={side:i=>i,full:()=>false,
+ deal(p,rnd=Math.random,n){const s=start(p,n,rnd),{hands,rest}=dealt(n,4,rnd),turn=(s.dealer+1)%n;const floor=rest.splice(0,4),c=rest.pop();hands[turn].push(c);return{...s,score:scored(s,n),phase:'play',hands,floor,stock:rest,piles:Array.from({length:n},()=>[]),drew:c,last:null,plus:null,turn,won:-1}},
+ /* what card c would pick up: from the table, and from whom */
+ gets:(g,c)=>({floor:g.floor.filter(d=>d[0]===c[0]),from:g.piles.map((L,j)=>L.length&&L.at(-1)[0]===c[0]?j:-1).filter(j=>j>=0)}),
+ fits(g,c){const w=Patta.gets(g,c);return w.floor.length+w.from.length>0},
+ legal(g,i){const h=g.hands[i],f=h.filter(c=>Patta.fits(g,c));return f.length?f:h},
+ play(g,i,c){if(g.phase!=='play'||g.turn!==i||!Patta.legal(g,i).includes(c))return null;const w=Patta.gets(g,c),x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):[...h]),floor:[...g.floor],piles:g.piles.map(l=>[...l]),stock:[...g.stock],drew:'',turn:(i+1)%g.n};
+  if(w.floor.length||w.from.length){const got=[],from=w.from.filter(j=>j!==i);for(const j of from){const r=topRun(x.piles[j]);x.piles[j].splice(-r.length);got.push(...r)}const stolen=got.length;x.floor=without(x.floor,w.floor);x.piles[i].push(...got,...w.floor,c);x.last={s:i,k:'take',c,n:got.length+w.floor.length,stolen,from}}
+  else{x.floor.push(c);x.last={s:i,k:'down',c}}
+  if(x.stock.length){x.drew=x.stock.pop();x.hands[x.turn].push(x.drew)}else if(x.hands.every(h=>!h.length)){x.phase='over';x.plus=x.piles.map(PC);const m=Math.max(...x.plus),L=x.plus.map((p,j)=>p===m?j:-1).filter(j=>j>=0);x.won=L.length===1?L[0]:-1;if(x.won>=0){x.score=[...x.score];x.score[x.won]++}x.next=(g.dealer+1)%g.n}return x},
+ bot(g){const i=g.turn,h=g.hands[i],L=Patta.legal(g,i),seen=[...g.floor,...g.piles.flat(),...h],out=c=>4-seen.filter(d=>d[0]===c[0]).length,can=Patta.fits(g,L[0]);let best=L[0],top=-1e9;L.forEach((c,q)=>{let v=dice(g,q)*2;
+   if(can){const x=Patta.play(g,i,c),run=topRun(x.piles[i]);v+=PC(x.piles[i])-PC(g.piles[i])+(x.last.stolen?PC(topRun(g.piles[x.last.from[0]]))*.5:0)-out(c)*PC(run)*.13}
+   else v-=out(c)*(PCV(c)*.5+2)+PCV(c)*.35-(h.filter(d=>d[0]===c[0]).length>1?4:0);if(v>top){top=v;best=c}});return Patta.play(g,i,best)}};
+const CARD_E={p:Patta,a:CallBreak,m:Mendikot,q:Satta,e:Seep,u:Rummy,w:Wazeer};

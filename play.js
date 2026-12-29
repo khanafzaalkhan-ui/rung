@@ -10,7 +10,7 @@ const me=load('rung-id')||'p'+Math.random().toString(36).slice(2,12);save('rung-
 const code=location.hash.slice(1),T=tableOf(code);
 if(!T||T.key==='6'){location.replace(T?'index.html#'+code:'home.html');throw new Error('Opening the right page')}
 addEventListener('hashchange',()=>location.reload());rememberTable(code);
-const K=T.key,BD=!!T.board,N=T.n,E=BD?BOARD_E[K]:T.E||CARD_E[K],W=BD?BOARD_V[K]:null,CG=!!CARD_E[K],TRK=K==='a'||K==='m',TM=K==='r'||K==='m'||K==='e'&&T.n===4,RUNG=K==='r'||K==='t',mod=n=>((n%N)+N)%N,TOTAL=K==='t'?51:K==='k'?14:K==='w'?4:K==='u'?N*E.each(N):K==='e'?N*12+4:52,LC=K==='k';let aceUp='';
+const K=T.key,BD=!!T.board,N=T.n,E=BD?BOARD_E[K]:T.E||CARD_E[K],W=BD?BOARD_V[K]:null,CG=!!CARD_E[K],TRK=K==='a'||K==='m',TM=K==='r'||K==='m'||K==='e'&&T.n===4,RUNG=K==='r'||K==='t',mod=n=>((n%N)+N)%N,TOTAL=K==='t'?51:K==='k'?14:K==='w'?4:K==='u'?N*E.each(N):K==='p'?N*4+1:K==='e'?N*12+4:52,LC=K==='k';let aceUp='';
 if(BD)document.body.classList.add('bd');if(BD&&N>4)document.body.classList.add('many');if(T.name.length>20)document.body.classList.add('longn');if(BD&&T.name.length>8)document.body.classList.add('longt');document.title=T.name+', Online Baithak';$('title').textContent=T.name;$('rules').innerHTML=T.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'<li>If a player does nothing for '+(T.idle?'1 minute':'30 seconds')+' on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot\'s seat.</li><li>If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.</li>';
 rulesButton(BD?$('title'):document.querySelector('.stage'),T.name,()=>[...document.querySelectorAll('#rules li')].map(LANG.en),BD,K,T.idle?'1 minute':'30 seconds',true);
 const link=new URL('./',location.href).href+'#'+code;
@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ead1896f4b')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='1cf448a0d0')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -111,7 +111,7 @@ function drive(){
  const on_=()=>auto(actor(game))||game.phase==='over'&&game.more;/* a longer match goes on by itself */
  if(!running()||!on_()||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
- const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
+ const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:K==='p'?2000:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
@@ -190,6 +190,7 @@ const LINES={rung:[['Mera rung {S}!','میرا رنگ {U}!','मेरा रं
  thulla:[['Yeh lo thulla!','یہ لو ٹھلا!','ये लो ठुल्ला!','Here is a thulla for you!'],['Uthao saare patte!','اٹھاؤ سارے پتے!','उठाओ सारे पत्ते!','Pick them all up!']],
  ouch:[['Arre yaar, phir se!','ارے یار، پھر سے!','अरे यार, फिर से!','Oh no, not again!'],['Mera kya qasoor tha?','میرا کیا قصور تھا؟','मेरा क्या क़सूर था?','What did I do?']],
  safe:[['Main bach gaya!','میں بچ گیا!','मैं बच गया!','I am safe!']],
+ chori:[['Chori ho gayi!','چوری ہو گئی!','चोरी हो गई!','Stolen!'],['Yeh patte mere!','یہ پتے میرے!','ये पत्ते मेरे!','These are mine now!']],robbed:[['Arre, mere patte!','ارے، میرے پتے!','अरे, मेरे पत्ते!','Hey, my cards!'],['Chor! Chor!','چور! چور!','चोर! चोर!','Thief! Thief!']],
  chits:[['Parchiyan uthao!','پرچیاں اٹھاؤ!','पर्चियाँ उठाओ!','Pick up your slips!']],mywaz:[['Mera Wazeer kaun?','میرا وزیر کون؟','मेरा वज़ीर कौन?','Who is my Wazeer?']],findchor:[['Wazeer, Chor ka pata lagao!','وزیر، چور کا پتا لگاؤ!','वज़ीर, चोर का पता लगाओ!','Wazeer, find the Chor!']],gotchor:[['Pakar liya Chor!','پکڑ لیا چور!','पकड़ लिया चोर!','I caught the Chor!']],freechor:[['Haha, main bach gaya!','ہاہا، میں بچ گیا!','हाहा, मैं बच गया!','Haha, I got away!']],seep:[['Seep! Farsh saaf!','سیپ! فرش صاف!','सीप! फ़र्श साफ़!','Seep! The floor is clear!']],
  laugh:[['Mask mubarak ho!','ماسک مبارک ہو!','मास्क मुबारक हो!','Enjoy the mask!']],
  claim:[['{N} {R}!','{NU} {RU}!','{NH} {RH}!','{N4} {R4}!']],
@@ -222,6 +223,7 @@ function talk(){const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands&&!BD||g==
  const pick=Math.floor(dice(g,9)*12),odd=k=>dice(g,k),bot=i=>i>=0&&isBot(i),soon=(i,kind,t)=>setTimeout(()=>{if(game?.round===g.round&&isBot(i)){speak(i,kind,pick,true);render()}},t);
  if(g.round!==p.round){if(bot(g.dealer)&&!BD)speak(g.dealer,K==='w'?'chits':'deal',pick,true);return}
  if(K==='w'){const w=E.who(g,'W'),c=E.who(g,'C'),b=E.who(g,'B');if(g.stage==='guess'&&g.phase==='play'){if(bot(b)){speak(b,'mywaz',pick,true);soon(b,'findchor',2700)}}else if(g.phase==='over'){if(g.right&&bot(w))speak(w,'gotchor',pick,true);else if(!g.right&&bot(c))speak(c,'freechor',pick,true)}return}
+ if(K==='p'&&g.last?.stolen&&g.phase==='play'){const l=g.last;if(bot(l.s)&&odd(5)<.6)speak(l.s,'chori',pick,true);else if(bot(l.from[0]))speak(l.from[0],'robbed',pick,true);return}
  if(K==='e'&&g.last?.seep&&bot(g.last.s))return speak(g.last.s,'seep',pick,true);
  if(g.phase==='over'){const win=K==='h'?-1:[...seats.keys()].find(i=>isBot(i)&&E.side(i,g)===g.won)??-1;if(K==='h'){const l=[...seats.keys()].find(i=>isBot(i)&&i!==g.loser)??-1;if(l>=0)soon(l,'laugh',2700)}else if(win>=0)soon(win,'won',2700);else{const l=seats.findIndex((s,i)=>isBot(i));if(l>=0&&g.won>=0)soon(l,'lost',2700)}return}
  if(BD){const t=W.talk?.(g,p);if(t&&bot(t[0])){if(K==='n')soon(t[0],t[1],g.shot.ms+500);else speak(t[0],t[1],pick,true)}return}
@@ -244,7 +246,16 @@ const cvB=(k,t,c='')=>`<button ${c?`class="${c}"`:''} data-cv="${k}">${t}</butto
 /* a small score sheet in the middle of the table. rows: [seat, cells...] */
 const sheet=(head,rows,top)=>`<div class="sheet"><table><tr><th></th>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(([n,...c],i)=>`<tr class="${i===top?'top':''}"><td>${esc(n)}</td>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const teamOf=s=>TM?`Team ${TEAM[s]}`:nm(s),trickHud=(g,m,my,extra)=>{const E1=E,t=E1.full(g)?[]:g.trick,led=t[0]?.c[1],has=my&&led&&g.hands[m].some(c=>c[1]===led);return my?(E1.full(g)&&g.winner===m?'You won the sar. ':'')+(extra||(led?has?`Follow ${SN[led]}.`:`You have no ${SN[led]}, so play any card.`:'Lead any card.')):E1.full(g)?`${are(g.winner,'won','won')} the sar`:`Waiting for ${nm(g.turn)}`};
+/* where each player's own pile lies in Patta Chor */
+const PP={2:[[50,79,0],[50,20,0]],3:[[50,79,0],[82,32,50],[18,32,50]],4:[[50,79,0],[81,48,50],[50,20,0],[19,48,50]],5:[[50,79,0],[81,66,-50],[74,21,50],[26,21,50],[19,66,-50]],6:[[50,79,0],[81,70,-50],[81,27,50],[50,20,0],[19,27,50],[19,70,-50]]}[N];
 const VIEWS={
+ p:{total:0,sub:(g,i)=>`${PC(g.piles[i])} points`,
+  table(g,base,m){if(g.phase==='over')return sheet(['Cards taken','Points'],g.piles.map((L,i)=>[nm(i),L.length,g.plus[i]]),g.won);const my=m>=0&&g.turn===m&&g.phase==='play',hot=c=>my&&g.hands[m].some(d=>d[0]===c[0]),fresh=g.last&&kkNew(g),fl=[...g.floor].sort((a,b)=>V(a)-V(b));
+   return`<div class="floor bfloor${N>4||fl.length>7?' tight':''}">${g.stock.length?`<i class="bdeck" role="img" aria-label="${g.stock.length} cards in the deck"><b>${g.stock.length}</b></i>`:''}${fl.map(c=>small(c,(hot(c)?'hot':'')+(fresh&&g.last.k==='down'&&g.last.c===c?' new2':''))).join('')||(g.stock.length?'':'<em>The floor is empty</em>')}</div>`+g.piles.map((L,i)=>{if(!L.length)return'';const r=topRun(L),[x,y,o]=PP[mod(i-base)];return`<div class="bundle${hot(L.at(-1))?' hot':''}${fresh&&g.last.k==='take'&&g.last.s===i?' new2':''}" style="left:${x}%;top:calc(${y}% + ${o}px)" role="group" aria-label="Pile of ${esc(nm(i))}: ${L.length} card${L.length===1?'':'s'}">${r.length<L.length?'<i class="under"></i>':''}${r.map(c=>small(c)).join('')}<b class="cnt">${L.length}</b></div>`}).join('')},
+  hud(g,m,my){const p=did(g,(l,n)=>l.k==='down'?`${n} put down a card. `:l.from.length?l.from.includes(m)?`${n} stole from your pile! `:`${n} stole from ${nm(l.from[0])}! `:l.n?`${n} picked up ${l.n} card${l.n===1?'':'s'}. `:`${n} added to their own pile. `),note=my&&g.drew?`You took the ${say(g.drew)} from the deck.`:g.stock.length?'':'The deck is finished. Play the cards you have left.';if(!my)return{st:p+`Waiting for ${nm(g.turn)}`,note};
+   return{st:p+(E.fits(g,E.legal(g,m)[0])?'Pick up with a marked card.':'Nothing matches. Put one card on the table.'),note}},
+  end:g=>g.won<0?'Level. Nobody wins this game.':`${are(g.won,'win','wins')} the game with ${g.plus[g.won]} points!`,small:g=>`${g.plus[g.won]} points`,
+  mark:(c,g)=>c===g.drew&&g.turn===mine()?'drew':'',from:g=>g.last?g.last.s:-1,to:(g,base)=>g.last.k==='take'?PP[mod(g.last.s-base)]:[50,48],sound:g=>g.last?.k==='take'?g.last.stolen?'win':'gather':'play'},
  a:{trick:true,total:52,
   sub:(g,i)=>g.stage==='bid'?g.bids[i]?`Said ${g.bids[i]}`:'13 cards':`${g.got[i]} of ${g.bids[i]} sars`,
   table:g=>g.phase==='over'?sheet(['Said','Won','Points','Total'],[0,1,2,3].map(i=>[nm(i),g.bids[i],g.got[i],dec(g.plus[i]),dec(g.total[i])]),g.won):'',
@@ -337,7 +348,7 @@ function render(){
   if(top[0]==='A')h+=`<div class="rung small ${cls(g.suit)}" style="left:79%;top:49%" role="img" aria-label="Suit is now ${SN[g.suit]}">${G[g.suit]}</div>`;
   if(g.need)h+=`<div class="claim" style="top:33%">Pick up<b>${g.need}</b></div>`;
   if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&!calm()){const flyTo=(s,n)=>{if(n>0)flyCards(Array.from({length:Math.min(n,8)},()=>({from:spot([33,50])})),SP[mod(s-base)],base)};if(l.k==='play')sound('play');if(l.k==='draw'||l.k==='pick'){sound('gather');flyTo(l.s,l.n)}if(l.caught){sound('sad');flyTo(l.caught.s,l.caught.n)}}laidSeen=kk}}
- else if(!lobby&&CV&&!TRK){const kk=g.round+':'+g.v;h+=dealing?'':CV.table(g,base,m);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.phase!=='lobby'&&g.v>g.round){sound(CV.sound?.(g)||'play');const f=CV.from?.(g)??-1;if(f!==-1&&!calm())flyCards([{from:f===-2?spot([33,49]):f===-3?spot([63,49]):chair(f,base)}],f<-1?SP[mod(g.last.s-base)]:CV.to(g),base)}laidSeen=kk}}
+ else if(!lobby&&CV&&!TRK){const kk=g.round+':'+g.v;h+=dealing?'':CV.table(g,base,m);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.phase!=='lobby'&&g.v>g.round){sound(CV.sound?.(g)||'play');const f=CV.from?.(g)??-1;if(f!==-1&&!calm())flyCards([{from:f===-2?spot([33,49]):f===-3?spot([63,49]):chair(f,base)}],f<-1?SP[mod(g.last.s-base)]:CV.to(g,base),base)}laidSeen=kk}}
  else if(!lobby&&K!=='b'){
   const s=trickShow,flying=s&&!s.landed&&s.g.v<=g.v;
   if(RUNG){if(g.rung)h+=`<div class="rung small ${cls(g.rung)}" style="left:42%;top:${PILE[1]}%" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
