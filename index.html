@@ -420,6 +420,21 @@ On the main page: yes|مین پیج پر: ہاں
 On the main page: no|مین پیج پر: نہیں
 Play alone|اکیلے کھیلیں
 Go to the online table|آن لائن میز پر جائیں
+Together on this phone|اسی فون پر مل کر
+Play together on this phone|اسی فون پر مل کر کھیلیں
+Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔
+In card games each player sees only their own cards.|تاش کی گیمز میں ہر کھلاڑی صرف اپنے پتے دیکھتا ہے۔
+Type the name of each player.|ہر کھلاڑی کا نام لکھیں۔
+An empty seat is played by a bot.|خالی سیٹ پر بوٹ کھیلتا ہے۔
+Type at least two names.|کم از کم دو نام لکھیں۔
+Two players have the same name.|دو کھلاڑیوں کا نام ایک جیسا ہے۔
+Change one.|ایک بدل لیں۔
+Name for seat {d}|سیٹ {d} کا نام
+Seat {d}, team {t}|سیٹ {d}، ٹیم {t}
+Bot|بوٹ
+Give the phone to {n}|فون {n} کو دیں
+{n}, tap to see your cards|{n}، اپنے پتے دیکھنے کے لیے ٹیپ کریں
+Say Last card, or give the phone on.|آخری پتا بولیں، یا فون آگے دیں۔
 Play alone against bots|بوٹس کے ساتھ اکیلے کھیلیں
 Play alone against the computer|بوٹس کے ساتھ اکیلے کھیلیں
 Show on main page|مین پیج پر دکھائیں
@@ -856,7 +871,7 @@ for(const l of TEXT.trim().split('\n')){const i=l.indexOf('|');add(l.slice(0,i),
 
 let now='en';try{if(JSON.parse(localStorage.getItem('baaz-lang'))==='ur')now='ur'}catch{}
 /* names typed by people, and parts that look after their own language, are left alone */
-const RAW='script,style,.pic,#hello,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
+const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
 function text(n){const p=n.parentElement;if(!p||!n.data.trim())return;const o=was.get(n);if(o&&o.ur===n.data)return;if(p.closest(RAW))return;let r;const s=n.data.trim();
  if(p.matches('.house>small,.sheet td:first-child,[data-cv^=chor]'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^Team (Gold|Blue)$/.test(s)?say(s):people(s);else if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
  if(r==null){was.delete(n);return}const u=(/^\s/.test(n.data)?' ':'')+r+(/\s$/.test(n.data)?' ':'');was.set(n,{en:n.data,ur:u});n.data=u}
@@ -1066,6 +1081,8 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 .openr .card,.openr .card *{text-shadow:none!important;filter:none}
 .slips{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(4,33px);grid-auto-rows:34px;gap:6px}.slip{display:block;width:100%;height:100%;min-height:0;padding:0;border-radius:4px;border:1.5px solid #a9814a;background:linear-gradient(100deg,#f8ecd0 0 48%,#d9bd85 49% 52%,#efdcb4 53%);box-shadow:0 2px 5px #0007;transform:rotate(var(--r,0deg));opacity:1!important}.slip.can{outline:2.5px solid #ffc94d}.slip.shown{background:#fffdf7;scale:1.35;z-index:2;display:grid;place-items:center}.gem{display:block;width:28px;height:28px}.gemsat{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(2,24px);gap:2px;background:#fff6e8e6;border-radius:9px;padding:3px}.gemsat.flat{grid-template-columns:none;grid-auto-flow:column}.gemsat .gem{width:24px;height:24px}.gems{display:inline-flex}.gems .gem{width:20px;height:20px}
 #askOk{background:#fff3d3;border:2px solid #e3ab2b;border-radius:16px;padding:12px 14px;margin:0 0 14px}#askOk[hidden]{display:none}#askOk p{margin:4px 0 10px;font-size:15px}#askOk div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#askOk button{min-height:48px;font-size:16px;padding:4px 8px}#okBox{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}#okBox[hidden]{display:none}#form #okBox input{width:24px;min-width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#form #okBox span{flex:1;min-width:0}#stats .contact{display:block;font-size:14px;color:#17696a;overflow-wrap:anywhere;padding:3px 0}#stats .people td small{display:block}
+#who2{grid-column:1/-1}#holder{margin:0 auto 4px;width:fit-content;background:var(--table,#17696a);color:#fff;font-weight:700;border-radius:20px;padding:3px 18px;font-size:17px;max-width:90%;overflow-wrap:anywhere}#holder[hidden]{display:none}#act [data-here=take]{font-size:19px;min-height:64px;width:100%;max-width:440px}
+.heredlg{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100vw - 28px));background:#fffaf0;color:#2b2118;max-height:92vh;overflow:auto;box-sizing:border-box}.heredlg::backdrop{background:#2b2118a0}.heredlg h2{margin:0 0 6px}.heredlg p{margin:0 0 12px}.heredlg .warn{color:#a83a05;font-weight:600;margin:10px 0}.heredlg .warn:empty{display:none}.hereseats{display:grid;gap:8px;margin-bottom:12px}.hereseats label{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;font-weight:600;font-size:15px}.hereseats input{width:100%;min-width:0;min-height:44px;font-size:17px;box-sizing:border-box;border:1.5px solid #b99f74;border-radius:12px;padding:4px 12px;background:#fff;color:inherit;font-family:inherit}.heredlg>button{width:100%;margin-top:8px;min-height:48px}.heredlg .opts{margin:0 0 8px}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1777,6 +1794,26 @@ function quickChat({db,me,seats,mine,solo,sound}){const btn=document.getElementB
  return{/* called whenever the table is drawn */
   tick(){const d=db();if(d&&d!==linked){linked=d;d.onSay(m=>{if(m.t!=='emo'||m.pid===me||solo()||!Number.isInteger(m.k)||m.k<0||Date.now()-(heard[m.pid]||0)<900)return;const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i<0)return;heard[m.pid]=Date.now();show(i,m.k)})}
    const on=!!seats()&&mine()>=0;btn.hidden=!on;if(!on)tray.hidden=true;/* on board games the button sits next to Voice */if(document.body.classList.contains('bd')){const v=document.getElementById('voice'),home=v.hidden?v.parentNode:v;if(btn.parentNode!==home)home.append(btn)}}}}
+/* Playing together on one phone: every seat has a name or a bot, and the phone goes from hand to hand.
+   Only the player who holds the phone sees cards; before the next player's cards show, that player has to tap. */
+const Here=(()=>{const H={on:false,view:-1,last:0,ask:-1,passed:-1,
+ begin(names){H.on=true;H.view=H.ask=H.passed=-1;const s=names.map((n,i)=>n?{id:'here'+i,name:n}:{id:'',name:''});H.last=Math.max(0,s.findIndex(x=>x.id));return s},
+ stop(){H.on=false;H.view=H.ask=-1;chip('')},
+ /* a: whose turn it is, person: is that somebody at this phone; open: a game without hidden cards; hold: the holder still has something to do */
+ step(a,person,open,hold,over){if(over){H.view=H.ask=-1;return}if(open){if(hold)return;H.view=person?a:-1;H.ask=-1;if(person)H.last=a;return}if(!person||H.view===a){H.ask=-1;return}if(hold)return;H.ask=a;H.view=-1},
+ take(){H.view=H.last=H.ask;H.ask=-1},
+ /* what the footer says while the phone changes hands. st: what it would have said */
+ words(st,note,name){return{st:`Give the phone to ${name}`,note:st.replace(/\s*Waiting for .*$/,'').trim()||note,act:`<button class="main" data-here="take">${name}, tap to see your cards</button>`}},
+ chip,
+ /* who plays: a name for each seat, empty for a bot. seat(i): the second line of a seat, options: the game's own choices */
+ ask_(n,own,seat,start,options,cancel){const d=document.createElement('dialog'),h=document.createElement('h2'),p=document.createElement('p'),box=document.createElement('div'),op=document.createElement('div'),w=document.createElement('p'),go=document.createElement('button'),no=document.createElement('button'),old=keep.get('baaz-here')||[],F=[];let opts={},done=false;
+  d.className='heredlg';h.textContent='Play together on this phone';p.textContent='Type the name of each player. An empty seat is played by a bot.';
+  for(let i=0;i<n;i++){const l=document.createElement('label'),t=document.createElement('span'),f=document.createElement('input');t.textContent=seat(i);f.maxLength=14;f.placeholder='Bot';f.autocomplete='off';f.value=i?String(old[i]||'').slice(0,14):own;f.setAttribute('aria-label','Name for seat '+(i+1));l.append(t,f);box.append(l);F.push(f)}
+  const paint=()=>{op.innerHTML=options?options(opts):''};paint();op.onclick=e=>{const b=e.target.closest('[data-opt]');if(!b)return;e.stopPropagation();const[k,v]=b.dataset.opt.split('-');opts={...opts,[k]:v==='1'};paint()};
+  w.className='warn';w.setAttribute('role','alert');go.className='main';go.textContent='Start';no.textContent='Cancel';go.onclick=()=>{const N=F.map(f=>f.value.trim().slice(0,14));if(N.filter(Boolean).length<2){w.textContent='Type at least two names.';(F.find(f=>!f.value.trim())||F[0]).focus();return}if(new Set(N.filter(Boolean).map(x=>x.toLowerCase())).size<N.filter(Boolean).length){w.textContent='Two players have the same name. Change one.';return}keep.set('baaz-here',N);done=true;d.close();start(N,opts)};
+  no.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(!done)cancel?.()});box.className='hereseats';d.append(h,p,box,op,w,go,no);document.body.append(d);d.showModal()}};
+ function chip(name){let e=document.getElementById('holder');if(!e){if(!name)return;e=document.createElement('p');e.id='holder';e.className='jeer0';document.getElementById('status').before(e)}e.hidden=!name;if(e.textContent!==name)e.textContent=name}
+ return H})();
 /* Ad places: the wooden signboard on the main page, the middle of every card table, and the sign on every board game.
    To add an ad: put its carved picture (880 by 352, see-through) in the site and add a line here. */
 const OWNERWA=t=>'https://wa.me/923465326208?text='+encodeURIComponent(t);
@@ -1885,7 +1922,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='f0499373eb')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b4a3820f18')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -1903,8 +1940,8 @@ $('vEnd').onclick=()=>{voice.leave();msg='';render()};
 let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',readOnly=false,timer=0,timerKey='',tries=0,lastV=-1;
 let sure=-1,want=null; /* want: a move of mine that must survive two people acting at once */
 const NOBODY=()=>[0,1,2,3,4,5].map(()=>({id:'',name:''}));
-const solo=()=>mode==='solo',mine=()=>seats?seats.findIndex(s=>s.id===me):-1;
-const isBot=i=>!seats[i].id,auto=i=>isBot(i)||(!solo()&&seats[i].away),active=i=>!isBot(i)&&!seats[i].away,nm=i=>i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1);
+const solo=()=>mode==='solo',mine=()=>Here.on?Here.view:seats?seats.findIndex(s=>s.id===me):-1,farBase=m=>Here.on?Here.last:m<0?0:m;
+const isBot=i=>!seats[i].id,auto=i=>isBot(i)||(!solo()&&seats[i].away),active=i=>!isBot(i)&&!seats[i].away,nm=i=>!Here.on&&i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1);
 const seatRef=i=>db.doc('tables/main/seats/s'+i),gameRef=()=>db.doc('tables/main');
 const myName=()=>$('name').value.trim()||'Player';
 
@@ -1920,7 +1957,7 @@ async function commit(next){
  busy=false;render()}
 
 const named=!!$('name').value.trim();
-const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
+const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k)});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 async function deal(fresh){
  if(busy)return;
@@ -1938,8 +1975,10 @@ async function sit(i){
  busy=false;render()}
 async function free(i){try{await seatRef(i).set({id:'',name:''})}catch(e){fail(e)}render()}
 
-function goSolo(){mode='solo';talkPrev=bubble=null;roundSeen=0;seats=NOBODY();seats[0]={id:me,name:''};game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
-function goOnline(){mode='wait';talkPrev=bubble=null;roundSeen=null;game=server;seats=null;msg='';timerKey='';if(live.seats)seats=live.seats;if(game&&seats)mode='online';render()}
+function goHere(names){mode='solo';talkPrev=bubble=null;roundSeen=0;seats=Here.begin(names);game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
+function askHere(){Here.ask_(6,$('name').value.trim(),i=>`Seat ${i+1}, team ${TEAM[i%2]}`,goHere)}
+function goSolo(){Here.stop();mode='solo';talkPrev=bubble=null;roundSeen=0;seats=NOBODY();seats[0]={id:me,name:''};game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
+function goOnline(){Here.stop();mode='wait';talkPrev=bubble=null;roundSeen=null;game=server;seats=null;msg='';timerKey='';if(live.seats)seats=live.seats;if(game&&seats)mode='online';render()}
 const live={seats:null};
 
 /* Computer seats: the first seated person's page moves them; others step in if it doesn't. */
@@ -1967,8 +2006,8 @@ function clock(){
  if(m>=0&&m!==a&&active(m)){const rank=seats.filter((s,i)=>i!==a&&active(i)&&i<m).length;if(left<=-4*rank)setAway(a,true)}}
 setInterval(clock,1000);
 function drive(){
- if(!game||!seats||!['rung','play','over'].includes(game.phase)||!auto(Rung.actor(game))||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
- const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();
+ if(!game||!seats||!['rung','play','over'].includes(game.phase)||!auto(Rung.actor(game))||mine()<0&&!Here.on||(!solo()&&seats[mine()].away)||busy)return;
+ const rank=Here.on?0:seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();
  if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play','over'].includes(game.phase)||!auto(Rung.actor(game)))return;
   commit(game.phase==='over'?Rung.deal(game):game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Think.move('6',SIX,game))},
@@ -2025,7 +2064,7 @@ function sars(base){
  const k=g.round+':'+laid(g),[r]=laidSeen.split(':');
  if(sar&&sar.r!==g.round)sar=null;
  if(sar&&!sar.done&&sar.k!==k)gather(base);
- if(g.trick.length===6&&sar?.k!==k){const seen=+r===g.round;sar={k,r:g.round,cards:g.trick,w:g.winner,done:!seen,landed:!seen};if(seen){const s=sar;s.t=setTimeout(()=>{if(sar===s&&!s.done){gather(mine()<0?0:mine());render()}},HOLD)}}}
+ if(g.trick.length===6&&sar?.k!==k){const seen=+r===g.round;sar={k,r:g.round,cards:g.trick,w:g.winner,done:!seen,landed:!seen};if(seen){const s=sar;s.t=setTimeout(()=>{if(sar===s&&!s.done){gather(farBase(mine()));render()}},HOLD)}}}
 
 /* End of a round: the winning team is cheered; if the points have shifted, the deck is handed to the next dealer. */
 let phaseSeen='',partyT=[];
@@ -2099,7 +2138,7 @@ $('botSw').onclick=()=>{if(botTalk==='off')botTalk=load('rung-botlang')||'ur';el
 $('botBtn').onclick=()=>{botTalk={ur:'en',en:'off',off:'ur'}[botTalk];save('rung-bots',botTalk);botBtn();if(botTalk==='off'){bubble=null;synth?.cancel()}render()};botBtn();
 
 function render(){
- const m=mine(),base=m<0?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';
+ const g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(Here.on&&on)Here.step(Rung.actor(g),!isBot(Rung.actor(g)),false,false,g.phase==='over');const m=mine(),base=farBase(m);
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r;sars(base);talk();
   const ph=(g.round||0)+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over')overAt=Date.now();if(g.phase==='over'&&phaseSeen===g.round+':play'){party(base);const m=mine();if(m>=0)account.game('6',code+':'+g.round,solo(),g.won===m%2,!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else if(g.phase!=='over')partyEnd();phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase==='rung'&&dealLeft()>0;
@@ -2111,7 +2150,7 @@ function render(){
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
   const sub=!lobby&&g.phase==='over'&&!canSit&&i===nextDealer(g)?'Deals next':!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
   const turn=!lobby&&!dealing&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
-  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}${!lobby&&g.phase==='over'&&g.won===i%2?' cheer':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x===50?'side':y<50?'up':'down'}" style="${x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${on&&!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,k===0?'left':k===3?'right':'',pics?.badge(seats[i].id)):''}${!lobby&&Number.isInteger(g.caller)&&g.caller===i?`<span class="crown${g.mask===i?' high':''}" role="img" aria-label="Chose rung"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 25 2 8l10 7L20 2l8 13 10-7-2 17z" fill="#ffc52e" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><path d="M4.500 22.500h31V28h-31z" fill="#e89a12" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="16" r="2.800" fill="#c8202f"/><circle cx="11" cy="18.500" r="2" fill="#17696a"/><circle cx="29" cy="18.500" r="2" fill="#17696a"/><g fill="#fff3c4" stroke="#7a4a00" stroke-width="1.200"><circle cx="2.800" cy="7" r="2"/><circle cx="20" cy="2.800" r="2"/><circle cx="37.200" cy="7" r="2"/></g></svg></span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
+  h+=`<${tag} data-i="${i}" class="seat t${i%2}${turn?' turn':''}${dare(i)?' dare':''}${!lobby&&g.phase==='over'&&g.won===i%2?' cheer':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${!Here.on&&i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x===50?'side':y<50?'up':'down'}" style="${x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${on&&!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,k===0?'left':k===3?'right':'',pics?.badge(seats[i].id)):''}${!lobby&&Number.isInteger(g.caller)&&g.caller===i?`<span class="crown${g.mask===i?' high':''}" role="img" aria-label="Chose rung"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 25 2 8l10 7L20 2l8 13 10-7-2 17z" fill="#ffc52e" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><path d="M4.500 22.500h31V28h-31z" fill="#e89a12" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="16" r="2.800" fill="#c8202f"/><circle cx="11" cy="18.500" r="2" fill="#17696a"/><circle cx="29" cy="18.500" r="2" fill="#17696a"/><g fill="#fff3c4" stroke="#7a4a00" stroke-width="1.200"><circle cx="2.800" cy="7" r="2"/><circle cx="20" cy="2.800" r="2"/><circle cx="37.200" cy="7" r="2"/></g></svg></span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(lobby);
  else{
   if(g.rung)h+=`<div class="rung ${cls(g.rung)}" role="img" aria-label="Rung is ${SN[g.rung]}">${G[g.rung]}</div>`;
@@ -2128,9 +2167,9 @@ function render(){
  let st='',act='',note=msg,hand='';
  $('share').hidden=!(on&&lobby&&!solo());document.body.classList.toggle('inlobby',!$('share').hidden);if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';
  $('nameRow').hidden=named||!(on&&!solo()&&!readOnly&&(lobby||m<0));
- if(!on){st=msg?'The table is not connected':'Setting up the table';act='<button data-do="solo">Play alone against the computer</button>'}
+ if(!on){st=msg?'The table is not connected':'Setting up the table';act='<button data-do="solo">Play alone against bots</button><button data-here="ask">Together on this phone</button>'}
  else{
-  if(lobby){if(!note)note=listing&&!listing.listed?'Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.';st=m<0?(seats.every(s=>s.id)?'All six seats are taken':'Choose a seat'):'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+=''+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button>'}
+  if(lobby){if(!note)note=listing&&!listing.listed?'Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.';st=m<0?(seats.every(s=>s.id)?'All six seats are taken':'Choose a seat'):'You are in. Deal when everyone has sat down.';if(m>=0&&!readOnly)act='<button class="main" data-do="deal">Deal the cards</button>';act+=''+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-here="ask">Together on this phone</button>'}
   else{
    const w=g.turn,my=m>=0&&w===m;
    if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
@@ -2146,25 +2185,27 @@ function render(){
      if(ask&&!readOnly)act='<button class="main" data-do="yes">Accept</button><button data-do="no">Reject</button>'}
     if(g.doubled>=0&&!note)note=`Challenge accepted: this round is worth ${g.worth} points.`;
     if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to challenge for ${g.worth*2}`:'Challenge for double points'}</button>`}
-   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if(m>=0&&!readOnly)act=(bt||nextDealer(g)===m?'<button class="main" data-do="deal">'+(bt?'Play again':'Deal the next round')+'</button>':'')+'<button data-do="leave">Leave table</button>'}
-   if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
+   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.caller)} rejected the challenge. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if((m>=0||Here.on)&&!readOnly)act=(Here.on||bt||nextDealer(g)===m?'<button class="main" data-do="deal">'+(bt?'Play again':'Deal the next round')+'</button>':'')+'<button data-do="leave">Leave table</button>'}
+   if(m<0&&!note&&!Here.on)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
     hand=[...src].sort((a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||val(b)-val(a)).map(c=>`<button class="card ${cls(c[1])} ${ok.includes(c)?'ok':my&&g.phase==='play'&&!(g.offer>=0)?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} ${dealing?`style="animation:arrive .28s ease-out ${dealAt+STEP*(src.indexOf(c)*6+mod(m-g.dealer-1))+FLY*.75-Date.now()}ms both"`:''} aria-label="${say(c)}">${face(c)}</button>`).join('')}}}
  if(dealing){st=g.dealer===m?'You are dealing the cards':`${nm(g.dealer)} is dealing the cards`;note='';act=''}
+ if(Here.on&&on&&!lobby){const w=Here.ask;if(w>=0&&!dealing){const x=Here.words(st,note,esc(nm(w)));st=`Give the phone to ${nm(w)}`;note=x.note;act=x.act;hand=''}Here.chip(m>=0&&g.phase!=='over'&&!dealing?nm(m):'')}
  if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;
  if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('newBtn').hidden=!on||lobby||m<0||readOnly;$('modeBtn').textContent=solo()?'Go to the online table':'Play alone';
  $('players').innerHTML=on?[0,1,2,3,4,5].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}, team ${TEAM[i%2]}</span>${!solo()&&!isBot(i)&&!readOnly&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
  if(want&&!busy)setTimeout(push,350);paintVoice();$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');listing?.notify();tableAd(code,on&&g?.round);one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();drive()}
 
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.here){if(d.here==='ask')askHere();else if(Here.ask>=0){Here.take();sound('play');render()}return}
  if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);else if(d.sit)sit(+d.sit);else if(d.call!=null&&game.phase==='rung'&&game.turn===mine())commit(Rung.call(game,d.call));
  else if(d.c&&!readOnly){if(game.phase==='play'&&game.turn===mine()&&Rung.legal(game,mine()).includes(d.c))wish({c:d.c,laid:laid(game)})}
- else if(d.do==='deal'){if(game.phase==='lobby'||(game.phase==='over'&&mine()>=0&&(game.bitalTo>=0||nextDealer(game)===mine())))deal(false)}else if(d.do==='yes'||d.do==='no'){if(game.offer>=0&&game.caller===mine())commit(Rung.answer(game,d.do==='yes'))}else if(d.do==='double'){if(sure===game.round){sure=-1;wish({})}else{sure=game.round;render();setTimeout(()=>{sure=-1;render()},4000)}}else if(d.do==='leave')quit();else if(d.do==='solo')goSolo();
+ else if(d.do==='deal'){if(game.phase==='lobby'||(game.phase==='over'&&(Here.on||mine()>=0&&(game.bitalTo>=0||nextDealer(game)===mine()))))deal(false)}else if(d.do==='yes'||d.do==='no'){if(game.offer>=0&&game.caller===mine())commit(Rung.answer(game,d.do==='yes'))}else if(d.do==='double'){if(sure===game.round){sure=-1;wish({})}else{sure=game.round;render();setTimeout(()=>{sure=-1;render()},4000)}}else if(d.do==='leave')quit();else if(d.do==='solo')goSolo();
  else if(d.free)free(+d.free)});
 $('menuBtn').onclick=()=>$('menu').showModal();$('closeBtn').onclick=()=>$('menu').close();
 $('newBtn').onclick=()=>{$('menu').close();deal(true)};
+$('modeBtn').insertAdjacentHTML('afterend','<button id="hereBtn">Together on this phone</button>');$('hereBtn').onclick=()=>{$('menu').close();askHere()};if(keep.get('baaz-here-go')===code){keep.set('baaz-here-go',null);setTimeout(askHere,50)}
 $('modeBtn').onclick=()=>{$('menu').close();solo()?goOnline():goSolo()};
 $('name').oninput=()=>save('rung-name',$('name').value);
 $('name').onchange=()=>{const m=mine();if(m>=0&&!solo())seatRef(m).set({id:me,name:myName()}).catch(e=>{fail(e);render()})};

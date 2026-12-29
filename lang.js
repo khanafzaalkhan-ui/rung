@@ -416,6 +416,21 @@ On the main page: yes|مین پیج پر: ہاں
 On the main page: no|مین پیج پر: نہیں
 Play alone|اکیلے کھیلیں
 Go to the online table|آن لائن میز پر جائیں
+Together on this phone|اسی فون پر مل کر
+Play together on this phone|اسی فون پر مل کر کھیلیں
+Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔
+In card games each player sees only their own cards.|تاش کی گیمز میں ہر کھلاڑی صرف اپنے پتے دیکھتا ہے۔
+Type the name of each player.|ہر کھلاڑی کا نام لکھیں۔
+An empty seat is played by a bot.|خالی سیٹ پر بوٹ کھیلتا ہے۔
+Type at least two names.|کم از کم دو نام لکھیں۔
+Two players have the same name.|دو کھلاڑیوں کا نام ایک جیسا ہے۔
+Change one.|ایک بدل لیں۔
+Name for seat {d}|سیٹ {d} کا نام
+Seat {d}, team {t}|سیٹ {d}، ٹیم {t}
+Bot|بوٹ
+Give the phone to {n}|فون {n} کو دیں
+{n}, tap to see your cards|{n}، اپنے پتے دیکھنے کے لیے ٹیپ کریں
+Say Last card, or give the phone on.|آخری پتا بولیں، یا فون آگے دیں۔
 Play alone against bots|بوٹس کے ساتھ اکیلے کھیلیں
 Play alone against the computer|بوٹس کے ساتھ اکیلے کھیلیں
 Show on main page|مین پیج پر دکھائیں
@@ -852,7 +867,7 @@ for(const l of TEXT.trim().split('\n')){const i=l.indexOf('|');add(l.slice(0,i),
 
 let now='en';try{if(JSON.parse(localStorage.getItem('baaz-lang'))==='ur')now='ur'}catch{}
 /* names typed by people, and parts that look after their own language, are left alone */
-const RAW='script,style,.pic,#hello,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
+const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
 function text(n){const p=n.parentElement;if(!p||!n.data.trim())return;const o=was.get(n);if(o&&o.ur===n.data)return;if(p.closest(RAW))return;let r;const s=n.data.trim();
  if(p.matches('.house>small,.sheet td:first-child,[data-cv^=chor]'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^Team (Gold|Blue)$/.test(s)?say(s):people(s);else if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
  if(r==null){was.delete(n);return}const u=(/^\s/.test(n.data)?' ':'')+r+(/\s$/.test(n.data)?' ':'');was.set(n,{en:n.data,ur:u});n.data=u}

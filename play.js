@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='f0499373eb')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b4a3820f18')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -54,8 +54,8 @@ $('vEnd').onclick=()=>{voice.leave();msg='';render()};
 
 let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',timer=0,timerKey='',tries=0,want=null,listing=null,pics=null,one=null;const readOnly=false,sel=new Set();
 const NOBODY=()=>Array.from({length:N},()=>({id:'',name:''})),EMPTY={v:0,phase:'lobby',score:[]},live={seats:null};
-const solo=()=>mode==='solo',mine=()=>seats?seats.findIndex(s=>s.id===me):-1,isBot=i=>!seats[i].id,auto=i=>isBot(i)||(!solo()&&seats[i].away),active=i=>!isBot(i)&&!seats[i].away;
-const nm=i=>i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1),are=(i,a,b)=>nm(i)+' '+(i===mine()?a:b);
+const solo=()=>mode==='solo',mine=()=>Here.on?Here.view:seats?seats.findIndex(s=>s.id===me):-1,isBot=i=>!seats[i].id,auto=i=>isBot(i)||(!solo()&&seats[i].away),active=i=>!isBot(i)&&!seats[i].away;
+const nm=i=>!Here.on&&i===mine()?'You':isBot(i)?'Bot '+(i+1):seats[i].name||'Player '+(i+1),are=(i,a,b)=>nm(i)+' '+(!Here.on&&i===mine()?a:b);
 const seatRef=i=>db.doc('tables/main/seats/s'+i),gameRef=()=>db.doc('tables/main'),myName=()=>$('name').value.trim()||'Player';
 const actor=g=>g.phase==='over'?next(g):g.turn,running=()=>game&&seats&&['rung','play','over'].includes(game.phase);
 
@@ -68,7 +68,7 @@ async function commit(x){
  busy=false;render()}
 /* the name comes from the account; it is asked for here only if there is none */
 const named=!!$('name').value.trim();
-const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
+const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k)});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 const deal=()=>commit(E.deal(game,Math.random,N));
 /* a move of mine, tried again if someone else moved in the same instant */
@@ -86,8 +86,13 @@ async function free(i){try{await seatRef(i).set({id:'',name:''})}catch{}render()
 function reset(){talkPrev=bubble=want=trickShow=null;roundSeen=null;laidSeen='';msg='';timerKey='';sel.clear()}
 /* alone against bots: the seat already taken at the table is kept; in Ludo a colour is chosen first if there is none */
 let hue=false;
-function goSolo(i){if(i==null){i=!solo()&&seats?mine():-1;if(i<0&&K==='l'){hue=true;return render()}}hue=false;mode='solo';reset();roundSeen=0;seats=NOBODY();seats[Math.max(i,0)]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
-function goOnline(){mode='wait';reset();game=server;seats=live.seats;if(game&&seats)mode='online';render()}
+/* together on this phone */
+const openGame=()=>BD||!!(CG&&VIEWS[K].nohand);
+function goHere(names,opts){hue=false;mode='solo';reset();roundSeen=0;seats=Here.begin(names);game=E.deal({...EMPTY,opts:{...game?.opts,...opts}},Math.random,N);render()}
+function askHere(){Here.ask_(N,$('name').value.trim(),i=>TM?`Seat ${i+1}, team ${TEAM[i%2]}`:`Seat ${i+1}`,goHere,W?.opts?o=>W.opts(o,N):null)}
+const farBase=m=>Here.on?K==='l'?0:BD&&K!=='n'?Math.max(0,seats.findIndex(s=>s.id)):Here.last:m<0||K==='l'?0:m;
+function goSolo(i){Here.stop();if(i==null){i=!solo()&&seats?mine():-1;if(i<0&&K==='l'){hue=true;return render()}}hue=false;mode='solo';reset();roundSeen=0;seats=NOBODY();seats[Math.max(i,0)]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
+function goOnline(){Here.stop();mode='wait';reset();game=server;seats=live.seats;if(game&&seats)mode='online';render()}
 
 /* Quiet players: after 30 seconds on their turn a bot plays for them until they touch the page. */
 const IDLE=window.IDLE_MS||T.idle||30000;let nagged=-1,seenV=-1,seenAt=0,marking=false;
@@ -112,8 +117,8 @@ if(K==='c'){Knight.used=g=>Math.max(0,Date.now()-turnStart(g));
   if(play&&!busy&&mine()>=0){const over=gone-g.left[g.turn];if(over>=(g.turn===mine()||auto(g.turn)?0:2500))commit(Knight.timeout(g))}},250)}
 function drive(){
  const on_=()=>auto(actor(game))||game.phase==='over'&&game.more;/* a longer match goes on by itself */
- if(!running()||!on_()||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
- const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
+ if(!running()||!on_()||mine()<0&&!Here.on||(!solo()&&seats[mine()].away)||busy)return;
+ const rank=Here.on?0:seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'||K==='j'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='j'?1300:K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:K==='p'?2000:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
@@ -139,7 +144,7 @@ $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn(
 const STEP=36,FLY=380,GAP=75,GLIDE=430,HOLD=1000,calm=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;let dealAt=0,roundSeen=null;
 /* Closed Rung: the card itself lies face up for a moment, then its owner takes it back */
 const SHOW=3000;let showTill=0;const showLeft=()=>Math.max(0,showTill-Date.now());
-function showRung(){const g=game;showTill=Date.now()+SHOW;setTimeout(()=>{if(game?.round===g.round){showTill=0;if(!calm())flyCards([{c:g.opened.c,from:spot([50,46])}],SP[mod(g.caller-(mine()<0?0:mine()))],0);sound('gather');render()}},SHOW)}
+function showRung(){const g=game;showTill=Date.now()+SHOW;setTimeout(()=>{if(game?.round===g.round){showTill=0;if(!calm())flyCards([{c:g.opened.c,from:spot([50,46])}],SP[mod(g.caller-(farBase(mine())))],0);sound('gather');render()}},SHOW)}
 const dealLeft=()=>dealAt?Math.max(0,dealAt+STEP*TOTAL+FLY-Date.now()):0;
 const spot=(p)=>{const r=$('table').getBoundingClientRect();return[r.left+r.width*p[0]/100,r.top+r.height*p[1]/100]},chair=(i,base)=>spot(SP[mod(i-base)]);
 /* first game of Rung: turn cards up until somebody gets a Jack, then deal */
@@ -168,7 +173,7 @@ function gather(base){const s=trickShow;s.done=true;clearTimeout(s.t);if(calm())
 function watch(base){const g=game;if(!g.hands||K==='b'||LC||BD||CG&&!TRK){trickShow=null;return}
  const k=g.round+':'+laid(g),seen=+laidSeen.split(':')[0]===g.round;
  if(trickShow&&trickShow.g.round!==g.round)trickShow=null;if(trickShow&&!trickShow.done&&trickShow.k!==k)gather(base);
- if(E.full(g)&&trickShow?.k!==k){const s=trickShow={k,g,done:!seen,landed:!seen};if(seen)s.t=setTimeout(()=>{if(trickShow===s&&!s.done){gather(mine()<0?0:mine());render()}},g.pickup>=0?HOLD+400:HOLD)}}
+ if(E.full(g)&&trickShow?.k!==k){const s=trickShow={k,g,done:!seen,landed:!seen};if(seen)s.t=setTimeout(()=>{if(trickShow===s&&!s.done){gather(farBase(mine()));render()}},g.pickup>=0?HOLD+400:HOLD)}}
 
 let phaseSeen='',partyT=[],overAt=0,showLoser=false;
 function partyEnd(){partyT.forEach(clearTimeout);partyT=[];$('party').textContent=''}
@@ -337,13 +342,14 @@ function handHtml(g,m,dealing){
 
 /* board games: the board has its own place, redrawn only when it changes, so moves can glide */
 let boardHtml='',vSeen=0,stepping=false;
-const ctx=()=>{const g=game,m=mine();return{m,base:m<0||K==='l'?0:m,my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
+const ctx=()=>{const g=game,m=mine();return{m,base:farBase(m),my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
 function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&K!=='n'&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');vSeen=k}}
  const show=g||(paintBoard.blank=paintBoard.blank||E.deal({v:0,dealer:N-1,next:N-1},Math.random,N)),h=W.view(show,g?ctx():{m:-1,base:0,my:false,nm,are,fresh:false});if(h!==boardHtml){boardHtml=h;$('board').innerHTML=h;W.after?.(g)}}
 if(K==='n'){W.hook={sound,done:()=>{boardHtml='';render()}};W.wire(()=>game)}
 
+const nmText=t=>{const e=document.createElement('i');e.innerHTML=t;return e.textContent};
 function render(){
- const m=mine(),base=m<0||K==='l'?0:m,g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(K==='n'&&!lobby)W.see(g);const still=K==='n'&&!lobby&&W.busy(g);/* the pieces are still moving: the result waits */
+ const g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(K==='n'&&!lobby)W.see(g);const still=K==='n'&&!lobby&&W.busy(g);if(Here.on&&on)Here.step(g.turn,!isBot(g.turn),openGame(),still||LC&&g.one>=0&&g.one===Here.view&&Here.passed!==g.v,g.phase==='over'&&!still);const m=mine(),base=farBase(m);/* the pieces are still moving: the result waits */
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase!=='over'&&g.v===g.round&&!BD)dealShow(base);roundSeen=r;watch(base);talk();
   const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0&&!g.more)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over'&&!still;
@@ -355,7 +361,7 @@ function render(){
   if(!on){h+=`<div class="seat t${side}" ${pos}><b>Seat ${i+1}</b></div>`;continue}
   const canSit=!solo()&&isBot(i)&&(lobby||m<0),cards=lobby||BD?0:g.hands[i].length,sc=!lobby&&g.score[side]?K==='h'?`, lost ${+g.score[side]}`:`, won ${+g.score[side]}`:'';
   let sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?TM?`Team ${TEAM[i%2]}`:canSit?'Empty':'Ready':canSit?'Sit here':BD?over&&i===next(g)?'Starts next':W.sub(g,i)+sc:CV?over&&!g.more&&i===next(g)?'Deals next':CV.sub(g,i)+(K==='w'||K==='j'||K==='e'?'':sc):over&&i===next(g)?'Deals next':K==='h'&&g.out.includes(i)?'Safe'+sc:RUNG?`${i===g.caller?'Caller, ':''}${K==='t'?`${g.got[i]} sar${g.got[i]===1?'':'s'}${sc}`:cards+' cards'}`:`${cards} card${cards===1?'':'s'}${sc}`;
-  if(i===m&&seats[i].name)sub='You, '+sub.replace(/^[A-Z]/,x=>x.toLowerCase());
+  if(!Here.on&&i===m&&seats[i].name)sub='You, '+sub.replace(/^[A-Z]/,x=>x.toLowerCase());
   const turn=!lobby&&!dealing&&!over&&(still?g.shot.s:g.turn)===i,tag=canSit?'button':'div',win=over&&(K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g)),mask=K==='l'?over&&!lobby&&g.big?.includes(i):K==='h'&&!lobby&&(over?showLoser&&g.loser===i:g.mask===i),liar=K==='b'&&play&&g.last?.s===i&&cards===0?'No cards!':K==='h'&&g.done&&g.pickup===i&&!over?'Picks up':'';
   h+=`<${tag} data-i="${i}" class="seat t${side}${turn?' turn':''}${win?' cheer':''}${liar?' dare':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x>=25&&x<=75||BD?x===50&&!BD?'side':'down':y<50?'up':'down'}" style="${BD&&x===50?'left:-32px;--tip:50%':x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${liar?`<span class="tag">${liar}</span>`:''}${BD&&!lobby&&W.extra?W.extra(g,i):''}${!isBot(i)&&!solo()?portrait(pics?.of(seats[i].id)||'',seats[i].name,BD?'right':k===0?'left':y<15?'right':'',pics?.badge(seats[i].id)):''}${(RUNG||K==='m')&&!lobby&&(g.rung||g.hid)&&g.caller===i?`<span class="crown" role="img" aria-label="Chose rung">${CROWN}</span>`:''}${mask?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(BD);
@@ -385,12 +391,12 @@ function render(){
 
  let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());document.body.classList.toggle('inlobby',!$('share').hidden);if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=named||!(on&&!solo()&&(lobby||m<0));
  if(hue&&!solo()){st='Choose your colour';act=[...Array(N).keys()].map(i=>`<button class="hue" data-hue="${i}" style="--c:${W.hue(i,N)}">${LNAME[QUAD[N][i]]}</button>`).join('')+'<button data-hue="no">Back</button>'}
- else if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
- else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button>'}
+ else if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button><button data-here="ask">Together on this phone</button>'}
+ else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button><button data-here="ask">Together on this phone</button>'}
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=K==='w'||K==='j'?are(g.dealer,'are','is')+' giving out the slips':tossing>Date.now()?tossing-Date.now()<1800?`${are(g.dealer,'have','has')} the first Jack and ${g.dealer===m?'deal':'deals'}!`:'The first Jack will deal':are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){if(g.toss)note=note||`${are(g.dealer,'got','got')} the first Jack and dealt.`+(my?' Choose from your first five cards.':'');st=my?K==='o'?'Choose a card for the closed rung':'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(K==='o'&&my?'Tap one of your first five cards. It lies face down, and only you know it.':my?'You see your first five cards. The rest come after you choose.':g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my&&K!=='o')act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')}
-  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):CV?CV.end(g):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':R4?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:g.more?'':`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&m>=0)act=W.opts(g.opts||{},N);if(m>=0)act+='<button class="main" data-do="deal">'+(g.more?'Next round':'Play again')+'</button><button data-do="leave">Leave table</button>'}
+  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):CV?CV.end(g):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':R4?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:g.more?'':`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&(m>=0||Here.on))act=W.opts(g.opts||{},N);if(m>=0||Here.on)act+='<button class="main" data-do="deal">'+(g.more?'Next round':'Play again')+'</button><button data-do="leave">Leave table</button>'}
   else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act;note=note||r.note||''}
   else if(CV){const r=CV.hud(g,m,my);st=r.st;act=r.act||'';note=note||r.note||''}
   else if(LC){const l=g.last,f=x=>`${are(x.s,'forgot','forgot')} to say Last card, ${x.n} card${x.n===1?'':'s'} more! `,L=my?E.legal(g,m):[];if(!my||!g.hands[m].includes(aceUp))aceUp='';
@@ -408,28 +414,30 @@ function render(){
   else{const t=E.full(g)?[]:g.trick,led=t[0]?.c[1],has=my&&led&&g.hands[m].some(c=>c[1]===led);
    if(my)st=(E.full(g)&&g.winner===m?RUNG?g.took>=0?`You collect ${g.taken} sar${g.taken>1?'s':''}. `:'You won the sar. ':g.pickup===m?'You picked up the cards. ':'':'')+(led?has?`Follow ${SN[led]}.`:K==='h'?`No ${SN[led]}: throw a thulla!`:`You have no ${SN[led]}, so play any card.`:K==='h'&&g.first?'Start with the Ace of spades.':'Lead any card.');
    if(my&&K==='o'){if(E.mayCall(g,m)){st=`You have no ${SN[led]}. Call for the rung, or play any card.`;act='<button class="bluff" data-do="showrung">Show the rung!</button>'}else if(g.hid&&led&&!has&&m===g.caller)st=`You have no ${SN[led]}. Your card goes face down.`;else if(g.opened&&g.opened.v===g.v)st=(g.opened.s===m?`The rung is ${SN[g.rung]}. `:`The rung is open: ${SN[g.rung]}. `)+(led&&!has?'Play any card.':led?`Follow ${SN[led]}.`:'Lead any card.')}
+   else if(my);/* what to play has been said */
    else if(g.opened&&g.opened.v===g.v)st=g.opened.s<0?`The rung is open: ${SN[g.rung]}. Waiting for ${nm(w)}`:`${nm(g.opened.s)} called for the rung: ${SN[g.rung]}!`;
    else st=E.full(g)?g.pickup>=0?`${nm(g.by)} threw a thulla. ${are(g.pickup,'pick','picks')} up.`:RUNG?g.took>=0?`${are(g.winner,'collect','collects')} ${g.taken} sar${g.taken>1?'s':''}`:`${are(g.winner,'won','won')} the sar`:`Waiting for ${nm(w)}`:`Waiting for ${nm(w)}`;
    if(!note&&K==='o'&&g.opened&&g.opened.v===g.v&&m===g.caller&&g.opened.c)note=showLeft()?'Everyone sees your rung card. Then it comes back to your hand.':'Your rung card is back in your hand. You can play it now.';
    if(!note&&RUNG&&g.phase==='play'&&g.k<E.all){const c=g.pile+1,u=g.run??-1;note=g.hid&&g.k+1<E.all?m===g.caller?'Your rung is closed. Only you can see it.':'The rung is closed. Nobody can pick up sars yet.':g.k+1===E.all?`Last sar: the winner collects ${c}.`:K!=='o'&&g.k+1<E.first?`Win two sars in a row to collect, from sar ${E.first}.`:u<0?'Win two sars in a row to collect.':u===m?`Win this sar too, without ${K==='v'?'an Ace or a rung card':'an Ace'}, and you collect ${c}.`:`If ${nm(u)} wins this sar too, without ${K==='v'?'an Ace or a rung card':'an Ace'}, they collect ${c}.`;if(m>=0&&g.ace===m&&E.can(g)&&g.hands[m].some(c=>c[0]==='A'))note+=' Your Ace counts as a two now.'}
    if(!note&&K==='h'&&m>=0&&g.out.includes(m))note='You are safe. Watch who is left with the cards.'}
-  if(m<0&&!note)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All seats are taken. You can watch, and tap Voice to talk.';
+  if(m<0&&!note&&!Here.on)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All seats are taken. You can watch, and tap Voice to talk.';
   if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
   if(dealing){note='';act=''}
   if(m>=0&&!BD)hand=handHtml(g,m,dealing)}
+ if(Here.on&&on&&!lobby){const w=Here.ask;if(w>=0&&!dealing){const x=Here.words(st,note,esc(nm(w)));st=nmText(x.st);note=x.note;act=x.act;hand=''}else if(LC&&g.one>=0&&g.one===m&&g.turn!==m&&!isBot(g.turn)){st='Say Last card, or give the phone on.';act+=`<button data-here="pass">Give the phone to ${esc(nm(g.turn))}</button>`}Here.chip(m>=0&&!over&&!dealing?nm(m):'')}
  if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${TM?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
  paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();if(want&&!busy)setTimeout(push,350);drive()}
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-cell]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();if(d.here){if(d.here==='ask')askHere();else if(d.here==='take'&&Here.ask>=0){Here.take();sound('play');render()}else if(d.here==='pass'){Here.passed=g.v;render()}return}
  if(BD&&(d.cell!=null||d.go)){if(m>=0&&g?.phase==='play'&&mode!=='wait')W.tap(d.cell??d.go,g,m,wish,()=>{render()});return}
  if(d.cv){if(CV&&m>=0&&g?.phase==='play')CV.tap(d.cv,g,m);return}
  if(d.opt){const[k,v]=d.opt.split('-');if(g&&(g.phase==='lobby'||g.phase==='over'))commit({...g,v:g.v+1,opts:{...g.opts,[k]:v==='1'},moved:null,hit:null,shown:null});return}
  if(d.hue){if(d.hue==='no'){hue=false;render()}else goSolo(+d.hue);return}
  if(d.sit){hue=false;sit(+d.sit)}else if(d.free)free(+d.free);else if(d.do==='leave')quit();else if(d.do==='solo')goSolo();else if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);
- else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&m>=0))deal()}
+ else if(d.do==='deal'){if(g.phase==='lobby'||(g.phase==='over'&&(m>=0||Here.on)))deal()}
  else if(d.do==='showrung'){const v=g.v;wish(x=>x.turn===m&&x.v===v,x=>E.call(x,m))}
  else if(K==='o'&&d.c&&g.phase==='rung'&&g.turn===m)commit(E.choose(g,d.c));
  else if(d.call&&g.phase==='rung'&&g.turn===m)commit(E.choose(g,d.call));
@@ -440,10 +448,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cel
  else if((d.rank||d.do==='put')&&g.turn===m&&sel.size>=E.least(g,m)){const cs=[...sel],r=d.rank;wish(x=>x.turn===m&&cs.every(c=>x.hands[m].includes(c))&&(!r||!x.rank),x=>E.play(x,m,cs,r))}
  else if(d.do==='pass'){const id=g.last?.id;wish(x=>x.turn===m&&x.last?.id===id,x=>E.pass(x,m))}
  else if(d.do==='bluff'&&g.last){const id=g.last.id;wish(x=>x.last?.id===id,x=>E.call(x,m))}});
-$('menuBtn').onclick=()=>$('menu').showModal();$('closeBtn').onclick=()=>$('menu').close();$('modeBtn').onclick=()=>{$('menu').close();solo()?goOnline():goSolo()};
+$('menuBtn').onclick=()=>$('menu').showModal();$('closeBtn').onclick=()=>$('menu').close();$('hereBtn').onclick=()=>{$('menu').close();askHere()};$('modeBtn').onclick=()=>{$('menu').close();solo()?goOnline():goSolo()};
 $('listBtn').onclick=()=>listing.set(!listing.listed);
 $('name').oninput=()=>save('rung-name',$('name').value);$('name').onchange=()=>{const m=mine();if(m>=0&&!solo())seatRef(m).set({id:me,name:myName()}).catch(()=>{})};
-addEventListener('resize',()=>render());render();
+addEventListener('resize',()=>render());render();if(keep.get('baaz-here-go')===code){keep.set('baaz-here-go',null);askHere()}
 
 (async()=>{
  const slow=setTimeout(()=>{if(mode==='wait'){msg='The online table can\'t be reached yet. Check your internet. It will keep trying, and you can play alone meanwhile.';render()}},12000);
