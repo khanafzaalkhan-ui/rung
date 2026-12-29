@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='076d94780e')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='5f9a9c92e8')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -115,7 +115,7 @@ function drive(){
  if(!running()||!on_()||mine()<0||(!solo()&&seats[mine()].away)||busy)return;
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'||K==='j'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='j'?1300:K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:K==='p'?2000:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
- timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(E.bot(game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
+ timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
 let ac=null,hiss=null,mute=load('rung-sound')==='off';

@@ -6,6 +6,8 @@ const mix=(d,rnd)=>{for(let i=d.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 const without=(h,cs)=>h.filter(c=>!cs.includes(c));
 /* low: an Ace that counts as a two; dead: thrown while the rung was still closed, so it cannot cut */
 const worthOf=x=>x.low?.5:V(x.c),high=(t,rung)=>{let b=t[0];for(const x of t.slice(1))if(x.c[1]===b.c[1]?worthOf(x)>worthOf(b):rung&&x.c[1]===rung&&!x.dead)b=x;return b};
+/* what everyone at the table has seen: who could not follow which suit */
+const noted=(g,i,led,c)=>{const no=g.no?[...g.no]:Array(g.n).fill('');if(led&&c[1]!==led&&!no[i].includes(led))no[i]+=led;return no};
 const start=(p,n,rnd)=>({v:p.v+1,round:p.v+1,n,score:p.score?.length?p.score:[],dealer:p.dealer==null?Math.floor(rnd()*n):p.next??(p.dealer+1)%n,trick:[],over:false});
 
 /* ---- Rung for 4 (two teams) and Rung for 3 (everyone alone) ---- */
@@ -28,7 +30,7 @@ const rungGame=(n,first,target,shut,dr)=>{const sides=n===4?2:n,weak=(c,r)=>c[0]
  laid:(g,i,c)=>c[0]==='A'&&g.ace===i&&can(g)?{s:i,c,low:true}:{s:i,c},
  legal(g,i){const h=g.hands[i],t=g.trick;if(!t.length||t.length===n)return h;const f=h.filter(c=>c[1]===t[0].c[1]);return f.length?f:h},
  play(g,i,c){if(g.phase!=='play'||g.turn!==i||!G.legal(g,i).includes(c))return null;
-  const x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(g.trick.length===n?[]:g.trick),shut&&g.hid&&i===g.caller&&g.trick.length%n&&c[1]!==g.trick[0].c[1]?{...G.laid(g,i,c),down:true}/* the one who chose the rung throws an odd card face down */:G.laid(g,i,c)],got:[...g.got],score:[...g.score],winner:-1,took:-1,turn:(i+1)%n};
+  const x={...g,v:g.v+1,no:noted(g,i,g.trick.length%n?g.trick[0].c[1]:'',c),hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(g.trick.length===n?[]:g.trick),shut&&g.hid&&i===g.caller&&g.trick.length%n&&c[1]!==g.trick[0].c[1]?{...G.laid(g,i,c),down:true}/* the one who chose the rung throws an odd card face down */:G.laid(g,i,c)],got:[...g.got],score:[...g.score],winner:-1,took:-1,turn:(i+1)%n};
   const lay=()=>shut&&x.hid&&x.turn===x.caller&&!x.hands[x.caller].length?G.open(x,-1):x;/* the closed card is the last one its owner has */
   if(x.trick.length<n)return lay();
   const w=high(x.trick,g.rung).s,last=g.k+1===G.all,wc=x.trick.find(t=>t.s===w).c,ace=wc[0]==='A',/* sars are never picked up with an Ace; only the last sar has no such rule */take=due(g,w)&&(last||!weak(wc,x.rung));x.ace=ace?w:-1;x.winner=x.turn=w;x.k++;x.pile++;x.run=w;
@@ -61,16 +63,19 @@ const Thulla={side:i=>i,
  legal(g,i){const h=g.hands[i],t=g.done?[]:g.trick;if(!t.length)return g.first?['AS']:h;const f=h.filter(c=>c[1]===t[0].c[1]);return f.length?f:h},
  play(g,i,c){if(g.phase!=='play'||g.turn!==i||!Thulla.legal(g,i).includes(c))return null;const n=g.n,fresh=g.done||!g.trick.length;
   const x={...g,v:g.v+1,done:false,need:fresh?g.hands.filter(h=>h.length).length:g.need,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(fresh?[]:g.trick),{s:i,c}],out:[...g.out],score:[...g.score],pickup:-1,winner:-1};
+  /* seen by all: who is out of a suit, which cards somebody picked up, and how often a card was led */
+  x.no=noted(g,i,fresh?'':x.trick[0].c[1],c);x.kn=(g.kn||Array(n).fill([])).map((l,j)=>j===i?without(l,[c]):l);x.led={...g.led};if(fresh)x.led[c]=(x.led[c]||0)+1;
   const off=c[1]!==x.trick[0].c[1],hit=off&&!g.first,end=hit||x.trick.length===x.need;
   if(!end){let j=(i+1)%n;while(!x.hands[j].length||x.trick.some(t=>t.s===j))j=(j+1)%n;x.turn=j;return x}
   const w=high(x.trick).s,cards=x.trick.map(t=>t.c);x.done=true;x.winner=w;x.k++;x.first=false;
-  if(hit){x.pickup=w;x.by=i;x.hands=x.hands.map((h,j)=>j===w?[...h,...cards]:h)}else x.waste+=cards.length;
+  if(hit){x.pickup=w;x.by=i;x.hands=x.hands.map((h,j)=>j===w?[...h,...cards]:h);x.kn=x.kn.map((l,j)=>j===w?[...l,...cards]:l);x.no=x.no.map((s,j)=>j===w?[...s].filter(q=>!cards.some(d=>d[1]===q)).join(''):s)}else x.waste+=cards.length;
   x.hands.forEach((h,j)=>{if(!h.length&&!x.out.includes(j))x.out.push(j)});
   const left=x.hands.map((h,j)=>h.length?j:-1).filter(j=>j>=0);x.turn=w;while(left.length&&!x.hands[x.turn].length)x.turn=(x.turn+1)%n;
   if(left.length<=1||x.k>=250){x.phase='over';x.loser=left.length?left.reduce((a,j)=>x.hands[j].length>x.hands[a].length?j:a):-1;if(x.loser>=0)x.score[x.loser]++;x.next=x.loser>=0?x.loser:(g.dealer+1)%n}
   return x},
  bot(g){const i=g.turn,L=[...Thulla.legal(g,i)].sort((a,b)=>V(a)-V(b)||(a<b?-1:1)),t=g.done?[]:g.trick;
-  if(!t.length){const len=s=>g.hands[i].filter(c=>c[1]===s).length;return Thulla.play(g,i,L.reduce((a,c)=>V(c)*2+len(c[1])<V(a)*2+len(a[1])?c:a))}
+  /* leading: low cards from a suit the others still have. A suit somebody is out of comes straight back as a thulla, and so does a card that was led before */
+  if(!t.length){const len=s=>g.hands[i].filter(c=>c[1]===s).length,void_=s=>(g.no||[]).filter((q,j)=>j!==i&&g.hands[j].length&&q.includes(s)).length,safe=c=>(g.kn||[]).some((l,j)=>j!==i&&l.some(d=>d[1]===c[1]&&V(d)>V(c))),cost=c=>V(c)*2+len(c[1])+(void_(c[1])?(safe(c)?6:14+V(c)):0)+((g.led||{})[c]||0)*9;return Thulla.play(g,i,L.reduce((a,c)=>cost(c)<cost(a)?c:a))}
   if(L[0][1]!==t[0].c[1])return Thulla.play(g,i,L.at(-1));
   const top=V(high(t).c),under=L.filter(c=>V(c)<top),last=t.length===g.need-1;
   return Thulla.play(g,i,g.first||last?L.at(-1):under.length?under.at(-1):L[0])}};

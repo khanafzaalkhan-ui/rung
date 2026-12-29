@@ -10,7 +10,7 @@ const CallBreak={side:i=>i,ROUNDS:5,full:g=>g.trick.length===4,
  bid(g,i,n){if(g.phase!=='play'||g.stage!=='bid'||g.turn!==i||!(n>=1&&n<=8)||n%1)return null;const x={...g,v:g.v+1,bids:g.bids.map((b,j)=>j===i?n:b),turn:(i+1)%4};if(x.bids.every(b=>b))x.stage='play';return x},
  legal(g,i){if(g.stage==='bid')return[];const h=g.hands[i],t=CallBreak.full(g)?[]:g.trick;if(!t.length)return h;const b=high(t,'S').c,led=t[0].c[1],f=h.filter(c=>c[1]===led),over=L=>{const u=L.filter(c=>c[1]===b[1]&&V(c)>V(b));return u.length?u:null};
   if(f.length)return b[1]===led&&over(f)||f;const s=h.filter(c=>c[1]==='S');return b[1]==='S'?over(s)||h:s.length?s:h},
- play(g,i,c){if(g.phase!=='play'||g.stage!=='play'||g.turn!==i||!CallBreak.legal(g,i).includes(c))return null;const x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(CallBreak.full(g)?[]:g.trick),{s:i,c}],got:[...g.got],winner:-1,turn:(i+1)%4};
+ play(g,i,c){if(g.phase!=='play'||g.stage!=='play'||g.turn!==i||!CallBreak.legal(g,i).includes(c))return null;const x={...g,v:g.v+1,no:noted(g,i,g.trick.length%4?g.trick[0].c[1]:'',c),hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...(CallBreak.full(g)?[]:g.trick),{s:i,c}],got:[...g.got],winner:-1,turn:(i+1)%4};
   if(x.trick.length<4)return x;const w=high(x.trick,'S').s;x.winner=x.turn=w;x.k++;x.got[w]++;if(x.k<13)return x;
   x.phase='over';x.plus=x.bids.map((b,j)=>x.got[j]>=b?b*10+x.got[j]-b:-b*10);x.total=x.total.map((t,j)=>t+x.plus[j]);x.more=x.hand<CallBreak.ROUNDS;x.next=(g.dealer+1)%4;
   if(!x.more){const m=Math.max(...x.total),L=[0,1,2,3].filter(j=>x.total[j]===m);x.won=L.length===1?L[0]:-1;if(x.won>=0){x.score=[...x.score];x.score[x.won]++}}return x},
@@ -23,7 +23,7 @@ const CallBreak={side:i=>i,ROUNDS:5,full:g=>g.trick.length===4,
 const Mendikot={side:i=>i%2,full:g=>g.trick.length===4,
  deal(p,rnd=Math.random){const s=start(p,4,rnd);return{...s,score:scored(s,2),phase:'play',hands:dealt(4,13,rnd).hands,rung:'',caller:-1,got:[0,0],tens:[[],[]],k:0,winner:-1,kot:'',turn:(s.dealer+1)%4,won:-1}},
  legal(g,i){const h=g.hands[i],t=Mendikot.full(g)?[]:g.trick;if(!t.length)return h;const f=h.filter(c=>c[1]===t[0].c[1]);return f.length?f:h},
- play(g,i,c){if(g.phase!=='play'||g.turn!==i||!Mendikot.legal(g,i).includes(c))return null;const t=Mendikot.full(g)?[]:g.trick,x={...g,v:g.v+1,hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...t,{s:i,c}],got:[...g.got],tens:g.tens.map(l=>[...l]),winner:-1,turn:(i+1)%4};
+ play(g,i,c){if(g.phase!=='play'||g.turn!==i||!Mendikot.legal(g,i).includes(c))return null;const t=Mendikot.full(g)?[]:g.trick,x={...g,v:g.v+1,no:noted(g,i,t[0]?.c[1]||'',c),hands:g.hands.map((h,j)=>j===i?without(h,[c]):h),trick:[...t,{s:i,c}],got:[...g.got],tens:g.tens.map(l=>[...l]),winner:-1,turn:(i+1)%4};
   if(t.length&&!g.rung&&c[1]!==t[0].c[1]){x.rung=c[1];x.caller=i}if(x.trick.length<4)return x;
   const w=high(x.trick,x.rung).s;x.winner=x.turn=w;x.k++;x.got[w%2]++;for(const y of x.trick)if(y.c[0]==='T')x.tens[w%2].push(y.c);if(x.k<13)return x;
   const[a,b]=x.tens.map(l=>l.length);x.won=a!==b?a>b?0:1:x.got[0]>x.got[1]?0:1;x.kot=x.got[x.won]===13?'all':x.tens[x.won].length===4?'kot':'';x.phase='over';x.score=[...x.score];x.score[x.won]++;x.next=g.dealer%2===x.won?(g.dealer+1)%4:g.dealer;return x},

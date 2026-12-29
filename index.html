@@ -1726,6 +1726,32 @@ function pop(i,face,line,ms=2700){const seat=document.querySelector(`.seat[data-
 /* later(f, ms) runs f only if the round is still over */
 function celebrate(key,g,n,later,wait,sound){const R=roast(key,g,n);later(()=>R.win.forEach(i=>pop(i,key==='h'?'😂':'👑',null,4200)),wait+150);if(R.on>=0&&(R.line||R.lose.length))later(()=>{if(R.win.length)sound('sad');R.lose.filter(i=>i!==R.on).forEach(i=>pop(i,R.big&&!R.big.includes(i)?'😭':R.face,null,3000));pop(R.on,R.face,R.line,3000)},wait+1500)}
 function banter(key,g,p,sound){const L=moment(key,g,p);if(!L.length||document.hidden)return;setTimeout(()=>{if(L.some(x=>x.line))sound(L[0].face==='😎'||L[0].face==='🎉'?'pass':'sad');L.forEach(x=>pop(x.i,x.face,x.line))},key==='b'?1300:key==='l'||key==='c'?450:250)}
+/* How the bots think in the card games. A bot knows only what a careful player knows: its own cards, the cards already played, who could not follow a suit, and who picked up which cards.
+   It deals the unknown cards to the others at random in a way that fits all that, plays the rest of the round quickly with every card it could play now, and takes the card that did best on average.
+   Nothing is learned from one game to the next. */
+const Think=(()=>{
+ const trickGames='6rvotamph',rand=Math.random,mixed=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ /* one possible way the hidden cards could lie */
+ function guess(g,i){const H=g.hands,n=H.length,no=g.no||[],known=g.kn||[],shut=g.hid&&i!==g.caller,out=Array.from({length:n},(_,j)=>j===i?[...H[i]]:[]);let pool=[];for(let j=0;j<n;j++)if(j!==i)for(const c of H[j])(known[j]||[]).includes(c)?out[j].push(c):pool.push(c);
+  if(shut)pool.push(g.hid);if(g.stock)pool.push(...g.stock);mixed(pool);const x={...g,hands:out};if(shut)x.hid=pool.pop();
+  const order=[...Array(n).keys()].filter(j=>j!==i).sort((a,b)=>(no[b]||'').length-(no[a]||'').length||rand()-.5);
+  for(const j of order){const need=H[j].length-out[j].length,bad=no[j]||'';if(need<=0)continue;const take=[],rest=[];for(const c of pool)take.length<need&&!bad.includes(c[1])?take.push(c):rest.push(c);while(take.length<need)take.push(rest.pop());out[j].push(...take);pool=rest}
+  if(g.stock)x.stock=pool;return x}
+ /* how good a finished round is for player i */
+ const worth={
+  r:(x,i)=>(x.won===i%2?1:0)+(x.got[i%2]-x.got[1-i%2])/40+(x.gc>=0?x.gc===i%2?-.4:.2:0),
+  t:(x,i)=>(x.won===i?1:0)+x.got[i]/30,
+  a:(x,i)=>x.plus[i]/60-x.plus.reduce((a,p,j)=>j===i?a:a+p,0)/600,
+  m:(x,i)=>(x.won===i%2?1:0)+(x.tens[i%2].length-x.tens[1-i%2].length)/12+(x.kot?x.won===i%2?.4:-.4:0),
+  q:(x,i)=>x.won===i?1:-x.hands[i].length/20,
+  p:(x,i)=>(x.won===i?1:0)+(x.plus[i]-Math.max(...x.plus.filter((_,j)=>j!==i)))/200,
+  6:(x,i)=>(x.won===i%2?1:0)*(1+x.worth/40)+(x.sars[i%2]-x.sars[1-i%2])/40,
+  h:(x,i)=>x.loser===i?-1-x.hands[i].length/80:0};worth.o=worth.v=worth.r;
+ function best(key,E,g,ms){const i=g.turn;if(!trickGames.includes(key)||g.phase!=='play'||g.stage==='bid')return null;const L=E.legal(g,i),ask=!!E.mayCall?.(g,i);if(L.length<2&&!ask)return null;
+  const M=L.map(c=>({c,v:0,go:x=>E.play(x,i,c)}));if(ask)M.push({c:'ask',v:0,go:x=>E.call(x,i)});const t0=performance.now(),W=worth[key];let k=0;
+  for(;k<60;k++){if(k>3&&performance.now()-t0>ms||performance.now()-t0>ms*2)break;const w=guess(g,i);for(const m of M){let x=m.go(w),q=0;if(!x){m.v=-1e9;continue}while(x.phase==='play'&&q++<420){const y=E.bot(x);if(!y)break;x=y}m.v+=x.phase==='over'?W(x,i):key==='h'?-.5*x.hands[i].length/13:0}}
+  if(!k)return null;/* the ordinary choice wins when things are equal */const usual=E.bot(g),u=usual&&(usual.trick?.at(-1)?.c||'');let top=M[0];for(const m of M){m.v=m.v/k+(m.c===u?.004:0)-(key==='h'&&(g.done||!g.trick.length)?.06*Math.min(5,g.led?.[m.c]||0):0);/* not the same card again and again */if(m.v>top.v)top=m}return top.go(g)}
+ return{move:(key,E,g,ms=130)=>{try{return best(key,E,g,ms)||E.bot(g)}catch{return E.bot(g)}},guess}})();
 /* Emojis and short phrases for the players, shown beside their seat on every phone. Only the number of the choice is sent. */
 const EMOS=['😂','😎','😭','😡','😱','👏','❤️','🤔','🙏','🔥','😜','🥱'],
  PHRASES=[['👋','Assalam o Alaikum!','Hello, everyone!'],['👏','Shabash!','Well done!'],['🤩','Wah wah!','Wow!'],['⏰','Jaldi karo!','Hurry up!'],['🙏','Sorry yaar!','Sorry, friend!'],['💪','Main jeetunga!','I am going to win!'],['🤨','Yeh kya khela?','What was that?'],['😏','Sambhal ke!','Be careful!'],['🍀','Kismat hai!','Just luck!'],['☕','Chai lao!','Bring the tea!'],['🔁','Ek aur game!','One more game!'],['🤝','Khuda hafiz!','Goodbye!']];
@@ -1770,7 +1796,7 @@ const Rung={
   /* first round: whoever holds the jack of diamonds is sixth;
      after a bital the next player on the losing team deals and the score restarts */
   const end=p.bitalTo>=0&&!fresh,dealer=p.dealer==null||fresh?Math.floor(d.indexOf('JD')/8):end&&mod(p.dealer+1)%2!==p.bitalTo?mod(p.dealer+2):end?mod(p.dealer+1):mod(p.dealer+(p.score[1-p.dealer%2]>0?1:0)); /* same dealer until the points shift to the other team */
-  return{v:p.v+1,rules:2,round:p.v+1,doubled:-1,offer:-1,mask:fresh||!(p.mask>=0)?-1:p.mask,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
+  return{v:p.v+1,no:null,rules:2,round:p.v+1,doubled:-1,offer:-1,mask:fresh||!(p.mask>=0)?-1:p.mask,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
  /* s is a suit, or '' to pass. Everyone is asked once, ending with the dealer.
     The first choice needs 6 sars; a later player may challenge with 7. If all pass, the dealer must choose for 5. */
  call(p,s){const c=p.turn,last=c===p.dealer,bid=p.caller>=0;
@@ -1799,7 +1825,8 @@ const Rung={
  best(t,r){let b=t[0];for(const x of t.slice(1))if(x.c[1]===b.c[1]?val(x.c)>val(b.c):x.c[1]===r)b=x;return b},
  play(p,seat,c){
   if(p.phase!=='play'||p.offer>=0||p.turn!==seat||!Rung.legal(p,seat).includes(c))return null;
-  const n={...p,v:p.v+1,hands:p.hands.map((h,i)=>i===seat?h.filter(x=>x!==c):h),trick:[...(p.trick.length===6?[]:p.trick),{s:seat,c}],sars:[...p.sars],score:[...p.score],winner:-1,turn:mod(seat+1)};
+  const led=p.trick.length%6?p.trick[0].c[1]:'',no=p.no?[...p.no]:Array(6).fill('');if(led&&c[1]!==led&&!no[seat].includes(led))no[seat]+=led;/* seen by all: who is out of a suit */
+  const n={...p,v:p.v+1,no,hands:p.hands.map((h,i)=>i===seat?h.filter(x=>x!==c):h),trick:[...(p.trick.length===6?[]:p.trick),{s:seat,c}],sars:[...p.sars],score:[...p.score],winner:-1,turn:mod(seat+1)};
   if(n.trick.length===6){
    const w=Rung.best(n.trick,p.rung).s;n.winner=n.turn=w;n.sars[w%2]++;
    if(n.sars[w%2]>=n.need[w%2])Rung.finish(n,w%2)}
@@ -1850,7 +1877,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='076d94780e')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='5f9a9c92e8')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -1875,6 +1902,7 @@ const myName=()=>$('name').value.trim()||'Player';
 
 function fail(e){if(e?.code==='invalid_argument'){readOnly=true;msg=''}else if(e!=='stale')msg='That did not go through. Check your connection and try again.'}
 
+const SIX={legal:(g,i)=>Rung.legal(g,i),play:(g,i,c)=>Rung.play(g,i,c),bot:g=>Rung.play(g,g.turn,Rung.botPlay(g,g.turn))};
 async function commit(next){
  if(!next||busy)return;
  if(solo()){game=next;render();return}
@@ -1935,7 +1963,7 @@ function drive(){
  const rank=seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();
  if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  timer=setTimeout(()=>{timerKey='';if(busy||!game||!seats||!['rung','play','over'].includes(game.phase)||!auto(Rung.actor(game)))return;
-  commit(game.phase==='over'?Rung.deal(game):game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Rung.play(game,game.turn,Rung.botPlay(game,game.turn)))},
+  commit(game.phase==='over'?Rung.deal(game):game.phase==='rung'?Rung.call(game,Rung.botCall(game)):game.offer>=0?Rung.answer(game,Rung.botAnswer(game)):Think.move('6',SIX,game))},
   (game.phase==='over'?Math.max(1200,(game.bitalTo>=0?20000:nextDealer(game)%2!==game.dealer%2?7600:5400)-(Date.now()-overAt)):game.trick.length===6?2300:950)+dealLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */

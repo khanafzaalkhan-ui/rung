@@ -61,15 +61,17 @@ const jumper=E0=>{const E={side:i=>i,full:()=>false,
  over(x){if(!E.moves(x.b,x.turn,x.chain).length)return finish(x,1-x.turn,E.count(x.b,x.turn)?'stuck':'taken');
   if(x.still>=E0.quiet){const a=E.count(x.b,0),b=E.count(x.b,1);return finish(x,E0.must||a===b?-1:a>b?0:1,'quiet')}return x},
  move(g,i,f,t){if(g.phase!=='play'||g.turn!==i)return null;const m=E.moves(g.b,i,g.chain).find(m=>m.f===f&&m.t===t);if(!m)return null;const r=E.after(g.b,i,m);
-  return E.over({...g,v:g.v+1,b:r.b,turn:r.turn,chain:r.chain,still:m.x>=0||E0.king&&g.b[f]===g.b[f].toLowerCase()?0:g.still+1,last:{s:i,...m,c:g.b[m.x]||'',crowned:r.crowned}})},
+  return E.over({...g,v:g.v+1,past:m.x>=0?[]:[...(g.past||[]).slice(-13),g.b],b:r.b,turn:r.turn,chain:r.chain,still:m.x>=0||E0.king&&g.b[f]===g.b[f].toLowerCase()?0:g.still+1,last:{s:i,...m,c:g.b[m.x]||'',crowned:r.crowned}})},
  stop(g,i){return!E0.must&&g.phase==='play'&&g.turn===i&&g.chain>=0?E.over({...g,v:g.v+1,turn:1-i,chain:-1,last:{...g.last,x:-1,f:g.last.t}}):null},
  worth(b,i){let v=0;for(let k=0;k<b.length;k++){const s=sideOf(b[k]);if(s>=0)v+=(s===i?1:-1)*E0.value(b[k],k,s)}return v},
- look(b,turn,chain,me,d,al,be){const L=E.moves(b,turn,chain);if(!L.length)return turn===me?-1e5-d:1e5+d;if(d<=0&&chain<0)return E.worth(b,me);let best=turn===me?-1e9:1e9;for(const m of L){const r=E.after(b,turn,m),v=E.look(r.b,r.turn,r.chain,me,d-1,al,be);if(turn===me){if(v>best)best=v;if(v>al)al=v}else{if(v<best)best=v;if(v<be)be=v}if(al>=be)break}return best},
- bot(g){const i=g.turn,L=E.moves(g.b,i,g.chain);let best=L[0],top=-1e12;L.forEach((m,k)=>{const r=E.after(g.b,i,m),v=E.look(r.b,r.turn,r.chain,i,dice(g,1)<.25?1:3,-1e12,1e12)+dice(g,k+3)*(g.still>12?30:9);if(v>top){top=v;best=m}});return E.move(g,i,best.f,best.t)}};return E};
-const Draughts=jumper({must:true,quiet:80,start:Array.from({length:64},(_,k)=>{const r=k>>3,c=k&7;return(r+c)%2?r<3?'b':r>4?'a':'.':'.'}).join(''),king:(k,i)=>(k>>3)===(i?7:0),
+ /* with more pieces than the other side: go and find them */
+ chase(b,i){const a=E.count(b,i),o=E.count(b,1-i);if(a===o||a+o>14)return 0;const s=a>o?i:1-i,A=[],O=[];for(let k=0;k<b.length;k++){const q=sideOf(b[k]);if(q>=0)(q===s?A:O).push([Math.floor(k/E0.wide),k%E0.wide])}let v=0;for(const[y,x]of O){const D=A.map(([r,c])=>Math.max(Math.abs(r-y),Math.abs(c-x))).sort((p,q)=>p-q);v+=(D[0]||0)*2+(D[1]??D[0]??0)*2+(D[2]??0)}return(s===i?-1:1)*v},
+ look(b,turn,chain,me,d,al,be){const L=E.moves(b,turn,chain);if(!L.length)return turn===me?-1e5-d:1e5+d;if(d<=0&&chain<0)return E.worth(b,me)+E.chase(b,me);let best=turn===me?-1e9:1e9;for(const m of L){const r=E.after(b,turn,m),v=E.look(r.b,r.turn,r.chain,me,d-1,al,be);if(turn===me){if(v>best)best=v;if(v>al)al=v}else{if(v<best)best=v;if(v<be)be=v}if(al>=be)break}return best},
+ bot(g){const i=g.turn,L=E.moves(g.b,i,g.chain);let best=L[0],top=-1e12;L.forEach((m,k)=>{const r=E.after(g.b,i,m),few=E.count(g.b,0)+E.count(g.b,1)<=8,v=E.look(r.b,r.turn,r.chain,i,few?E0.deep+1:dice(g,1)<.12?1:E0.deep,-1e12,1e12)+dice(g,k+3)*(few?2:8)-(g.past||[]).filter(q=>q===r.b).length*45;/* not back and forth */if(v>top){top=v;best=m}});return E.move(g,i,best.f,best.t)}};return E};
+const Draughts=jumper({wide:8,deep:3,must:true,quiet:80,start:Array.from({length:64},(_,k)=>{const r=k>>3,c=k&7;return(r+c)%2?r<3?'b':r>4?'a':'.':'.'}).join(''),king:(k,i)=>(k>>3)===(i?7:0),
  near(b,k){const r=k>>3,c=k&7,p=b[k],L=[];for(const y of p==='a'?[-1]:p==='b'?[1]:[-1,1])for(const x of[-1,1]){const R=r+y,C=c+x;if(R<0||R>7||C<0||C>7)continue;const R2=R+y,C2=C+x;L.push([R*8+C,R2<0||R2>7||C2<0||C2>7?-1:R2*8+C2])}return L},
  value:(p,k,s)=>p===p.toUpperCase()?175:100+(s?k>>3:7-(k>>3))*3+((k&7)===0||(k&7)===7?2:0)});
-const Goti=jumper({must:false,quiet:60,start:'bbbbb'+'bbbbb'+'bb.aa'+'aaaaa'+'aaaaa',king:null,
+const Goti=jumper({wide:5,deep:3,must:false,quiet:60,start:'bbbbb'+'bbbbb'+'bb.aa'+'aaaaa'+'aaaaa',king:null,
  near(b,k){const r=Math.floor(k/5),c=k%5,L=[];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){if(!y&&!x||y&&x&&(r+c)%2)continue;const R=r+y,C=c+x;if(R<0||R>4||C<0||C>4)continue;const R2=R+y,C2=C+x;L.push([R*5+C,R2<0||R2>4||C2<0||C2>4?-1:R2*5+C2])}return L},
  value:(p,k)=>100+(k%5===2&&k>4&&k<20?2:0)});
 const DCOL=['#fff3da','#b3261e'];
