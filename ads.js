@@ -8,7 +8,10 @@ const ADS=[
 /* each table draws its own ad, a new one every round, and everyone at the table sees the same one */
 function adFor(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return ADS[(h>>>0)%ADS.length]}
 let adNow=ADS[0],adSeed='';const adCount=(id,place)=>{if(typeof account!=='undefined')account.ad(id,place)};
-function tableAd(code,round){const s=code+':'+(round||0);if(s===adSeed)return;adSeed=s;adNow=adFor(s);document.documentElement.style.setProperty('--ad',`url("${new URL(adNow.img,location.href).href}")`);document.querySelector('.felt')?.setAttribute('aria-label',adNow.alt+', carved in the table');
+/* the look of the table: picked by the table's code, so it is the same on every phone there and new at the next table */
+const LOOKS=['wood','felt','velvet','marble','truck','ajrak','tiles','rug'];let lookOf='';
+function tableLook(code){if(code===lookOf)return;lookOf=code;let h=5381;for(const c of 'look'+code)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;document.documentElement.dataset.look=window.LOOK||LOOKS[(h>>>0)%LOOKS.length]}
+function tableAd(code,round){tableLook(code);const s=code+':'+(round||0);if(s===adSeed)return;adSeed=s;adNow=adFor(s);document.documentElement.style.setProperty('--ad',`url("${new URL(adNow.img,location.href).href}")`);document.querySelector('.felt')?.setAttribute('aria-label',adNow.alt+', carved in the table');
  /* counted once it has really been on the screen */const seen=()=>{if(adSeed!==s)return;if(document.hidden)return setTimeout(seen,5000);adCount(adFor(s).id,'t')};setTimeout(seen,3000)}
 /* the signboard: starts with any ad and changes every few seconds */
 function signboard(a){let i=Math.floor(Math.random()*ADS.length);let inView=false,timer=0,counted=false;const pic=a.firstElementChild,look=()=>{clearTimeout(timer);if(!counted&&inView&&!document.hidden)timer=setTimeout(()=>{if(!inView||document.hidden)return;counted=true;adCount(ADS[i].id,'b')},1000)},show=()=>{const x=ADS[i];counted=false;look();pic.style.backgroundImage=`url(${x.img})`;a.setAttribute('aria-label',x.alt);if(x.link){a.href=x.link;a.target='_blank';a.rel='noopener'}else a.removeAttribute('href');a.classList.toggle('tap',!!x.link)};
