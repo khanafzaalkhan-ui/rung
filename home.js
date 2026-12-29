@@ -6,7 +6,7 @@ const who=()=>(load('rung-name')||'').trim(),inn=()=>!!account.info();let editin
 /* a friend's invite link brought us here: go on to that table after signing up */
 let going=null;try{going=sessionStorage.getItem('baaz-then')}catch{}
 function me(){const p=fresh??myPic(),n=who(),a=account.info(),up=!a&&!old;$('card').hidden=editing;$('form').hidden=!editing;$('face').innerHTML=$('bigFace').innerHTML=portrait(p,editing?$('name').value:n,'');$('hello').textContent=n;
- $('formTitle').textContent=a?'Your player':up?'Sign up':'Sign in';$('photo').firstChild.textContent=p?'Change photo':'Add a photo';$('noPhoto').hidden=!p;$('nameBox').hidden=$('picBox').hidden=!a&&old;$('ids').hidden=!!a;$('out').hidden=$('okBox').hidden=!a;$('swap').hidden=!!a;$('swap').textContent=up?'I already have an account':'I am new here: sign up';$('goBtn').textContent=a?'Save':up?'Sign up':'Sign in';$('pass').autocomplete=up?'new-password':'current-password';
+ $('formTitle').textContent=a?'Your player':up?'Sign up':'Sign in';$('photo').firstChild.textContent=p?'Change photo':'Add a photo';$('noPhoto').hidden=!p;$('nameBox').hidden=$('picBox').hidden=!a&&old;$('ids').hidden=!!a;$('out').hidden=$('okBox').hidden=$('newsBox').hidden=!a;$('newsTick').checked=TableNews.on();$('swap').hidden=!!a;$('swap').textContent=up?'I already have an account':'I am new here: sign up';$('goBtn').textContent=a?'Save':up?'Sign up':'Sign in';$('pass').autocomplete=up?'new-password':'current-password';
  $('formNote').textContent=a?'Other players see your name and photo, never your number or email.':up?'One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo. The owner of Online Baithak can also see your number or email, but never your password.':'Use the same details in the app and on every phone, and you are the same player everywhere.';
  $('acct').textContent=a?'Signed in with '+(a.label.includes('@')?a.label.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):a.label.slice(0,3)+'•••'+a.label.slice(-4)):'';$('acct').hidden=!a;try{badge()}catch{}}
 $('name').value=who();$('name').oninput=me;$('show').onchange=()=>$('pass').type=$('show').checked?'text':'password';$('swap').onclick=()=>{old=!old;$('warn').textContent='';me()};
@@ -29,7 +29,7 @@ $('out').onclick=async()=>{for(const x of mine)if(x.my>=0)try{await vacate({...x
 const signed=f=>{if(who()&&inn()&&!editing)return f();then=f;editing=true;me();stop(inn()?'Type your name and save it to go on.':'Sign up or sign in first. It takes a minute.');$('form').scrollIntoView({behavior:'smooth',block:'center'})};
 /* players who signed up before the owner could see numbers are told once, on the screen, and from then on it is sent; it can be switched off under Change */
 const consent=()=>{if(!inn()||editing||document.hidden){$('askOk').hidden=!inn()||editing||!keep.get('baaz-told');return}if(account.shares()===null){keep.set('baaz-told',1);$('askOk').hidden=false;account.share(true)}$('askOk').hidden=!keep.get('baaz-told');if(document.activeElement!==$('okTick'))$('okTick').checked=account.shares()===true},heardIt=()=>{keep.set('baaz-told',null);$('askOk').hidden=true};
-$('okYes').onclick=heardIt;$('okTick').onchange=()=>{account.share($('okTick').checked);$('okTick').blur();heardIt()};setTimeout(()=>{consent();setInterval(consent,1500)},window.ASK_MS||5000);
+$('newsTick').onchange=()=>TableNews.set($('newsTick').checked);$('okYes').onclick=heardIt;$('okTick').onchange=()=>{account.share($('okTick').checked);$('okTick').blur();heardIt()};setTimeout(()=>{consent();setInterval(consent,1500)},window.ASK_MS||5000);
 signboard($('sign'));me();if(inn())try{sessionStorage.removeItem('baaz-then')}catch{}else if(going)stop('Sign up or sign in first, then your table opens.');
 const go=code=>signed(()=>location.href=(tableOf(code).key==='6'?'index.html#':'play.html#')+code);
 /* join with a short code, or with a whole invite link pasted here */
@@ -54,7 +54,9 @@ function draw(){
  $('open').replaceChildren(...list.map(([c,t])=>card(c,t.T,t.names,quiet(t.act)||(t.playing?'Playing':'Waiting'))));
  $('none').hidden=!!list.length;$('none').textContent=ready?'No open tables right now. Start one and your friends will see it here.':'Looking for open tables';recent()}
 const lobby=openTable(LOBBY,BROKERS(),up=>{linked=up;draw()},true);
-lobby.collection('open').onSnapshot(q=>{ready=true;tables.clear();for(const d of q.docs){const t=d.data(),T=tableOf(d.id);if(!T||t.code!==d.id||typeof t.at!=='number')continue;if(idleFor(t)>QUIET*2){lobby.forget('open/'+d.id);continue}if(t.listed===true&&tables.size<80)tables.set(d.id,{T,names:(Array.isArray(t.names)?t.names:[]).slice(0,T.n).map(n=>String(n).slice(0,14)),who:(Array.isArray(t.who)?t.who:[]).map(String),playing:t.playing===true,at:Math.min(t.at,Date.now()),act:Math.min(typeof t.act==='number'?t.act:t.at,Date.now())})}onceEach();draw()});
+lobby.collection('open').onSnapshot(q=>{ready=true;tables.clear();for(const d of q.docs){const t=d.data(),T=tableOf(d.id);if(!T||t.code!==d.id||typeof t.at!=='number')continue;if(idleFor(t)>QUIET*2){lobby.forget('open/'+d.id);continue}if(t.listed===true&&tables.size<80)tables.set(d.id,{T,names:(Array.isArray(t.names)?t.names:[]).slice(0,T.n).map(n=>String(n).slice(0,14)),who:(Array.isArray(t.who)?t.who:[]).map(String),playing:t.playing===true,at:Math.min(t.at,Date.now()),act:Math.min(typeof t.act==='number'?t.act:t.at,Date.now())})}onceEach();draw();raw=q.docs.map(d=>[d.id,d.data()]);if(!first)first=new Set(raw.map(x=>x[0]))});
+/* the list is on this page already, so only tables that open while it is being looked at are announced */
+let raw=[],first=null;setInterval(()=>{if(first&&linked)TableNews.look(raw,load('rung-id')||'',()=>inn()&&!editing,go,c=>first.has(c)||shut.has(c)||mine.some(x=>x.code===c)).catch(()=>{})},3000);
 /* nobody is shown at two tables: a player counts only where he was active last */
 function onceEach(){const last=new Map();for(const[c,t]of tables)for(const w of t.who)if(!last.has(w)||tables.get(last.get(w)).act<t.act)last.set(w,c);for(const[c,t]of tables)if(t.who.length===t.names.length)t.names=t.names.filter((n,i)=>last.get(t.who[i])===c)}
 shut=closedTables(lobby,()=>{const r=keep.get('baaz-recent')||[],k=r.filter(x=>!shut.has(x.code));if(k.length!==r.length)keep.set('baaz-recent',k);draw.key='';draw()});
@@ -90,7 +92,7 @@ function choose(){for(const[t,b]of[['c','tabCards'],['b','tabBoard'],['k','tabKi
 let here=false;$('who2').onclick=()=>{here=true;choose()};$('who1').onclick=()=>{here=false;listed=true;if(tab!=='k')save('baaz-open','yes');choose()};$('who0').onclick=()=>{here=false;listed=false;if(tab!=='k')save('baaz-open','no');choose()};
 /* the children's own menu: tables start hidden from strangers there */
 const show=t=>{if(tab===t)return;tab=t;pick='';choose()};$('tabCards').onclick=()=>show('c');$('tabBoard').onclick=()=>show('b');$('tabKids').onclick=()=>show('k');
-const begin=(k,n,l,kids,one)=>{const code=newCode(k,n);signed(()=>{keep.set('baaz-new',{code,listed:l&&!one});keep.set('baaz-here-go',one?code:null);keep.set('baaz-last',{k,n,listed:l,kids,one:!!one});go(code)})};
+const begin=(k,n,l,kids,one)=>{const code=newCode(k,n);signed(()=>{keep.set('baaz-new',{code,listed:l&&!one,kids});keep.set('baaz-here-go',one?code:null);keep.set('baaz-last',{k,n,listed:l,kids,one:!!one});go(code)})};
 $('start').onclick=()=>begin(pick,size,listed,tab==='k',here);$('again').onclick=()=>begin(last.k,last.n,last.listed!==false,!!last.kids,!!last.one);choose();
 /* tables this phone was at: these are read directly, so hidden ones show their players here too, but only on this phone */
 const mine=[...(keep.get('baaz-recent')||[]).filter(x=>x&&tableOf(String(x.code))&&Date.now()-x.at<7*864e5).slice(0,3),...(keep.get('baaz-seats')||[]).filter(c=>tableOf(String(c))).map(code=>({code,at:Date.now()}))].filter((x,i,l)=>l.findIndex(y=>y.code===x.code)===i).map(x=>({code:x.code,at:x.at,used:0,T:tableOf(x.code),names:null,listed:null,db:null}));
@@ -102,7 +104,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b4a3820f18')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fae901a72f')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }

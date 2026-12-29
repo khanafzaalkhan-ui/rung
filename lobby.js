@@ -23,17 +23,17 @@ function tablePin(db,code,state){let seen=false,at=0,busy=false;const doc=db.doc
  doc.onSnapshot(s=>{const p=s.exists?cleanPin(s.data().pin):'';if(p&&p!==thePin){thePin=p;at=0;showPin();dispatchEvent(new Event('pin'))}if(!seen)setTimeout(()=>{seen=true;tick()},s.exists?0:1200)});setInterval(tick,60000);return{tick}}
 /* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
- let listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main'),pin=tablePin(db,code,state);
+ let kids=false,listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main'),pin=tablePin(db,code,state);
  const path=()=>listed?'open/'+code:'priv/'+id;
- const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now(),act:lastUse||Date.now()};at=n.at;
+ const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,...(kids?{kids}:{}),at:Date.now(),act:lastUse||Date.now()};at=n.at;
   try{n.who=await Promise.all((s.ids||[]).slice(0,6).map(whoTag));const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
    const v=l?n:await forOwner(n);if(!stopped)await lobby.doc(p).set(v)}catch{at=0}};
  /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
  const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
  const open=async()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);id=await hiddenId(code);let n=0;for(const p of['open/'+code,'priv/'+id])lobby.doc(p).onSnapshot(d=>{if(p[0]==='o'&&d.exists&&d.data().listed)shown=true;if(d.exists&&typeof d.data().at==='number')at=Math.max(at,Math.min(d.data().at,Date.now()));if(!ready&&++n===2){ready=true;check(Date.now())}});setInterval(()=>{const w=QUIET/45;if(Date.now()-at>w)check(Date.now()-w)},Math.min(15000,QUIET/45))};
- info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed}).catch(()=>{});return}
-  const before=listed;listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
- return{stop(){stopped=true;clearTimeout(late)},get listed(){return listed},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){pin.tick();const k=JSON.stringify(state());if(k!==last){last=k;check(Date.now())}}}}
+ info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed,...(born.kids?{kids:true}:{})}).catch(()=>{});return}
+  const before=listed;kids=!!(s.exists&&s.data().kids);listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
+ return{stop(){stopped=true;clearTimeout(late)},get listed(){return listed},set:on=>info.set({listed:!!on,...(kids?{kids}:{})}).catch(()=>{}),notify(){pin.tick();const s=state(),k=JSON.stringify(s);if(s?.mine&&s.playing&&s.ids.length>1&&k!==last)TableNews.met(s.ids).catch(()=>{});if(k!==last){last=k;check(Date.now())}}}}
 
 /* Orders from the owner are signed, so every phone can tell them from a fake one. */
 const OWNER={"kty": "EC", "crv": "P-256", "x": "bPnROIJvfcxh9Am6o7V0yWp4__Wcv0aX3H0eACGnkjM", "y": "h5MYfQhXa_cPJ7FI9EVhXbYVsaBF2lWlarS8-AqFMb8"},orderText=o=>['6baaz',o.code,o.closed?1:0,(o.out||[]).join(','),o.at].join('|');

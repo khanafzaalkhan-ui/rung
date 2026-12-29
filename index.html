@@ -420,6 +420,12 @@ On the main page: yes|مین پیج پر: ہاں
 On the main page: no|مین پیج پر: نہیں
 Play alone|اکیلے کھیلیں
 Go to the online table|آن لائن میز پر جائیں
+{n} is waiting to play {g}.|{n} {g} کی میز پر انتظار کر رہے ہیں۔
+{n} is playing {g}.|{n} {g} کھیل رہے ہیں۔
+1 seat is free.|ایک سیٹ خالی ہے۔
+{d} seats are free.|{d} سیٹیں خالی ہیں۔
+Not now|ابھی نہیں
+Tell me when players are waiting at a table|جب کھلاڑی میز پر انتظار کر رہے ہوں تو مجھے بتائیں
 Together on this phone|اسی فون پر مل کر
 Play together on this phone|اسی فون پر مل کر کھیلیں
 Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔
@@ -1080,9 +1086,11 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 .openr{top:46%;width:auto;padding:8px 18px 14px}.openr>span{white-space:nowrap}.openr .card{position:relative;display:block;width:76px;height:108px;font-size:23px;font-style:normal;margin:8px auto 0;animation:turnup .55s ease-out}@keyframes turnup{from{transform:rotateY(90deg) scale(.6)}}
 .openr .card,.openr .card *{text-shadow:none!important;filter:none}
 .slips{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(4,33px);grid-auto-rows:34px;gap:6px}.slip{display:block;width:100%;height:100%;min-height:0;padding:0;border-radius:4px;border:1.5px solid #a9814a;background:linear-gradient(100deg,#f8ecd0 0 48%,#d9bd85 49% 52%,#efdcb4 53%);box-shadow:0 2px 5px #0007;transform:rotate(var(--r,0deg));opacity:1!important}.slip.can{outline:2.5px solid #ffc94d}.slip.shown{background:#fffdf7;scale:1.35;z-index:2;display:grid;place-items:center}.gem{display:block;width:28px;height:28px}.gemsat{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(2,24px);gap:2px;background:#fff6e8e6;border-radius:9px;padding:3px}.gemsat.flat{grid-template-columns:none;grid-auto-flow:column}.gemsat .gem{width:24px;height:24px}.gems{display:inline-flex}.gems .gem{width:20px;height:20px}
-#askOk{background:#fff3d3;border:2px solid #e3ab2b;border-radius:16px;padding:12px 14px;margin:0 0 14px}#askOk[hidden]{display:none}#askOk p{margin:4px 0 10px;font-size:15px}#askOk div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#askOk button{min-height:48px;font-size:16px;padding:4px 8px}#okBox{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}#okBox[hidden]{display:none}#form #okBox input{width:24px;min-width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#form #okBox span{flex:1;min-width:0}#stats .contact{display:block;font-size:14px;color:#17696a;overflow-wrap:anywhere;padding:3px 0}#stats .people td small{display:block}
+#askOk{background:#fff3d3;border:2px solid #e3ab2b;border-radius:16px;padding:12px 14px;margin:0 0 14px}#askOk[hidden]{display:none}#askOk p{margin:4px 0 10px;font-size:15px}#askOk div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#askOk button{min-height:48px;font-size:16px;padding:4px 8px}#okBox,#newsBox{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}#okBox[hidden],#newsBox[hidden]{display:none}#form #okBox input,#form #newsBox input{width:24px;min-width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0}#form #okBox span,#form #newsBox span{flex:1;min-width:0}#stats .contact{display:block;font-size:14px;color:#17696a;overflow-wrap:anywhere;padding:3px 0}#stats .people td small{display:block}
 #who2{grid-column:1/-1}#holder{margin:0 auto 4px;width:fit-content;background:var(--table,#17696a);color:#fff;font-weight:700;border-radius:20px;padding:3px 18px;font-size:17px;max-width:90%;overflow-wrap:anywhere}#holder[hidden]{display:none}#act [data-here=take]{font-size:19px;min-height:64px;width:100%;max-width:440px}
 .heredlg{border:0;border-radius:18px;padding:18px;width:min(420px,calc(100vw - 28px));background:#fffaf0;color:#2b2118;max-height:92vh;overflow:auto;box-sizing:border-box}.heredlg::backdrop{background:#2b2118a0}.heredlg h2{margin:0 0 6px}.heredlg p{margin:0 0 12px}.heredlg .warn{color:#a83a05;font-weight:600;margin:10px 0}.heredlg .warn:empty{display:none}.hereseats{display:grid;gap:8px;margin-bottom:12px}.hereseats label{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;font-weight:600;font-size:15px}.hereseats input{width:100%;min-width:0;min-height:44px;font-size:17px;box-sizing:border-box;border:1.5px solid #b99f74;border-radius:12px;padding:4px 12px;background:#fff;color:inherit;font-family:inherit}.heredlg>button{width:100%;margin-top:8px;min-height:48px}.heredlg .opts{margin:0 0 8px}
+#news1{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));box-sizing:border-box;z-index:40;background:#fffdf7;color:#2b2118;border:2px solid #17696a;border-radius:16px;box-shadow:0 10px 34px #0006;padding:10px 14px 12px;animation:newsin .3s ease-out}#news1 p{margin:0;font-weight:700;font-size:16px}#news1 small{display:block;color:#6b5a45;font-size:14px;margin-bottom:8px}#news1 div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#news1 button{min-height:44px;padding:4px 8px;font-size:16px;width:100%;margin:0}@keyframes newsin{from{transform:translate(-50%,-110%)}}
+html:lang(ur) #news1 p,html:lang(ur) #news1 small{direction:rtl;text-align:right}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1339,17 +1347,17 @@ function tablePin(db,code,state){let seen=false,at=0,busy=false;const doc=db.doc
  doc.onSnapshot(s=>{const p=s.exists?cleanPin(s.data().pin):'';if(p&&p!==thePin){thePin=p;at=0;showPin();dispatchEvent(new Event('pin'))}if(!seen)setTimeout(()=>{seen=true;tick()},s.exists?0:1200)});setInterval(tick,60000);return{tick}}
 /* state() gives {mine, lead, seated, names, playing}. The first seated player's phone writes the table's note; another steps in if it does not. */
 function listTable(db,code,state,changed){
- let listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main'),pin=tablePin(db,code,state);
+ let kids=false,listed=false,shown=false,stopped=false,lobby=null,id='',at=0,ready=false,was=false,last='',late=0,wrote=null;const info=db.doc('info/main'),pin=tablePin(db,code,state);
  const path=()=>listed?'open/'+code:'priv/'+id;
- const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,at:Date.now(),act:lastUse||Date.now()};at=n.at;
+ const write=async()=>{const s=state();if(!s||!ready||stopped)return;if(s.mine)was=true;if(!was)return;const n={code,names:s.names.slice(0,6),playing:!!s.playing,listed,...(kids?{kids}:{}),at:Date.now(),act:lastUse||Date.now()};at=n.at;
   try{n.who=await Promise.all((s.ids||[]).slice(0,6).map(whoTag));const l=listed,p=path();if(wrote!==l){if(l)lobby.forget('priv/'+id);else if(shown)await lobby.doc('open/'+code).set({code,names:[],playing:false,listed:false,at:n.at});wrote=l;shown=l} /* a table that was never public leaves no trace in the public list */
    const v=l?n:await forOwner(n);if(!stopped)await lobby.doc(p).set(v)}catch{at=0}};
  /* since: when this change happened; if the lead phone has not reported it soon after, this one does */
  const check=since=>{const s=state();if(!ready||!s)return;if(s.mine)was=true;clearTimeout(late);if(s.lead||!s.names.length)write();else if(s.mine)late=setTimeout(()=>{if(at<since)write()},2500)};
  const open=async()=>{if(lobby)return;lobby=openTable(LOBBY,BROKERS(),()=>{},true);id=await hiddenId(code);let n=0;for(const p of['open/'+code,'priv/'+id])lobby.doc(p).onSnapshot(d=>{if(p[0]==='o'&&d.exists&&d.data().listed)shown=true;if(d.exists&&typeof d.data().at==='number')at=Math.max(at,Math.min(d.data().at,Date.now()));if(!ready&&++n===2){ready=true;check(Date.now())}});setInterval(()=>{const w=QUIET/45;if(Date.now()-at>w)check(Date.now()-w)},Math.min(15000,QUIET/45))};
- info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed}).catch(()=>{});return}
-  const before=listed;listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
- return{stop(){stopped=true;clearTimeout(late)},get listed(){return listed},set:on=>info.set({listed:!!on}).catch(()=>{}),notify(){pin.tick();const k=JSON.stringify(state());if(k!==last){last=k;check(Date.now())}}}}
+ info.onSnapshot(s=>{const born=keep.get('baaz-new');if(!s.exists&&born&&born.code===code){keep.set('baaz-new',null);info.set({listed:!!born.listed,...(born.kids?{kids:true}:{})}).catch(()=>{});return}
+  const before=listed;kids=!!(s.exists&&s.data().kids);listed=!!(s.exists&&s.data().listed);open();if(before!==listed)check(Date.now());changed()});
+ return{stop(){stopped=true;clearTimeout(late)},get listed(){return listed},set:on=>info.set({listed:!!on,...(kids?{kids}:{})}).catch(()=>{}),notify(){pin.tick();const s=state(),k=JSON.stringify(s);if(s?.mine&&s.playing&&s.ids.length>1&&k!==last)TableNews.met(s.ids).catch(()=>{});if(k!==last){last=k;check(Date.now())}}}}
 
 /* Orders from the owner are signed, so every phone can tell them from a fake one. */
 const OWNER={"kty": "EC", "crv": "P-256", "x": "bPnROIJvfcxh9Am6o7V0yWp4__Wcv0aX3H0eACGnkjM", "y": "h5MYfQhXa_cPJ7FI9EVhXbYVsaBF2lWlarS8-AqFMb8"},orderText=o=>['6baaz',o.code,o.closed?1:0,(o.out||[]).join(','),o.at].join('|');
@@ -1693,7 +1701,7 @@ const account=(()=>{
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
   push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
   sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
-  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','baaz-mates','baaz-news-log','baaz-news-quiet','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
 /* A little celebration for winners and friendly teasing for losers. Everything is worked out from the table itself,
    so every phone shows the same thing. Lines: [as friends say it, English]. */
 const TEASE={cry:[['Rona nahin!','No crying!'],['Agli baar sahi!','Better luck next time!'],['Seekh ke aao!','Go and practise!'],['Chai pilao ab!','Now you buy the tea!']],near:['Itna kareeb!','So close!']};
@@ -1814,6 +1822,27 @@ const Here=(()=>{const H={on:false,view:-1,last:0,ask:-1,passed:-1,
   no.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(!done)cancel?.()});box.className='hereseats';d.append(h,p,box,op,w,go,no);document.body.append(d);d.showModal()}};
  function chip(name){let e=document.getElementById('holder');if(!e){if(!name)return;e=document.createElement('p');e.id='holder';e.className='jeer0';document.getElementById('status').before(e)}e.hidden=!name;if(e.textContent!==name)e.textContent=name}
  return H})();
+/* A short message at the top when somebody waits at an open table. Only while the app is open, only on the main page or in a game alone against bots,
+   and only for people this player has played with or games this player plays. Each table once, ten minutes apart, four a day; "Not now" keeps it quiet for an hour. */
+const TableNews=(()=>{const GAP=window.NEWS_GAP||6e5,DAY=4,HOUR=36e5,said=new Set();let box=null,timer=0;
+ const on=()=>keep.get('baaz-news')!==0,log=()=>(keep.get('baaz-news-log')||[]).filter(t=>Date.now()-t<864e5);
+ const hide=()=>{clearTimeout(timer);box?.remove();box=null};
+ /* people met at tables, kept on this phone only, as the same marks the table list uses */
+ async function met(ids){const m={...keep.get('baaz-mates')};let c=false;for(const id of ids){const t=await whoTag(id);if(Date.now()-(m[t]||0)>HOUR){m[t]=Date.now();c=true}}if(c)keep.set('baaz-mates',Object.fromEntries(Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,80)))}
+ const played=k=>{const s=keep.get('baaz-stats')||{};return!!(s.p?.[k]||s.s?.[k])};
+ function show(x,go){hide();const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=s;return e},d=el('div','',''),p=el('p','',x.playing?`${x.name} is playing ${x.T.name}.`:`${x.name} is waiting to play ${x.T.name}.`),q=el('small','',x.free===1?'1 seat is free.':`${x.free} seats are free.`),r=el('div','',''),j=el('button','main','Join'),n=el('button','','Not now');
+  d.id='news1';d.setAttribute('role','status');j.onclick=()=>{hide();go(x.code)};n.onclick=()=>{keep.set('baaz-news-quiet',Date.now()+HOUR);hide()};r.append(j,n);d.append(p,q,r);document.body.append(d);box=d;timer=setTimeout(hide,window.NEWS_STAY||15000)}
+ /* list: tables as [code, table data]; me: my own id; ok(): may a message show just now */
+ async function look(list,me,ok,go,skip){if(box&&!ok())hide();if(box||!on()||!ok()||document.hidden||document.querySelector('dialog[open]'))return;const L=log(),now=Date.now();if(L.length>=DAY||L.some(t=>now-t<GAP)||(keep.get('baaz-news-quiet')||0)>now)return;
+  const mates=keep.get('baaz-mates')||{},mine=await whoTag(me);let best=null;
+  for(const[code,t]of list){const T=whichTable(code),names=Array.isArray(t.names)?t.names:[],who=Array.isArray(t.who)?t.who:[];if(!T||t.code!==code||t.listed!==true||t.kids||said.has(code)||skip?.(code)||!names.length||names.length>=T.n||who.includes(mine)||now-(+t.act||0)>24e4||now-(+t.at||0)>24e4)continue;
+   const k=who.findIndex(w=>mates[w]);if(k<0&&(t.playing||!played(T.key)))continue;const x={code,T,playing:t.playing===true,name:String(names[Math.max(0,k)]||'').slice(0,14)||'Player',free:T.n-names.length,v:(k>=0?2:0)+(t.playing?0:1)};if(!best||x.v>best.v)best=x}
+  if(!best||box||!ok())return;said.add(best.code);keep.set('baaz-news-log',[...L,now]);show(best,go)}
+ /* in a game alone: listens to the list only while that game goes on */
+ function whileAlone(me,alone,own,go){let db=null,T=new Map(),shut=new Set(),since=0;setInterval(()=>{const a=alone()&&on();if(!a){since=0;hide();if(db){db.close();db=null;T.clear()}return}since=since||Date.now();if(Date.now()-since<(window.NEWS_WAIT||20000))return;
+   if(!db){const d=db=openTable(LOBBY,BROKERS(),()=>{},true);d.collection('open').onSnapshot(q=>{T=new Map(q.docs.map(x=>[x.id,x.data()]))});shut=closedTables(d,()=>{})}
+   look([...T],me,alone,go,c=>c===own||shut.has(c))},3000)}
+ return{on,set:v=>{keep.set('baaz-news',v?1:0);if(!v)hide()},met,look,whileAlone,hide}})();
 /* Ad places: the wooden signboard on the main page, the middle of every card table, and the sign on every board game.
    To add an ad: put its carved picture (880 by 352, see-through) in the site and add a line here. */
 const OWNERWA=t=>'https://wa.me/923465326208?text='+encodeURIComponent(t);
@@ -1922,7 +1951,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b4a3820f18')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fae901a72f')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -2219,7 +2248,7 @@ render();
  voice=openVoice(db,me,()=>$('name').value.trim().slice(0,14),quiet=>{if(quiet)return paintVoice();if(voice.moved){voice.moved=false;msg='Voice moved to your other screen, where you joined last.';return render()}const shut=Object.values(voice.peers).some(p=>p.blocked);if(shut){msg='Tap the screen once to hear the others.';return render()}if(msg.startsWith('Tap the screen'))msg='';const bad=Object.values(voice.peers).find(p=>p.fails>=2&&!p.ok&&!p.via&&!p.tab);if(voice.on&&bad){const s=seats?.find(s=>s.id===bad.pid);msg=`Voice can't reach ${s?s.name:'one player'} on this network. Try Wi-Fi, or a different network.`}else if(msg.startsWith('Voice can'))msg='';render()});
  gameRef().onSnapshot(s=>{server=s.exists&&s.data().phase?s.data():Rung.blank();got()});
  db.collection('tables/main/seats').onSnapshot(q=>{const a=NOBODY();for(const x of q.docs){const i=+x.id.slice(1),d=x.data();if(a[i]&&d.id)a[i]={id:String(d.id),name:String(d.name||'').slice(0,14),away:!!d.away}}/* back from away: a fresh wait */if(live.seats?.some((s,i)=>s.away&&!a[i].away))seenAt=Date.now();live.seats=a;got();if(!woke&&!document.hidden){woke=true;wake()}});
- obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();one=oneSeat(code,me,db);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
+ obeyOwner(db,code,me,()=>listing?.stop());closeWhenIdle(db,code,()=>!solo()&&!offline,()=>voice?.on&&!solo(),()=>listing?.stop());account.start();TableNews.whileAlone(me,()=>solo()&&!Here.on,code,c=>{location.href=(whichTable(c).key==='6'?'index.html#':'play.html#')+c});one=oneSeat(code,me,db);pics=pictures(db,me,()=>mode==='online'&&mine()>=0,render);
  listing=listTable(db,code,()=>{if(mode!=='online'||!seats)return null;const m=mine();return{mine:m>=0,lead:m>=0&&active(m)&&!seats.some((s,i)=>i<m&&active(i)),names:seats.filter(s=>s.id).map(s=>s.name||'Player'),ids:seats.filter(s=>s.id).map(s=>s.id),seated:seats.filter(s=>s.id).length,playing:game?.phase!=='lobby'}},render);
  try{await db.start}catch{msg='The online table could not start in this browser. You can still play alone.';render()}
 })();

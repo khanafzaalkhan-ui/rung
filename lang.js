@@ -416,6 +416,12 @@ On the main page: yes|مین پیج پر: ہاں
 On the main page: no|مین پیج پر: نہیں
 Play alone|اکیلے کھیلیں
 Go to the online table|آن لائن میز پر جائیں
+{n} is waiting to play {g}.|{n} {g} کی میز پر انتظار کر رہے ہیں۔
+{n} is playing {g}.|{n} {g} کھیل رہے ہیں۔
+1 seat is free.|ایک سیٹ خالی ہے۔
+{d} seats are free.|{d} سیٹیں خالی ہیں۔
+Not now|ابھی نہیں
+Tell me when players are waiting at a table|جب کھلاڑی میز پر انتظار کر رہے ہوں تو مجھے بتائیں
 Together on this phone|اسی فون پر مل کر
 Play together on this phone|اسی فون پر مل کر کھیلیں
 Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔

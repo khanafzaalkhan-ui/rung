@@ -61,4 +61,4 @@ const account=(()=>{
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
   push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
   sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
-  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','baaz-mates','baaz-news-log','baaz-news-quiet','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
