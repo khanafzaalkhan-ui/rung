@@ -67,6 +67,154 @@ Copy the invite link first, then tap here|پہلے دعوت کا لنک کاپی
 Copy the invite link from WhatsApp first, then tap here.|پہلے واٹس ایپ سے دعوت کا لنک کاپی کریں، پھر یہاں دبائیں۔
 You are already at that table.|آپ پہلے سے اسی میز پر ہیں۔
 Language, زبان|زبان
+All games|ساری گیمز
+🎈 Kids Corner|🎈 بچوں کا کونا
+Easy games for children. Tables here open only with your link, so strangers do not come in.|بچوں کی آسان گیمز۔ یہاں کی میزیں صرف آپ کے لنک سے کھلتی ہیں، تاکہ اجنبی نہ آئیں۔
+Party game|محفل کی گیم
+Say how many sars you will win|بتائیں کتنے سر جیتیں گے
+Two teams fight for the four tens|چار دہلوں کے لیے دو ٹیموں کی لڑائی
+Pick up cards, build houses, clear the floor|پتے اٹھائیں، گھر بنائیں، فرش صاف کریں
+Build each suit up and down from the seven|ستّے سے اوپر اور نیچے پتے لگائیں
+Match all your cards in groups|اپنے سارے پتوں کے سیٹ بنائیں
+Find the Chor among your friends|دوستوں میں چور ڈھونڈیں
+Climb the ladders, watch out for the snakes|سیڑھیاں چڑھیں، سانپوں سے بچیں
+Drop your pieces, make a line of four|گوٹیاں گرائیں، چار کی لائن بنائیں
+Jump over the other pieces and take them|دوسرے کی گوٹیاں کود کر ماریں
+The village game: 12 pieces each on the lines|گاؤں کا کھیل: لکیروں پر 12، 12 گوٹیاں
+Next round|اگلا راؤنڈ
+How many sars will you win?|آپ کتنے سر جیتیں گے؟
+{n} is choosing how many sars|{n} سوچ رہے ہیں کتنے سر جیتیں گے
+Round {d} of 5.|راؤنڈ {d}، کل 5۔
+Round {d} of 5 is over.|پانچ میں سے راؤنڈ {d} ختم۔
+Round {d} of 10|راؤنڈ {d}، کل 10
+Spades is always the rung.|حکم ہمیشہ رنگ ہے۔
+Said {d}|بولے {d}
+Said|بولے
+Won|جیتے
+Points|پوائنٹ
+Total|کل
+Seeps|سیپ
+Follow {s} with a higher card.|{s} کا بڑا پتا دیں۔
+You have no {s}, so play a spade.|آپ کے پاس {s} نہیں، حکم لگائیں۔
+You have no {s}.|آپ کے پاس {s} نہیں۔
+Your card makes the rung.|آپ کا پتا رنگ بنائے گا۔
+Level. Nobody wins this game.|برابر۔ یہ گیم کوئی نہیں جیتا۔
+{n} wins the game with {z} points!|{n} {z} پوائنٹ کے ساتھ گیم جیت گئے!
+{n} win the game with {z} points!|{n} {z} پوائنٹ کے ساتھ گیم جیت گئے!
+{z} points|{z} پوائنٹ
+Win three tens, or two tens and more sars.|تین دہلے جیتیں، یا دو دہلے اور زیادہ سر۔
+No rung yet. The first player who cannot follow makes it.|ابھی کوئی رنگ نہیں۔ جس کے پاس پہلے نشان نہ ہو وہی رنگ بنائے گا۔
+Whitewash!|وائٹ واش!
+Mendikot!|مینڈی کوٹ!
+Whitewash! Team {t} took all 13 sars|وائٹ واش! {t} ٹیم نے پورے 13 سر لیے
+Mendikot! Team {t} took all four tens|مینڈی کوٹ! {t} ٹیم نے چاروں دہلے لیے
+Team {t} wins with three tens|{t} ٹیم تین دہلوں سے جیتی
+Two tens each. Team {t} wins with {d} sars|دو دو دہلے۔ {t} ٹیم {d} سر سے جیتی
+Start with the 7 of hearts.|پان کے ستّے سے شروع کریں۔
+Play a card that fits.|جو پتا لگ سکے وہ چلیں۔
+You have to pass.|پاس کرنا ہوگا۔
+{d} this round|اس راؤنڈ میں {d}
+The floor is shown after the first house is chosen|پہلا گھر چننے کے بعد فرش نظر آئے گا
+The floor is empty|فرش خالی ہے
+House of {d}|{d} کا گھر
+Choose the house you will start with.|شروع کے لیے اپنا گھر چنیں۔
+{n} is choosing a house|{n} گھر چن رہے ہیں
+A is 1, J is 11, Q is 12, K is 13.|A ایک ہے، J گیارہ، Q بارہ اور K تیرہ۔
+Your first move must use the {d}.|آپ کی پہلی چال {d} کی ہونی چاہیے۔
+Choose a card.|ایک پتا چنیں۔
+What do you do with this card?|اس پتے کا کیا کریں گے؟
+Pick up {d} cards|{d} پتے اٹھائیں
+Pick up {d} card|{d} پتا اٹھائیں
+Make a house of {d}|{d} کا گھر بنائیں
+Add to the house of {d}|{d} کے گھر میں ملائیں
+Raise {d} to {d2}|{d} کو {d2} کا گھر بنائیں
+Put it down|فرش پر رکھیں
+Seep!|سیپ!
+{n} cleared the floor.|{n} نے فرش صاف کر دیا۔
+{n} picked up {d} cards.|{n} نے {d} پتے اٹھائے۔
+{n} picked up {d} card.|{n} نے {d} پتا اٹھایا۔
+{n} made a house of {d}.|{n} نے {d} کا گھر بنایا۔
+{n} added to the house of {d}.|{n} نے {d} کے گھر میں ملایا۔
+{n} raised a house to {d}.|{n} نے گھر بڑھا کر {d} کا کر دیا۔
+{n} put down a card.|{n} نے پتا فرش پر رکھا۔
+Both sides are level.|دونوں برابر ہیں۔
+{y} leads by {d}.|{y} {d} پوائنٹ آگے۔
+{y} lead by {d}.|{y} {d} پوائنٹ آگے۔
+100 ahead wins the game.|100 آگے ہونے پر جیت۔
+{y} got less than nine points.|{y} نو سے کم پوائنٹ لے سکے۔
+{y} wins the game!|{y} گیم جیت گئے!
+{y} win the game!|{y} گیم جیت گئے!
+{y} wins the game, {d} points ahead!|{y} {d} پوائنٹ آگے رہ کر گیم جیت گئے!
+{y} win the game, {d} points ahead!|{y} {d} پوائنٹ آگے رہ کر گیم جیت گئے!
+{d} points ahead|{d} پوائنٹ آگے
+From the deck|گڈی سے
+Take the {c}|{c} اٹھائیں
+{n} took a card from the deck.|{n} نے گڈی سے پتا اٹھایا۔
+{n} took the {c}.|{n} نے {c} اٹھایا۔
+Lines mark cards that already match.|لکیر والے پتے سیٹ میں لگ چکے ہیں۔
+Not matched yet: {d}.|ابھی باقی: {d}۔
+All your cards match!|آپ کے سارے پتے لگ گئے!
+Throw the marked card to win.|جیتنے کے لیے نشان والا پتا پھینکیں۔
+Throw one card.|ایک پتا پھینکیں۔
+All cards match|سارے پتے لگ گئے
+Badshah|بادشاہ
+Wazeer|وزیر
+Sipahi|سپاہی
+Chor|چور
+Closed slip|بند پرچی
+You are giving out the slips|آپ پرچیاں بانٹ رہے ہیں
+{n} is giving out the slips|{n} پرچیاں بانٹ رہے ہیں
+You are the Badshah!|آپ بادشاہ ہیں!
+{n} is the Badshah|{n} بادشاہ ہیں
+Who is my Wazeer?|میرا وزیر کون؟
+You are the Wazeer.|آپ وزیر ہیں۔
+Who is the Chor?|چور کون ہے؟
+{n} is the Wazeer and must find the Chor|{n} وزیر ہیں، انہیں چور پکڑنا ہے
+You are the Chor.|آپ چور ہیں۔
+Keep a straight face!|چہرے سے پتا نہ چلنے دیں!
+You are the Sipahi.|آپ سپاہی ہیں۔
+Do not give it away!|راز نہ کھولیں!
+Caught!|پکڑا گیا!
+Escaped!|بچ نکلا!
+The Chor is caught!|چور پکڑا گیا!
+It was {n}.|چور تھے {n}۔
+Wrong!|غلط!
+The Chor was {n}.|چور تھے {n}۔
+On {d}|خانہ {d}
+You climb a ladder to {d}!|سیڑھی! آپ {d} پر پہنچ گئے!
+{n} climbs a ladder to {d}!|سیڑھی! {n} {d} پر پہنچ گئے!
+A snake!|سانپ!
+You slide down to {d}.|آپ پھسل کر {d} پر آ گئے۔
+{n} slides down to {d}.|{n} پھسل کر {d} پر آ گئے۔
+{n} rolled {d}, but only {d2} steps are left.|{n} کا {d} آیا، مگر صرف {d2} قدم باقی ہیں۔
+{n} rolled {d}, but only 1 step is left.|{n} کا {d} آیا، مگر صرف 1 قدم باقی ہے۔
+{n} rolled {d}.|{n} کا {d} آیا۔
+{n} reach 100 and win!|{n} 100 پر پہنچ کر جیت گئے!
+{n} reaches 100 and wins!|{n} 100 پر پہنچ کر جیت گئے!
+Snakes and ladders board|سانپ سیڑھی کا بورڈ
+Four in a Row board|چار کی لائن کا بورڈ
+Draughts board|ڈرافٹ کا بورڈ
+Barah Goti board|بارہ گوٹی کا بورڈ
+Column {d}|قطار {d}
+Move here|یہاں چلیں
+Tap a column.|کوئی قطار دبائیں۔
+Red|لال
+Yellow|پیلا
+Four in a row!|چار کی لائن بن گئی!
+{d} left|{d} باقی
+{n} made a Badshah!|{n} نے بادشاہ بنا لیا!
+{n} took a piece.|{n} نے ایک گوٹی ماری۔
+Take one more!|ایک اور ماریں!
+You can take one more.|آپ ایک اور مار سکتے ہیں۔
+You must take a piece.|گوٹی مارنا ضروری ہے۔
+Tap a piece.|کوئی گوٹی دبائیں۔
+Stop here|یہیں رکیں
+Nobody could take more pieces.|کوئی اور گوٹی نہیں مار سکا۔
+All pieces taken!|ساری گوٹیاں ختم!
+You have no move left.|آپ کی کوئی چال باقی نہیں۔
+{n} has no move left.|{n} کی کوئی چال باقی نہیں۔
+No piece taken for a long time.|بہت دیر سے کوئی گوٹی نہیں مری۔
+Ek dehla bhi nahin!|ایک دہلا بھی نہیں!
 Comments and suggestions|رائے اور مشورے
 Privacy|پرائیویسی
 Owner|مالک
@@ -525,7 +673,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};
@@ -533,7 +681,7 @@ const kind=(s,many)=>{s=s.toLowerCase();if(RK[s])return RK[s][many?1:0];const b=
 /* a player's own name stays as it is, kept apart so that it does not upset the order of the words */
 const who=s=>/^you$/i.test(s)?'آپ':/^Bot \d$/.test(s)?'بوٹ '+s[4]:/^Player( \d)?$/.test(s)?'کھلاڑی'+s.slice(6):'\u2068'+s+'\u2069';
 const MEN={pawn:'پیادہ',knight:'گھوڑا',bishop:'فیلہ',rook:'رخ',queen:'وزیر',king:'بادشاہ'};
-const TYPE={m:['\\d(?:, \\d)* and \\d',x=>x.replaceAll(', ','، ').replace(' and ',' اور ')],q:['[a-h][1-8]',x=>x],p:[Object.keys(MEN).join('|'),x=>MEN[x]],n:['.{1,16}?',who],d:['\\d+',x=>x],s:['spades|hearts|clubs|diamonds',x=>SU[x]],t:['Gold|Blue',x=>TM[x]],g:[Object.keys(GM).join('|'),x=>GM[x]],x:['.{1,120}?',x=>'\u2068'+x+'\u2069'],
+const TYPE={z:['-?\\d+(?:\\.\\d)?',x=>x],y:['Team (?:Gold|Blue)|(?!Team ).{1,16}?',x=>/^Team /.test(x)?TM[x.slice(5)]+' ٹیم':who(x)],m:['\\d(?:, \\d)* and \\d',x=>x.replaceAll(', ','، ').replace(' and ',' اور ')],q:['[a-h][1-8]',x=>x],p:[Object.keys(MEN).join('|'),x=>MEN[x]],n:['.{1,16}?',who],d:['\\d+',x=>x],s:['spades|hearts|clubs|diamonds',x=>SU[x]],t:['Gold|Blue',x=>TM[x]],g:[Object.keys(GM).join('|'),x=>GM[x]],x:['.{1,120}?',x=>'\u2068'+x+'\u2069'],
  l:['.{1,60}?',x=>x.split(/, | and /).map(who).join('، ')],k:[rk,x=>kind(x,/s$/i.test(x))],r:['(?:No|One|Two|Three|Four) '+rk,x=>{const[a,b]=x.split(' ');return CN[a][0]+' '+kind(b,CN[a][1])}],c:['(?:10|[2-9]|Jack|Queen|King|Ace) of (?:spades|hearts|clubs|diamonds)',x=>{const[a,,b]=x.split(' ');const k=kind(a),f=/ی$|بیگم/.test(k);return SU[b]+(f?' کی ':' کا ')+k}]};
 const exact=new Map(Object.entries(GM)),forms=[],q=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
 const add=(en,ur)=>{if(!en||!ur)return;if(!/\{\w\d?\}/.test(en)){exact.set(en,ur);memo.clear();return}const keys=[];let re='';for(const p of en.split(/(\{\w\d?\})/)){const m=/^\{((\w)\d?)\}$/.exec(p);if(m){keys.push([m[1],m[2]]);re+='('+TYPE[m[2]][0]+')'}else re+=q(p)}
@@ -559,7 +707,7 @@ let now='en';try{if(JSON.parse(localStorage.getItem('baaz-lang'))==='ur')now='ur
 /* names typed by people, and parts that look after their own language, are left alone */
 const RAW='script,style,.pic,#hello,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
 function text(n){const p=n.parentElement;if(!p||!n.data.trim())return;const o=was.get(n);if(o&&o.ur===n.data)return;if(p.closest(RAW))return;let r;const s=n.data.trim();
- if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
+ if(p.matches('.house>small,.sheet td:first-child,[data-cv^=chor]'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^Team (Gold|Blue)$/.test(s)?say(s):people(s);else if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
  if(r==null){was.delete(n);return}const u=(/^\s/.test(n.data)?' ':'')+r+(/\s$/.test(n.data)?' ':'');was.set(n,{en:n.data,ur:u});n.data=u}
 function attr(e){for(const a of ATT){const v=e.getAttribute(a);if(!v||e.closest('.rulesbox'))continue;const o=was.get(e)||{};if(o[a]?.ur===v)continue;const r=say(v);if(r!=null){o[a]={en:v,ur:r};was.set(e,o);e.setAttribute(a,r)}}}
 function each(root,t,e){if(root.nodeType===3)return t(root);if(root.nodeType!==1&&root.nodeType!==9)return;if(root.nodeType===1&&root.matches('['+ATT.join('],[')+']'))e(root);const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(t);root.querySelectorAll('['+ATT.join('],[')+']').forEach(e)}

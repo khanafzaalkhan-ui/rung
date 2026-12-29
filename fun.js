@@ -17,6 +17,12 @@ function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[
  else if(key==='b'){win=[g.won];lose=all.filter(i=>i!==g.won);on=lose.reduce((a,i)=>g.hands[i].length>g.hands[a].length?i:a);const c=g.hands[on].length;line=c>14?[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]:c<3?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`];if(c>14)face='🤡'}
  else if(key==='k'){win=[g.won];on=1-g.won;lose=[on];const c=g.hands[on].length;if(c>9){face='🤡';line=[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]}else line=c===1?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`]}
  else if(key==='l'){const home=i=>g.pos[i].filter(p=>p===56).length,side=i=>g.team?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🥱',line:['Kisi ne nahin maara!','Nobody killed anyone!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose.reduce((a,i)=>home(i)<home(a)?i:a);if(g.big?.length){on=g.big[0];return{win,lose,face:'🤡',line:['Bari haar! Ek bhi maar nahin!','Big loss! Not one kill!'],on,big:g.big}}if(!home(on)){face='🐔';line=['Ek goti bhi ghar nahin!','Not one piece home!']}else if(home(on)===3)line=['Bas ek goti reh gayi!','Just one piece short!']}
+ else if('sfdgamqeuw'.includes(key)){const two=key==='m'||key==='e',side=i=>two?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🤝',line:['Barabar ki takkar!','An even fight!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose[(g.round+g.v)%lose.length];
+  if(key==='s'){on=lose.reduce((a,i)=>g.pos[i]>g.pos[a]?i:a);if(g.pos[on]>90)line=TEASE.near}
+  else if(key==='m'&&g.kot){face='🐔';line=g.kot==='all'?['Ek sar bhi nahin!','Not even one sar!']:['Ek dehla bhi nahin!','Not even one ten!']}
+  else if(key==='q'||key==='u'){on=lose.reduce((a,i)=>g.hands[i].length>g.hands[a].length?i:a);const c=g.hands[on].length;if(key==='q')line=c===1?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`]}
+  else if(key==='w'){on=lose.reduce((a,i)=>g.total[i]<g.total[a]?i:a);face='🥷'}
+  else if(key==='f'){face='🙈';line=['Dekha hi nahin!','You did not see it!']}}
  else if(key==='x'||key==='c'){if(!(g.won>=0)){lose=all;face=key==='x'?'🥱':'🤝';on=0;line=key==='x'?['Koi nahin jeeta!','Nobody could win!']:['Barabar ki takkar!','An even fight!']}
   else{win=[g.won];lose=[1-g.won];on=1-g.won;const moves=key==='c'?+g.fen.split(' ')[5]:0;
    if(key==='x'){face='🙈';line=['Dekha hi nahin!','You did not see it!']}

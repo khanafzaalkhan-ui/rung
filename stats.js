@@ -2,7 +2,7 @@
 function showStats(box,read,now){
  const all=new Map(),seen=new Map(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},num=v=>Number.isFinite(+v)&&+v>0?Math.min(Math.floor(+v),1e6):0,sum=o=>Object.values(o||{}).reduce((a,v)=>a+num(v),0),fmt=n=>n.toLocaleString('en');
  const key=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())},back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d},short=d=>d.toLocaleDateString('en',{day:'numeric',month:'short'});
- const GAMESL=[['6','6 Baaz'],...['r','t','h','b','k','l','c','x'].map(k=>[k,GAMES[k].name])];let every=false,timer=0,ready=false;
+ const GAMESL=[['6','6 Baaz'],...Object.keys(GAMES).map(k=>[k,GAMES[k].name])];let every=false,timer=0,ready=false;
  const db=openTable(STATS,BROKERS(),()=>{},true);db.collection('st').onSnapshot(async q=>{const live=new Set();for(const d of q.docs){const n=d.data();live.add(d.id);if(seen.get(d.id)===n.iv)continue;seen.set(d.id,n.iv);try{const t=await read(n);if(t&&typeof t==='object')all.set(d.id,t)}catch{}}for(const k of all.keys())if(!live.has(k))all.delete(k);ready=true;clearTimeout(timer);timer=setTimeout(draw,300)});
  /* one bar for each of the last 14 days; tap or point at a bar to read it */
  function days(title,get,one,many){const w=el('figure','days'),cap=el('figcaption'),pick=el('span','pick'),bars=el('div','bars'),L=Array.from({length:14},(_,i)=>back(13-i)),v=L.map(d=>get(key(d))),max=Math.max(1,...v),say=i=>pick.textContent=`${i===13?'Today':short(L[i])}: ${fmt(v[i])} ${v[i]===1?one:many}`;
