@@ -15,8 +15,8 @@ const account=(()=>{
  const print=async code=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('6baaz mark '+code))).slice(0,32);
  const valid=async(reg,mark,reset)=>!!mark&&!(reset&&reset.closed&&reset.at>mark.at&&await genuine(reset,reg));
  const good=d=>d&&typeof d.id==='string'&&/^[a-z0-9]{6,24}$/.test(d.id)&&typeof d.name==='string'&&d.name.trim()&&typeof d.at==='number';
- const mineNow=at=>({id:get('rung-id'),name:get('rung-name').trim().slice(0,14),pic:myPic(),at});
- const adopt=d=>{put('rung-id',d.id);put('rung-name',d.name.trim().slice(0,14));keep.set('baaz-pic',typeof d.pic==='string'&&PIC.test(d.pic)?d.pic:'');keep.set('baaz-me-at',d.at)};
+ const mineNow=at=>({id:get('rung-id'),name:get('rung-name').trim().slice(0,14),pic:myPic(),sex:mySex(),at});
+ const adopt=d=>{put('rung-id',d.id);put('rung-name',d.name.trim().slice(0,14));keep.set('baaz-pic',typeof d.pic==='string'&&PIC.test(d.pic)?d.pic:'');if(SEX.includes(d.sex))keep.set('baaz-sex',d.sex);keep.set('baaz-me-at',d.at)};
  let db=null,first=null,heard=null;
  /* a small tally for the owner's statistics: kept in the player's own account, and sent locked so that only the owner can read it */
  const pad=n=>String(n).padStart(2,'0'),day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
@@ -63,4 +63,4 @@ const account=(()=>{
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
   push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
   sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
-  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','baaz-mates','baaz-news-log','baaz-news-quiet','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-sex','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','baaz-mates','baaz-news-log','baaz-news-quiet','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();

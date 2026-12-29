@@ -22,8 +22,8 @@ Save|محفوظ کریں
 I already have an account|میرا اکاؤنٹ پہلے سے ہے
 I am new here: sign up|میں نیا ہوں: اکاؤنٹ بنائیں
 Sign out on this phone|اس فون سے سائن آؤٹ کریں
-Other players see your name and photo, never your number or email.|دوسرے کھلاڑی آپ کا نام اور تصویر دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
-One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name and photo. The owner of Online Baithak can also see your number or email, but never your password.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام اور تصویر دیکھتے ہیں۔ آن لائن بیٹھک کا مالک آپ کا نمبر یا ای میل بھی دیکھ سکتا ہے، مگر پاس ورڈ کبھی نہیں۔
+Other players see your name, photo and who sits on your chair, never your number or email.|دوسرے کھلاڑی آپ کا نام، تصویر اور کرسی پر بیٹھا شخص دیکھتے ہیں، نمبر یا ای میل کبھی نہیں۔
+One account for each number or email. Choose a new password only for this game and remember it. Other players see only your name, photo and who sits on your chair. The owner of Online Baithak can also see your number or email, but never your password.|ہر نمبر یا ای میل کا ایک ہی اکاؤنٹ ہے۔ صرف اس گیم کے لیے نیا پاس ورڈ رکھیں اور اسے یاد رکھیں۔ دوسرے کھلاڑی صرف آپ کا نام، تصویر اور کرسی پر بیٹھا شخص دیکھتے ہیں۔ آن لائن بیٹھک کا مالک آپ کا نمبر یا ای میل بھی دیکھ سکتا ہے، مگر پاس ورڈ کبھی نہیں۔
 OK|ٹھیک ہے
 A small change|ایک چھوٹی سی تبدیلی
 The owner of Online Baithak can now see the mobile number or email you signed up with, to contact you if needed. Other players never see it, and nobody can see your password.|آن لائن بیٹھک کا مالک اب وہ موبائل نمبر یا ای میل دیکھ سکتا ہے جس سے آپ نے اکاؤنٹ بنایا، تاکہ ضرورت پڑنے پر آپ سے رابطہ کر سکے۔ دوسرے کھلاڑی اسے کبھی نہیں دیکھتے، اور آپ کا پاس ورڈ کوئی نہیں دیکھ سکتا۔
@@ -437,6 +437,13 @@ Offer my last card to {n}|اپنا آخری پتا {n} کو دیں
 {n} refused your last card.|{n} نے آپ کا آخری پتا لینے سے منع کیا۔
 Together on this phone|اسی فون پر مل کر
 Change table design|میز کا ڈیزائن بدلیں
+I am|میں ہوں
+Man|مرد
+Woman|عورت
+Rather not say|بتانا نہیں چاہتے
+Choose Man, Woman or Rather not say.|مرد، عورت یا بتانا نہیں چاہتے میں سے ایک چنیں۔
+Who sits on your chair?|آپ کی کرسی پر کون بیٹھے؟
+Players now sit on royal chairs around the table. Choose who the others see on yours. You can change it later under Change.|اب کھلاڑی میز کے گرد شاہی کرسیوں پر بیٹھتے ہیں۔ چنیں کہ دوسروں کو آپ کی کرسی پر کون نظر آئے۔ بعد میں "بدلیں" پر ٹیپ کر کے اسے تبدیل کر سکتے ہیں۔
 Change table and card design|میز اور پتوں کا ڈیزائن بدلیں
 Card design|پتوں کا ڈیزائن
 Classic|سادہ
