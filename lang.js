@@ -417,6 +417,9 @@ You are now the helping hand for {n}.|اب آپ {n} کے مددگار ہیں۔
 {n} rolled {d}, no move.|{n} کا {d} آیا، کوئی چال نہیں۔
 {n} rolled {m}|{n} کے {m} آئے
 {n} rolled {m}.|{n} کے {m} آئے۔
+{n} rolled {m}, but only {d} steps are left.|{n} کے {m} آئے، مگر صرف {d} قدم باقی ہیں۔
+{n} rolled {m}, but only 1 step is left.|{n} کے {m} آئے، مگر صرف 1 قدم باقی ہے۔
+No move.|کوئی چال نہیں۔
 Two sixes!|دو چھکے!
 Four sixes!|چار چھکے!
 Six sixes!|چھ چھکے!
