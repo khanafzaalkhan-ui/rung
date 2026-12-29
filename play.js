@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='3bae22f108')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='5505cd8b1f')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -66,6 +66,8 @@ async function commit(x){
  try{const s=await gameRef().get();if((s.exists?s.data().v:0)!==was.v)throw'stale';await gameRef().set(x);tries=0}
  catch(e){if(e!=='stale')msg='That did not go through. Check your connection and try again.';tries++;game=server||was}
  busy=false;render()}
+/* the name comes from the account; it is asked for here only if there is none */
+const named=!!$('name').value.trim();
 const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
 const deal=()=>commit(E.deal(game,Math.random,N));
@@ -369,7 +371,7 @@ function render(){
   if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round){if(l&&l.id===g.v){sound('play');if(!calm())flyCards(l.cards.map(()=>({from:chair(l.s,base)})),[50,56],base)}else if(R)sound('gather')}laidSeen=kk}}
  $('table').innerHTML=h;
 
- let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());document.body.classList.toggle('inlobby',!$('share').hidden);if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=!(on&&!solo()&&(lobby||m<0));
+ let st='',act='',note=msg,hand='';$('share').hidden=!(on&&lobby&&!solo());document.body.classList.toggle('inlobby',!$('share').hidden);if(offline&&on&&!solo())note='Connection lost. Trying to reconnect.';$('nameRow').hidden=named||!(on&&!solo()&&(lobby||m<0));
  if(hue&&!solo()){st='Choose your colour';act=[...Array(N).keys()].map(i=>`<button class="hue" data-hue="${i}" style="--c:${W.hue(i,N)}">${LNAME[QUAD[N][i]]}</button>`).join('')+'<button data-hue="no">Back</button>'}
  else if(!on){st='Setting up the table';act='<button data-do="solo">Play alone against bots</button>'}
  else if(lobby){note=note||(listing&&!listing.listed?'Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.':'Empty seats are played by bots.');st=m<0?seats.every(s=>s.id)?'All seats are taken':'Choose a seat':`You are in. ${BD?'Start':'Deal'} when everyone has sat down.`;act=(W?.opts&&(m>=0||seats.every((s,i)=>isBot(i)))?W.opts(g.opts||{},N):'')+(m>=0?`<button class="main" data-do="deal">${BD?'Start the game':'Deal the cards'}</button>`:'')+(m>=0&&listing&&!listing.listed?'<button data-do="list">Show on main page</button>':'')+'<button data-do="solo">Play alone against bots</button>'}
