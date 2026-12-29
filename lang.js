@@ -422,6 +422,18 @@ Go to the online table|آن لائن میز پر جائیں
 {d} seats are free.|{d} سیٹیں خالی ہیں۔
 Not now|ابھی نہیں
 Tell me when players are waiting at a table|جب کھلاڑی میز پر انتظار کر رہے ہوں تو مجھے بتائیں
+{n} offers you the last card.|{n} آپ کو آخری پتا دے رہے ہیں۔
+If you take it, {n} is safe.|آپ لے لیں تو {n} بچ گئے۔
+You see the card only after taking it.|پتا لینے کے بعد ہی نظر آئے گا۔
+Take the card|پتا لے لیں
+No, refuse|نہیں، منع کریں
+You offered your last card to {n}.|آپ نے اپنا آخری پتا {n} کو پیش کیا۔
+{n} offers the last card to {n2}.|{n} اپنا آخری پتا {n2} کو دے رہے ہیں۔
+Offer my last card to {n}|اپنا آخری پتا {n} کو دیں
+{n} took the last card of {n2}.|{n} نے {n2} کا آخری پتا لے لیا۔
+{n} refused the last card of {n2}.|{n} نے {n2} کا آخری پتا لینے سے منع کیا۔
+{n} took your last card.|{n} نے آپ کا آخری پتا لے لیا۔
+{n} refused your last card.|{n} نے آپ کا آخری پتا لینے سے منع کیا۔
 Together on this phone|اسی فون پر مل کر
 Play together on this phone|اسی فون پر مل کر کھیلیں
 Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔

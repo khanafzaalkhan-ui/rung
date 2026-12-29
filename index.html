@@ -426,6 +426,18 @@ Go to the online table|آن لائن میز پر جائیں
 {d} seats are free.|{d} سیٹیں خالی ہیں۔
 Not now|ابھی نہیں
 Tell me when players are waiting at a table|جب کھلاڑی میز پر انتظار کر رہے ہوں تو مجھے بتائیں
+{n} offers you the last card.|{n} آپ کو آخری پتا دے رہے ہیں۔
+If you take it, {n} is safe.|آپ لے لیں تو {n} بچ گئے۔
+You see the card only after taking it.|پتا لینے کے بعد ہی نظر آئے گا۔
+Take the card|پتا لے لیں
+No, refuse|نہیں، منع کریں
+You offered your last card to {n}.|آپ نے اپنا آخری پتا {n} کو پیش کیا۔
+{n} offers the last card to {n2}.|{n} اپنا آخری پتا {n2} کو دے رہے ہیں۔
+Offer my last card to {n}|اپنا آخری پتا {n} کو دیں
+{n} took the last card of {n2}.|{n} نے {n2} کا آخری پتا لے لیا۔
+{n} refused the last card of {n2}.|{n} نے {n2} کا آخری پتا لینے سے منع کیا۔
+{n} took your last card.|{n} نے آپ کا آخری پتا لے لیا۔
+{n} refused your last card.|{n} نے آپ کا آخری پتا لینے سے منع کیا۔
 Together on this phone|اسی فون پر مل کر
 Play together on this phone|اسی فون پر مل کر کھیلیں
 Everyone plays on this one phone and passes it around.|سب اسی ایک فون پر کھیلتے ہیں اور باری باری فون لیتے ہیں۔
@@ -1504,6 +1516,7 @@ const RULES_UR={
   'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ اگر سب وہی دیں تو یہ پتے ایک طرف پھینک دیے جاتے ہیں اور سب سے بڑے پتے والا اگلا پتا چلتا ہے۔',
   'اگر آپ کے پاس وہ پتا نہ ہو تو کوئی بھی پتا پھینکیں: یہی ٹھلا ہے۔ باری وہیں رک جاتی ہے، اور چلے گئے پتے کا سب سے بڑا پتا جس نے دیا ہو وہ سارے پتے اٹھاتا ہے اور اگلا پتا چلتا ہے۔',
   'سب سے پہلی باری میں کوئی پتے نہیں اٹھاتا۔',
+  'جب آپ کے پاس ایک ہی پتا رہ جائے تو آپ اسے اپنے بائیں والے کھلاڑی کو دے سکتے ہیں، جس کی باری آپ سے پہلے آتی ہے۔ وہ لے بھی سکتا ہے اور منع بھی کر سکتا ہے، اور پتا لینے کے بعد ہی دیکھتا ہے۔ وہ لے لے تو آپ بچ گئے۔ ہر سر میں ایک بار پوچھ سکتے ہیں، پہلے سر میں نہیں۔',
   'جس کے پتے ختم ہو جائیں وہ بچ گیا۔ آخر میں جس کے ہاتھ میں پتے رہ جائیں وہ ہارتا ہے اور ماسک پہنتا ہے۔']},
  b:{name:'بلف',rules:[
   'پورے 52 پتے بانٹے جاتے ہیں۔ پہلا کھلاڑی دو سے چار پتے الٹے رکھتا ہے اور بتاتا ہے کہ وہ کیا ہیں۔ ایک اکیلا پتا صرف تب رکھ سکتے ہیں جب وہ آپ کا آخری پتا ہو۔',
@@ -1766,7 +1779,7 @@ const Think=(()=>{
  const trickGames='6rvotamph',rand=Math.random,mixed=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  /* one possible way the hidden cards could lie */
  function guess(g,i){const H=g.hands,n=H.length,no=g.no||[],known=g.kn||[],shut=g.hid&&i!==g.caller,out=Array.from({length:n},(_,j)=>j===i?[...H[i]]:[]);let pool=[];for(let j=0;j<n;j++)if(j!==i)for(const c of H[j])(known[j]||[]).includes(c)?out[j].push(c):pool.push(c);
-  if(shut)pool.push(g.hid);if(g.stock)pool.push(...g.stock);mixed(pool);const x={...g,hands:out};if(shut)x.hid=pool.pop();
+  if(shut)pool.push(g.hid);if(g.stock)pool.push(...g.stock);mixed(pool);const x={...g,hands:out,sim:true};if(shut)x.hid=pool.pop();
   const order=[...Array(n).keys()].filter(j=>j!==i).sort((a,b)=>(no[b]||'').length-(no[a]||'').length||rand()-.5);
   for(const j of order){const need=H[j].length-out[j].length,bad=no[j]||'';if(need<=0)continue;const take=[],rest=[];for(const c of pool)take.length<need&&!bad.includes(c[1])?take.push(c):rest.push(c);while(take.length<need)take.push(rest.pop());out[j].push(...take);pool=rest}
   if(g.stock)x.stock=pool;return x}
@@ -1780,7 +1793,7 @@ const Think=(()=>{
   p:(x,i)=>(x.won===i?1:0)+(x.plus[i]-Math.max(...x.plus.filter((_,j)=>j!==i)))/200,
   6:(x,i)=>(x.won===i%2?1:0)*(1+x.worth/40)+(x.sars[i%2]-x.sars[1-i%2])/40,
   h:(x,i)=>x.loser===i?-1-x.hands[i].length/80:0};worth.o=worth.v=worth.r;
- function best(key,E,g,ms){const i=g.turn;if(!trickGames.includes(key)||g.phase!=='play'||g.stage==='bid')return null;const L=E.legal(g,i),ask=!!E.mayCall?.(g,i);if(L.length<2&&!ask)return null;
+ function best(key,E,g,ms){if(g.offer)return null;const i=g.turn;if(!trickGames.includes(key)||g.phase!=='play'||g.stage==='bid')return null;const L=E.legal(g,i),ask=!!E.mayCall?.(g,i);if(L.length<2&&!ask)return null;
   const M=L.map(c=>({c,v:0,go:x=>E.play(x,i,c)}));if(ask)M.push({c:'ask',v:0,go:x=>E.call(x,i)});const t0=performance.now(),W=worth[key];let k=0;
   for(;k<60;k++){if(k>3&&performance.now()-t0>ms||performance.now()-t0>ms*2)break;const w=guess(g,i);for(const m of M){let x=m.go(w),q=0;if(!x){m.v=-1e9;continue}while(x.phase==='play'&&q++<420){const y=E.bot(x);if(!y)break;x=y}m.v+=x.phase==='over'?W(x,i):key==='h'?-.5*x.hands[i].length/13:0}}
   if(!k)return null;/* the ordinary choice wins when things are equal */const usual=E.bot(g),u=usual&&(usual.trick?.at(-1)?.c||'');let top=M[0];for(const m of M){m.v=m.v/k+(m.c===u?.004:0)-(key==='h'&&(g.done||!g.trick.length)?.06*Math.min(5,g.led?.[m.c]||0):0);/* not the same card again and again */if(m.v>top.v)top=m}return top.go(g)}
@@ -1951,7 +1964,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fae901a72f')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ef9f7791a5')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
