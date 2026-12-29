@@ -52,7 +52,7 @@ const account=(()=>{
   /* an ad was shown (place: 'b' signboard, 't' table) or tapped */
   ad(id,place){const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(place)up(s.av,id+'.'+place),up(s.ad,day()+'|'+id);else up(s.ac,id);s.ad=fortnight(s.ad);keep.set('baaz-stats',s);keep.set('baaz-stat-due',1);if(!place)flush();else if(!adT)adT=setTimeout(flush,window.AD_MS||60000)},
   /* a game has ended. solo: against bots only; won: by this player; lead: the one phone at the table that counts the game itself */
-  game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won)up(s.w,key);if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
+  game(key,id,solo,won,lead){if(!info())return;const s=stats(),up=(o,k)=>o[k]=(+o[k]||0)+1;if(!solo&&s.lg===id)return;s.last=Date.now();const d=day();if(!s.made)s.made=keep.get('baaz-me-at')||Date.now();if(!s.act.includes(d))s.act=[...s.act,d].slice(-31);if(solo)up(s.s,key);else{s.lg=id;up(s.p,key);if(won){const was=badgeOf(winsOf(s));up(s.w,key);const now=badgeOf(winsOf(s));if(now>was)document.dispatchEvent(new CustomEvent('newbadge',{detail:now}))}if(lead){up(s.g,key);up(s.gd,d);s.gd=recent(s.gd)}}note(s)},
   ready:()=>heard?Promise.race([heard,wait(5000)]):Promise.resolve(),
   /* a new name or photo */
   touch(){keep.set('baaz-me-at',Date.now());this.push()},

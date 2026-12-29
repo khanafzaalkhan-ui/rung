@@ -59,7 +59,7 @@ Players|کھلاڑی
 Anyone can join|کوئی بھی آ سکتا ہے
 Only with my link|صرف میرے لنک سے
 The table shows in the list above. Anyone who opens Online Baithak can see the players' names, sit, watch and join its voice chat.|یہ میز اوپر فہرست میں نظر آئے گی۔ جو بھی آن لائن بیٹھک کھولے وہ کھلاڑیوں کے نام دیکھ سکتا ہے، بیٹھ سکتا ہے، کھیل دیکھ سکتا ہے اور وائس چیٹ میں آ سکتا ہے۔
-The table stays off the main page. Only people with your link, and the owner of Online Baithak, can see it.|یہ میز مین پیج پر نہیں آئے گی۔ اسے صرف وہی دیکھ سکتے ہیں جن کے پاس آپ کا لنک ہے، اور آن لائن بیٹھک کا مالک۔
+The table stays off the main page. Only people with your link or code, and the owner of Online Baithak, can see it.|یہ میز مین پیج پر نہیں آئے گی۔ اسے صرف وہی دیکھ سکتے ہیں جن کے پاس آپ کا لنک ہے، اور آن لائن بیٹھک کا مالک۔
 Start {g}|{g} شروع کریں
 Start|شروع کریں
 Paste invite link|دعوت کا لنک پیسٹ کریں
@@ -72,6 +72,75 @@ Board|بورڈ
 Start {g} again|{g} پھر سے شروع کریں
 🎈 Kids Corner|🎈 بچوں کا کونا
 Easy games for children. Tables here open only with your link, so strangers do not come in.|بچوں کی آسان گیمز۔ یہاں کی میزیں صرف آپ کے لنک سے کھلتی ہیں، تاکہ اجنبی نہ آئیں۔
+The rung lies face down until someone calls for it|رنگ الٹا رکھا ہوتا ہے، جب تک کوئی نہ مانگے
+Your closed rung: {c}|آپ کا بند رنگ: {c}
+The rung is closed|رنگ بند ہے
+The rung is open!|رنگ کھل گیا!
+Choose a card for the closed rung|بند رنگ کے لیے ایک پتا چنیں
+Tap one of your first five cards.|اپنے پہلے پانچ پتوں میں سے ایک پر ٹیپ کریں۔
+It lies face down, and only you know it.|یہ الٹا رہے گا، اور صرف آپ کو معلوم ہوگا۔
+The rung is open: {s}.|رنگ کھل گیا: {s}۔
+{n} called for the rung: {s}!|{n} نے رنگ کھلوا دیا: {s}!
+You have no {s}.|آپ کے پاس {s} نہیں۔
+Call for the rung, or play any card.|رنگ کھلوائیں، یا کوئی بھی پتا چلیں۔
+Show the rung!|رنگ دکھاؤ!
+The rung is {s}.|رنگ {s} ہے۔
+Play any card.|کوئی بھی پتا چلیں۔
+Your rung is closed.|آپ کا رنگ بند ہے۔
+Only you can see it.|صرف آپ اسے دیکھ سکتے ہیں۔
+The rung is closed.|رنگ بند ہے۔
+Nobody can pick up sars yet.|ابھی کوئی سر نہیں اٹھا سکتا۔
+Beginner|نیا کھلاڑی
+Skilled|ہنرمند
+Expert|ماہر
+Master|استاد
+Champion|چیمپئن
+Legend|لیجنڈ
+New badge: Beginner!|نیا بیج: نیا کھلاڑی!
+New badge: Skilled!|نیا بیج: ہنرمند!
+New badge: Expert!|نیا بیج: ماہر!
+New badge: Master!|نیا بیج: استاد!
+New badge: Champion!|نیا بیج: چیمپئن!
+New badge: Legend!|نیا بیج: لیجنڈ!
+Badges|بیج
+No badge yet|ابھی کوئی بیج نہیں
+Win a game at an online table|آن لائن میز پر ایک گیم جیتیں
+{d} wins, {d2} more to Skilled|{d} جیت، ہنرمند کے لیے {d2} اور
+{d} win, {d2} more to Skilled|{d} جیت، ہنرمند کے لیے {d2} اور
+{d} wins, {d2} more to Expert|{d} جیت، ماہر کے لیے {d2} اور
+{d} wins, {d2} more to Master|{d} جیت، استاد کے لیے {d2} اور
+{d} wins, {d2} more to Champion|{d} جیت، چیمپئن کے لیے {d2} اور
+{d} wins, {d2} more to Legend|{d} جیت، لیجنڈ کے لیے {d2} اور
+{d} wins|{d} جیت
+{d} win|{d} جیت
+Every game you win at an online table counts, in all games together.|آن لائن میز پر جیتی ہوئی ہر گیم گنی جاتی ہے، سب گیمز ملا کر۔
+Games you play alone against bots do not count.|بوٹس کے ساتھ اکیلے کھیلی گئی گیمز نہیں گنی جاتیں۔
+Emojis and phrases|ایموجی اور جملے
+Game code|گیم کوڈ
+Copy code|کوڈ کاپی کریں
+Code copied|کوڈ کاپی ہو گیا
+Have a game code?|گیم کوڈ ہے؟
+Join|شامل ہوں
+A game code has 6 letters and numbers, like K7M2PQ.|گیم کوڈ میں 6 حروف اور نمبر ہوتے ہیں، جیسے K7M2PQ۔
+Looking for the table|میز ڈھونڈ رہے ہیں
+Table found.|میز مل گئی۔
+Opening it.|کھول رہے ہیں۔
+No connection.|انٹرنیٹ نہیں ہے۔
+Check your internet and try again.|انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔
+No table has this code.|اس کوڈ کی کوئی میز نہیں۔
+Check the code, or ask your friend for the link.|کوڈ دیکھ لیں، یا دوست سے لنک مانگیں۔
+Assalam o Alaikum!|السلام علیکم!
+Shabash!|شاباش!
+Wah wah!|واہ واہ!
+Jaldi karo!|جلدی کرو!
+Sorry yaar!|سوری یار!
+Main jeetunga!|میں جیتوں گا!
+Yeh kya khela?|یہ کیا کھیلا؟
+Sambhal ke!|سنبھل کے!
+Kismat hai!|قسمت ہے!
+Chai lao!|چائے لاؤ!
+Ek aur game!|ایک اور گیم!
+Khuda hafiz!|خدا حافظ!
 Match cards, and steal from the other players|پتے ملائیں، اور دوسروں کے چرائیں
 Pile of {n}: {d} cards|{n} کی ڈھیری: {d} پتے
 Cards taken|پتے
@@ -393,7 +462,7 @@ Tap the screen once to hear the others.|دوسروں کی آواز سننے کے
 Voice can't reach {n} on this network.|اس نیٹ ورک پر {n} تک آواز نہیں پہنچ رہی۔
 Voice can't reach one player on this network.|اس نیٹ ورک پر ایک کھلاڑی تک آواز نہیں پہنچ رہی۔
 Try Wi-Fi, or a different network.|وائی فائی یا کوئی اور نیٹ ورک آزمائیں۔
-Hidden table: only people with the link, and the owner of Online Baithak, can see it.|چھپی میز: اسے صرف لنک والے لوگ اور آن لائن بیٹھک کا مالک دیکھ سکتے ہیں۔
+Hidden table: only people with the link or code, and the owner of Online Baithak, can see it.|چھپی میز: اسے صرف لنک یا کوڈ والے لوگ اور آن لائن بیٹھک کا مالک دیکھ سکتے ہیں۔
 Empty seats are played by bots.|خالی سیٹوں پر بوٹ کھیلتے ہیں۔
 All six seats are taken|چھ کی چھ سیٹیں بھر گئی ہیں
 All seats are taken|ساری سیٹیں بھر گئی ہیں
@@ -722,7 +791,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Patta Chor':'پتا چور'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Patta Chor':'پتا چور','Closed Rung':'بند رنگ'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};
