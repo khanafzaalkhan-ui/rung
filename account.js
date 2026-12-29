@@ -1,6 +1,6 @@
 /* Signing in with a phone number or email and a password, so the app, the browser and other phones are the same player.
    There is no server: the two together make a secret key on the phone, and the player's name, photo and seat are kept encrypted under it.
-   The password is never sent anywhere. The number or email goes to nobody but the owner of Online Baithak, locked so that only the owner can read it, and only if the player signed up knowing this or said yes later. */
+   The password is never sent anywhere. The number or email goes to nobody but the owner of Online Baithak, locked so that only the owner can read it, and only after the player has been told, on the sign-up page or by a notice. */
 const account=(()=>{
  const info=()=>{const a=keep.get('baaz-account');return a&&/^acc[a-f0-9]{64}$/.test(a.code)?a:null},wait=ms=>new Promise(r=>setTimeout(r,ms)),get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
  /* 0300 1234567, +92 300 1234567 and 923001234567 are the same number */
@@ -61,4 +61,4 @@ const account=(()=>{
   touch(){keep.set('baaz-me-at',Date.now());this.push()},
   push(){if(!db)return;const d=mineNow(keep.get('baaz-me-at')||Date.now());if(good(d))db.db.doc('me').set(d).catch(()=>{})},
   sat(list){if(db)db.db.doc('seats').set({list,at:Date.now()}).catch(()=>{})},
-  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();
+  leave(){for(const k of['baaz-account','baaz-me-at','baaz-pic','baaz-seats','baaz-recent','baaz-stats','baaz-stat-name','baaz-stat-due','baaz-told','rung-id','rung-name'])put(k,null);put('baaz-had','1')}}})();

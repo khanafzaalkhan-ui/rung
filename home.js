@@ -24,12 +24,12 @@ $('form').onsubmit=async e=>{e.preventDefault();if(working)return;const up=!inn(
    await account.use(f,true);stop(f.me?'Welcome back, '+f.me.name+'!':'Welcome, '+n+'!');const to=going;try{sessionStorage.removeItem('baaz-then')}catch{}setTimeout(()=>{if(to&&tableOf(to))location.href=(tableOf(to).key==='6'?'index.html#':'play.html#')+to;else location.reload()},800)}
   catch{free('That did not go through. Check your internet connection and try again.')}return}
  save('rung-name',n);if(fresh!==null)keep.set('baaz-pic',fresh);fresh=null;editing=false;stop('');me();account.touch();if(then){const f=then;then=null;f()}};
-$('edit').onclick=()=>{editing=true;$('name').value=who();me()};
+$('edit').onclick=()=>{editing=true;$('okTick').checked=account.shares()===true;$('name').value=who();me()};
 $('out').onclick=async()=>{for(const x of mine)if(x.my>=0)try{await vacate({...x,names:x.full||[]},lobby)}catch{}account.leave();location.reload()};
 const signed=f=>{if(who()&&inn()&&!editing)return f();then=f;editing=true;me();stop(inn()?'Type your name and save it to go on.':'Sign up or sign in first. It takes a minute.');$('form').scrollIntoView({behavior:'smooth',block:'center'})};
-/* players who signed up before the owner could see numbers are asked once; it can be changed under Change */
-const consent=()=>{const s=inn()?account.shares():true;$('askOk').hidden=s!==null||editing;if(document.activeElement!==$('okTick'))$('okTick').checked=s===true};
-$('okYes').onclick=()=>{account.share(true);consent()};$('okNo').onclick=()=>{account.share(false);consent()};$('okTick').onchange=()=>{account.share($('okTick').checked);$('okTick').blur()};setTimeout(()=>{consent();setInterval(consent,1500)},window.ASK_MS||6000);
+/* players who signed up before the owner could see numbers are told once, on the screen, and from then on it is sent; it can be switched off under Change */
+const consent=()=>{if(!inn()||editing||document.hidden){$('askOk').hidden=!inn()||editing||!keep.get('baaz-told');return}if(account.shares()===null){keep.set('baaz-told',1);$('askOk').hidden=false;account.share(true)}$('askOk').hidden=!keep.get('baaz-told');if(document.activeElement!==$('okTick'))$('okTick').checked=account.shares()===true},heardIt=()=>{keep.set('baaz-told',null);$('askOk').hidden=true};
+$('okYes').onclick=heardIt;$('okTick').onchange=()=>{account.share($('okTick').checked);$('okTick').blur();heardIt()};setTimeout(()=>{consent();setInterval(consent,1500)},window.ASK_MS||5000);
 signboard($('sign'));me();if(inn())try{sessionStorage.removeItem('baaz-then')}catch{}else if(going)stop('Sign up or sign in first, then your table opens.');
 const go=code=>signed(()=>location.href=(tableOf(code).key==='6'?'index.html#':'play.html#')+code);
 /* join with a short code, or with a whole invite link pasted here */
@@ -102,7 +102,7 @@ const follow=(x,i)=>setTimeout(()=>{x.db=openTable(x.code,BROKERS(),()=>{});x.db
 account.start(id=>{if(id)location.reload();else{if(!editing)me()}},l=>l.filter(c=>!mine.some(x=>x.code===c)).forEach((code,i)=>{const x={code,at:Date.now(),used:0,T:tableOf(code),names:null,listed:null,db:null};mine.push(x);follow(x,i)}));
 account.guard(()=>{account.leave();keep.set('baaz-note','Your account was reset by the owner. Please sign up again.');location.reload()});
 if(window.BaazApp){$('paste').hidden=false;$('paste').onclick=()=>{const c=BaazApp.invite();if(c&&tableOf(c))go(c);else $('paste').textContent='Copy the invite link first, then tap here'}}
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='1c2828b5be')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='f0499373eb')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 
 }
