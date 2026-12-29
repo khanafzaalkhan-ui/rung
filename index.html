@@ -151,6 +151,22 @@ Kismat hai!|قسمت ہے!
 Chai lao!|چائے لاؤ!
 Ek aur game!|ایک اور گیم!
 Khuda hafiz!|خدا حافظ!
+Pick folded slips and hope for a Heera|بند پرچی اٹھائیں، شاید ہیرا نکلے
+Folded slip {d}|بند پرچی {d}
+Heera|ہیرا
+Sona|سونا
+Moti|موتی
+Chandi|چاندی
+Slips|پرچیاں
+{n} got Heera, {d} points.|{n} کو ہیرا ملا، {d} پوائنٹ۔
+{n} got Sona, {d} points.|{n} کو سونا ملا، {d} پوائنٹ۔
+{n} got Moti, {d} points.|{n} کو موتی ملا، {d} پوائنٹ۔
+{n} got Chandi, {d} points.|{n} کو چاندی ملی، {d} پوائنٹ۔
+Pick a slip.|ایک پرچی اٹھائیں۔
+Level in this round, with {d} points each.|اس راؤنڈ میں برابر، {d} پوائنٹ ہر ایک کے۔
+{n} win this round with {d} points.|{n} نے {d} پوائنٹ کے ساتھ یہ راؤنڈ جیتا۔
+{n} wins this round with {d} points.|{n} نے {d} پوائنٹ کے ساتھ یہ راؤنڈ جیتا۔
+Qismat kharab!|قسمت خراب!
 Match cards, and steal from the other players|پتے ملائیں، اور دوسروں کے چرائیں
 Pile of {n}: {d} cards|{n} کی ڈھیری: {d} پتے
 Cards taken|پتے
@@ -804,7 +820,7 @@ diamonds|اینٹ
 If a player does nothing for 30 seconds on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر 30 سیکنڈ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If a player does nothing for 1 minute on their turn, a bot plays for them until they come back and tap the screen. New players can take any bot's seat.|اگر کوئی کھلاڑی اپنی باری پر ایک منٹ تک کچھ نہ کرے تو بوٹ اس کی جگہ کھیلتا ہے جب تک وہ واپس آ کر سکرین کو نہ چھوئے۔ نئے کھلاڑی کسی بھی بوٹ کی سیٹ لے سکتے ہیں۔
 If this table is not on the main page, only people with the link, and the owner of Online Baithak, can see it.|اگر یہ میز مین پیج پر نہیں ہے تو اسے صرف وہی لوگ دیکھ سکتے ہیں جن کے پاس لنک ہے، اور آن لائن بیٹھک کا مالک۔`;
-const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Dakaiti':'ڈکیتی','Closed Rung':'بند رنگ',"Dr's Rung":'ڈاکٹر کا رنگ'};
+const SU={spades:'حکم',hearts:'پان',clubs:'چڑیا',diamonds:'اینٹ'},TM={Gold:'گولڈ',Blue:'بلیو'},GM={'6 Baaz':'چھ باز',Rung:'رنگ','Rung for 3':'رنگ (تین کھلاڑی)',Thulla:'ٹھلا',Bluff:'بلف','The Last Card':'دی لاسٹ کارڈ',Ludo:'لڈو','Tic Tac Toe':'ٹک ٹیک ٹو',Chess:'شطرنج','Call Break':'کال بریک',Mendikot:'مینڈی کوٹ',Seep:'سیپ','Satte pe Satta':'ستے پہ ستا',Rummy:'رمی','Badshah Wazeer Chor Sipahi':'بادشاہ وزیر چور سپاہی','Snakes and Ladders':'سانپ سیڑھی','Four in a Row':'چار کی لائن',Draughts:'ڈرافٹ','Barah Goti':'بارہ گوٹی',Carrom:'کیرم','Dakaiti':'ڈکیتی','Closed Rung':'بند رنگ',"Dr's Rung":'ڈاکٹر کا رنگ','Sona Chandi Heera Moti':'سونا چاندی ہیرا موتی'};
 /* one card, several cards */
 const RK={2:['دُکّی','دُکّیاں'],3:['تِکّی','تِکّیاں'],4:['چوکا','چوکے'],5:['پنجا','پنجے'],6:['چھکا','چھکے'],7:['ستّا','ستّے'],8:['اَٹھا','اَٹھے'],9:['نہلا','نہلے'],10:['دہلا','دہلے'],jack:['غلام','غلام'],queen:['بیگم','بیگمیں'],king:['بادشاہ','بادشاہ'],ace:['اِکّا','اِکّے']},CN={No:['کوئی نہیں',1],One:['ایک',0],Two:['دو',1],Three:['تین',1],Four:['چار',1]};
 const HUE={Yellow:'پیلا',Green:'سبز',Red:'لال',Blue:'نیلا'};
@@ -853,7 +869,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-lang]');
 return{again:e=>{if(now==='ur'&&e)each(e,text,attr)},get ur(){return now==='ur'},add,say,set,game:g=>now==='ur'?GM[g]||g:g,/* the English of a line, whatever it shows now */en:e=>[...e.childNodes].map(n=>was.get(n)?.en??n.textContent).join('')}})();
 </script>
 <link rel="icon" href="icon.png?3"><meta property="og:image" content="https://khanafzaalkhan-ui.github.io/rung/icon.png?3">
-<script>{const c=location.hash.slice(1);if(/^z[rthbklxcsfdgamqeuwnpov][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
+<script>{const c=location.hash.slice(1);if(/^z[rthbklxcsfdgamqeuwnpovj][2-6][a-z0-9]{13}$/.test(c))location.replace('play.html#'+c);else if(!/^[a-z0-9]{10,40}$/.test(c))location.replace('home.html');else {try{if(!/"code":"acc/.test(localStorage.getItem('baaz-account')||'')){sessionStorage.setItem('baaz-then',c);location.replace('home.html')}}catch{}}/* the first Android app reopened the last table: start at the main menu instead */const A=window.BaazApp;if(A&&!A.version)try{if(!sessionStorage.getItem('in')){sessionStorage.setItem('in','1');if((JSON.parse(localStorage.getItem('baaz-recent'))||[]).some(x=>x.code===c))location.replace('home.html')}}catch{}}</script>
 <meta name="description" content="Online Baithak: play 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe with friends, with voice chat.">
 <meta property="og:title" content="Online Baithak"><meta property="og:description" content="Come and sit with us! 6 Baaz, Rung, Thulla, Bluff, The Last Card, Ludo, Chess and Tic Tac Toe, with voice chat.">
 <link rel="stylesheet" href="fonts.css">
@@ -1044,6 +1060,7 @@ body.inlobby footer{display:flex;flex-flow:row wrap;justify-content:center;gap:9
 .mydown{opacity:.72;outline:3px dashed #ffc94d}
 .openr{top:46%;width:auto;padding:8px 18px 14px}.openr>span{white-space:nowrap}.openr .card{position:relative;display:block;width:76px;height:108px;font-size:23px;font-style:normal;margin:8px auto 0;animation:turnup .55s ease-out}@keyframes turnup{from{transform:rotateY(90deg) scale(.6)}}
 .openr .card,.openr .card *{text-shadow:none!important;filter:none}
+.slips{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(4,33px);grid-auto-rows:34px;gap:6px}.slip{display:block;width:100%;height:100%;min-height:0;padding:0;border-radius:4px;border:1.5px solid #a9814a;background:linear-gradient(100deg,#f8ecd0 0 48%,#d9bd85 49% 52%,#efdcb4 53%);box-shadow:0 2px 5px #0007;transform:rotate(var(--r,0deg));opacity:1!important}.slip.can{outline:2.5px solid #ffc94d}.slip.shown{background:#fffdf7;scale:1.35;z-index:2;display:grid;place-items:center}.gem{display:block;width:28px;height:28px}.gemsat{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(2,24px);gap:2px;background:#fff6e8e6;border-radius:9px;padding:3px}.gemsat.flat{grid-template-columns:none;grid-auto-flow:column}.gemsat .gem{width:24px;height:24px}.gems{display:inline-flex}.gems .gem{width:20px;height:20px}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1367,7 +1384,7 @@ function oneSeat(code,me,db){
    if(pick===2){d.remove();return false}
    b.forEach(e=>e.disabled=true);b[0].textContent='Leaving that table';try{for(const y of taken())await leave(y);d.remove();return true}catch{t.textContent='That did not go through. Check your internet connection and try again.';b.forEach(e=>e.remove());await wait(2500);d.remove();return false}}}}
 /* which game a table code is for; the 6 Baaz page does not load the other games */
-function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpov])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Dakaiti',o:'Closed Rung',v:'Dr\'s Rung'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
+function whichTable(c){const m=/^z([rthbklxcsfdgamqeuwnpovj])([2-6])[a-z0-9]{13}$/.exec(c);return m?{key:m[1],n:+m[2],name:{r:'Rung',t:'Rung for 3',h:'Thulla',b:'Bluff',k:'The Last Card',l:'Ludo',x:'Tic Tac Toe',c:'Chess',s:'Snakes and Ladders',f:'Four in a Row',d:'Draughts',g:'Barah Goti',a:'Call Break',m:'Mendikot',q:'Satte pe Satta',e:'Seep',u:'Rummy',w:'Badshah Wazeer Chor Sipahi',n:'Carrom',p:'Dakaiti',o:'Closed Rung',v:'Dr\'s Rung',j:'Sona Chandi Heera Moti'}[m[1]]}:/^[a-z0-9]{10,40}$/.test(c)?{key:'6',n:6,name:'6 Baaz'}:null}
 /* the small i button: all the rules of one game, in English or Urdu. key: which game; atTable: also the lines about this table */
 function showRules(name,list,key,idle,atTable){const d=document.createElement('dialog'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button'),sw=document.createElement('div'),L={en:'English',ur:'اردو'};d.className='rulesbox';sw.className='lang';
  const paint=l=>{const ur=l==='ur',R=RULES_UR[key];d.lang=l;d.dir=ur?'rtl':'ltr';h.textContent=ur?R.name+' کے اصول':name+': the rules';b.textContent=ur?'بند کریں':'Close';u.replaceChildren(...(ur?[...R.rules,...(key==='6'?[]:[RULES_UR_IDLE(idle)]),...(atTable?[RULES_UR_PRIVATE]:[])]:list).map(t=>{const x=document.createElement('li');x.textContent=t;return x}));for(const e of sw.children){const on=e.lang===l;e.className=on?'on':'';e.setAttribute('aria-pressed',on)}d.scrollTop=0};
@@ -1545,6 +1562,12 @@ const RULES_UR={
   'جو کھلا پتا ابھی اٹھایا ہو وہی واپس نہیں پھینک سکتے۔',
   'ایک پتا پھینکنے کے بعد آپ کے سارے پتے سیٹ میں ہوں تو آپ جیت گئے۔ کون سا پتا پھینکنا ہے، گیم خود دکھاتی ہے۔',
   'گڈی ختم ہو جائے تو پھینکے گئے پتے ملا کر دوبارہ استعمال ہوتے ہیں۔ 60، 60 باریوں تک کوئی نہ جیتے تو جس کے بچے ہوئے پتے سب سے چھوٹے ہوں وہ جیتتا ہے۔']},
+ j:{name:'سونا چاندی ہیرا موتی',rules:[
+  'چار کھلاڑی، ہر کوئی اکیلا۔ سولہ بند پرچیاں ملائی جاتی ہیں: چار ہیرا، چار سونا، چار موتی اور چار چاندی۔',
+  'کھلاڑی باری باری ایک پرچی اٹھاتے ہیں، جب تک سب کے پاس چار چار نہ ہو جائیں۔ ہر پرچی اسی وقت کھلتی ہے اور سب دیکھتے ہیں۔',
+  'ہیرا 100 پوائنٹ، سونا 75، موتی 50 اور چاندی 25۔',
+  'ہر راؤنڈ کے بعد آپ کی چار پرچیوں کے پوائنٹ آپ کے کل میں جمع ہو جاتے ہیں۔',
+  'پانچ راؤنڈ کے بعد جس کے پوائنٹ سب سے زیادہ ہوں وہ جیتتا ہے۔ سب سے آگے والے برابر ہوں تو ایک راؤنڈ اور ہوتا ہے۔']},
  w:{name:'بادشاہ وزیر چور سپاہی',rules:[
   'چاروں کھلاڑیوں کو ایک ایک بند پرچی ملتی ہے: بادشاہ، وزیر، چور یا سپاہی۔',
   'بادشاہ اپنی پرچی دکھاتا ہے اور پوچھتا ہے: میرا وزیر کون؟',
@@ -1665,11 +1688,12 @@ function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[
  else if(key==='b'){win=[g.won];lose=all.filter(i=>i!==g.won);on=lose.reduce((a,i)=>g.hands[i].length>g.hands[a].length?i:a);const c=g.hands[on].length;line=c>14?[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]:c<3?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`];if(c>14)face='🤡'}
  else if(key==='k'){win=[g.won];on=1-g.won;lose=[on];const c=g.hands[on].length;if(c>9){face='🤡';line=[`${c} patte! Dukaan kholo!`,`${c} cards! Open a shop!`]}else line=c===1?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`]}
  else if(key==='l'){const home=i=>g.pos[i].filter(p=>p===56).length,side=i=>g.team?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🥱',line:['Kisi ne nahin maara!','Nobody killed anyone!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose.reduce((a,i)=>home(i)<home(a)?i:a);if(g.big?.length){on=g.big[0];return{win,lose,face:'🤡',line:['Bari haar! Ek bhi maar nahin!','Big loss! Not one kill!'],on,big:g.big}}if(!home(on)){face='🐔';line=['Ek goti bhi ghar nahin!','Not one piece home!']}else if(home(on)===3)line=['Bas ek goti reh gayi!','Just one piece short!']}
- else if('sfdgamqeuwnp'.includes(key)){const two=key==='m'||key==='e'||key==='n',side=i=>two?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🤝',line:['Barabar ki takkar!','An even fight!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose[(g.round+g.v)%lose.length];
+ else if('sfdgamqeuwnpj'.includes(key)){const two=key==='m'||key==='e'||key==='n',side=i=>two?i%2:i;if(!(g.won>=0))return{win,lose:all,face:'🤝',line:['Barabar ki takkar!','An even fight!'],on:0};win=all.filter(i=>side(i)===g.won);lose=all.filter(i=>side(i)!==g.won);on=lose[(g.round+g.v)%lose.length];
   if(key==='s'){on=lose.reduce((a,i)=>g.pos[i]>g.pos[a]?i:a);if(g.pos[on]>90)line=TEASE.near}
   else if(key==='m'&&g.kot){face='🐔';line=g.kot==='all'?['Ek sar bhi nahin!','Not even one sar!']:['Ek dehla bhi nahin!','Not even one ten!']}
   else if(key==='q'||key==='u'){on=lose.reduce((a,i)=>g.hands[i].length>g.hands[a].length?i:a);const c=g.hands[on].length;if(key==='q')line=c===1?TEASE.near:[`${c} patte reh gaye!`,`Stuck with ${c} cards!`]}
   else if(key==='p'){on=lose.reduce((a,i)=>g.plus[i]<g.plus[a]?i:a);if(!g.plus[on]){face='🐔';line=['Ek patta bhi nahin!','Not even one card!']}else if(lose.some(i=>g.plus[g.won]-g.plus[i]<=10)){on=lose.reduce((a,i)=>g.plus[i]>g.plus[a]?i:a);line=TEASE.near}else face='🥷'}
+  else if(key==='j'){on=lose.reduce((a,i)=>g.total[i]<g.total[a]?i:a);face='😅';line=['Qismat kharab!','Bad luck!']}
   else if(key==='w'){on=lose.reduce((a,i)=>g.total[i]<g.total[a]?i:a);face='🥷'}
   else if(key==='f'){face='🙈';line=['Dekha hi nahin!','You did not see it!']}}
  else if(key==='x'||key==='c'){if(!(g.won>=0)){lose=all;face=key==='x'?'🥱':'🤝';on=0;line=key==='x'?['Koi nahin jeeta!','Nobody could win!']:['Barabar ki takkar!','An even fight!']}
@@ -1805,7 +1829,7 @@ const SP=[[50,93],[86,70],[86,27],[50,7],[14,27],[14,70]],CP=[[50,72],[67,60],[6
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const me=load('rung-id')||'p'+Math.random().toString(36).slice(2,12);save('rung-id',me);$('name').value=load('rung-name')||'';
 
-let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthbklxcsfdgamqeuwnpov][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null,one=null;
+let code=location.hash.slice(1);if(!/^[a-z0-9]{10,40}$/.test(code)||/^z[rthbklxcsfdgamqeuwnpovj][2-6][a-z0-9]{13}$/.test(code))throw new Error('Opening the right page');rememberTable(code);let listing=null,pics=null,one=null;
 addEventListener('hashchange',()=>location.reload());
 const link=location.href.split('#')[0]+'#'+code;
 const invite=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent((LANG.ur?'آؤ، آن لائن بیٹھک پر ہمارے ساتھ چھ باز کھیلو: ':'Come and play 6 Baaz with us on Online Baithak: ')+link+pinText());invite();addEventListener('pin',invite);addEventListener('langchange',()=>{invite();bubble=null;render()});
@@ -1826,7 +1850,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='4d42edb101')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='dbee6378ac')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

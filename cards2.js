@@ -132,4 +132,12 @@ const Patta={side:i=>i,full:()=>false,
  bot(g){const i=g.turn,h=g.hands[i],L=Patta.legal(g,i),seen=[...g.floor,...g.piles.flat(),...h],out=c=>4-seen.filter(d=>d[0]===c[0]).length,can=Patta.fits(g,L[0]);let best=L[0],top=-1e9;L.forEach((c,q)=>{let v=dice(g,q)*2;
    if(can){const x=Patta.play(g,i,c),run=topRun(x.piles[i]);v+=PC(x.piles[i])-PC(g.piles[i])+(x.last.stolen?PC(topRun(g.piles[x.last.from[0]]))*.5:0)+out(c)*PC(run)*(L.some(d=>d[0]!==c[0])?.13:-.13)/* what can be stolen back goes under the next one */}
    else v-=out(c)*(PCV(c)*.5+2)+PCV(c)*.35-(h.filter(d=>d[0]===c[0]).length>1?4:0);if(v>top){top=v;best=c}});return Patta.play(g,i,best)}};
-const CARD_E={p:Patta,a:CallBreak,m:Mendikot,q:Satta,e:Seep,u:Rummy,w:Wazeer};
+/* ---- Sona Chandi Heera Moti: sixteen folded slips, four of each kind; the players pick one in turn until everyone has four ---- */
+const GEM={H:['Heera',100],S:['Sona',75],M:['Moti',50],C:['Chandi',25]},gemSum=L=>L.reduce((a,c)=>a+GEM[c][1],0);
+const Heera={side:i=>i,ROUNDS:5,full:()=>false,
+ deal(p,rnd=Math.random){const s=start(p,4,rnd),on=p.more;return{...s,score:scored(s,4),phase:'play',hands:[[],[],[],[]],slips:mix([...'HSMCHSMCHSMCHSMC'],rnd),gone:[],total:on?p.total:[0,0,0,0],plus:null,hand:on?p.hand+1:1,more:false,last:null,turn:(s.dealer+1)%4,won:-1}},
+ legal:()=>[],
+ pick(g,i,k){if(g.phase!=='play'||g.turn!==i||!(k>=0&&k<16)||k%1||g.gone.includes(k))return null;const c=g.slips[k],x={...g,v:g.v+1,gone:[...g.gone,k],hands:g.hands.map((h,j)=>j===i?[...h,c]:h),last:{s:i,c,k},turn:(i+1)%4};if(x.gone.length<16)return x;
+  x.phase='over';x.next=(g.dealer+1)%4;x.plus=x.hands.map(gemSum);x.total=g.total.map((t,j)=>t+x.plus[j]);const m=Math.max(...x.total),L=[0,1,2,3].filter(j=>x.total[j]===m);x.more=g.hand<Heera.ROUNDS||L.length>1;if(!x.more){x.won=L[0];x.score=[...g.score];x.score[x.won]++}return x},
+ bot(g){const L=g.slips.map((_,k)=>k).filter(k=>!g.gone.includes(k));return Heera.pick(g,g.turn,L[Math.floor(dice(g,1)*L.length)])}};
+const CARD_E={j:Heera,p:Patta,a:CallBreak,m:Mendikot,q:Satta,e:Seep,u:Rummy,w:Wazeer};
