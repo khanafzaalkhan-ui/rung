@@ -67,7 +67,9 @@ Copy the invite link first, then tap here|پہلے دعوت کا لنک کاپی
 Copy the invite link from WhatsApp first, then tap here.|پہلے واٹس ایپ سے دعوت کا لنک کاپی کریں، پھر یہاں دبائیں۔
 You are already at that table.|آپ پہلے سے اسی میز پر ہیں۔
 Language, زبان|زبان
-All games|ساری گیمز
+Cards|تاش
+Board|بورڈ
+Start {g} again|{g} پھر سے شروع کریں
 🎈 Kids Corner|🎈 بچوں کا کونا
 Easy games for children. Tables here open only with your link, so strangers do not come in.|بچوں کی آسان گیمز۔ یہاں کی میزیں صرف آپ کے لنک سے کھلتی ہیں، تاکہ اجنبی نہ آئیں۔
 Party game|محفل کی گیم
