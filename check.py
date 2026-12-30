@@ -29,7 +29,7 @@ async def main():
    async with gate:
     E=[];lang='ur' if (i+DAY)%2 else 'en';p=await phone('Ali',lang,E=E);w=f'{name} ({n} players, {lang})'
     try:
-     await p.goto(U+('index.html#'+'dailycheck'+'%04d'%i if k=='6' else f'play.html#z{k}{n}'+'dailycheckab'+chr(97+i)));await asyncio.sleep(3);await p.locator('[data-do=solo]').first.click();await asyncio.sleep(4);await p.evaluate(AUTO)
+     await p.goto(U+('index.html#'+'dailycheck'+'%04d'%i if k=='6' else f'play.html#z{k}{n}'+'dailycheckab'+chr(97+i)));await asyncio.sleep(3);await p.locator('[data-do=solo]').first.click();await asyncio.sleep(4);await p.evaluate(AUTO);await p.evaluate('LMISS.clear()') # the page swaps its rules to Urdu while loading
      v0=0;seen=0;still=0
      for q in range(9):
       await asyncio.sleep(4);v=await p.evaluate("G_?JSON.stringify([G_.v,G_.round,G_.phase]):''");still=still+1 if v==seen else 0;seen=v
@@ -69,7 +69,7 @@ async def main():
      if E:fail(w,'error '+E[0])
     except Exception as e:fail(w,'could not be played: '+str(e).split('\n')[0][:160])
     for p in P:await p.context.close()
-  DAY=datetime.date.today().toordinal();K=await home('en');await home('ur');L=[('6','6 Baaz',[6])]+[tuple(x) for x in K]
+  DAY=datetime.date.today().toordinal()+int(__import__("os").environ.get("DAY_PLUS",0));K=await home('en');await home('ur');L=[('6','6 Baaz',[6])]+[tuple(x) for x in K]
   if ONLY:L=[x for x in L if x[0] in ONLY]
   await asyncio.gather(*[game(i,k,nm,s[DAY%len(s)]) for i,(k,nm,s) in enumerate(L)])
   T=[L[(DAY*6+j)%len(L)] for j in range(min(6,len(L)))];await asyncio.gather(*[two(k,nm,s[0],j) for j,(k,nm,s) in enumerate(T)]);await b.close()
