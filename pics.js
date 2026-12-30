@@ -2,8 +2,14 @@
 const PIC=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{80,12000}$/,myPic=()=>{const p=keep.get('baaz-pic');return typeof p==='string'&&PIC.test(p)?p:''};
 /* who sits on the royal chair: m man, f woman, n rather not say; '' was never asked */
 const SEX=['m','f','n'],mySex=()=>{const s=keep.get('baaz-sex');return SEX.includes(s)?s:''};
-/* a royal chair seen from above. kind: none (empty), bot, m, f or n; x, y: the seat's place in percent; board: beside a board */
-function sofa(kind,x,y,board,pic,badge){const end=board||y>85||y<15,at=end?'atend':(y<40?'atunder':'atover')+(x<50?' atl':' atr'),turn=y>85?0:y<15?180:x<50?90:270;return`<span class="sofa ${at}" aria-hidden="true"><i class="fig k-${kind}"${turn?` style="transform:rotate(${turn}deg)"`:''}></i>${pic?`<img src="${pic}" alt="">`:''}${badgeMark(badge??-1)}</span>`}
+/* The bots' names: picked by the table's code, so every phone shows the same ones and a new table gets others. Nobody at the table has the same name. */
+const BOTS=[['Kashif','کاشف','m'],['Faisal','فیصل','m'],['Junaid','جنید','m'],['Rizwan','رضوان','m'],['Nadeem','ندیم','m'],['Waqas','وقاص','m'],['Shahid','شاہد','m'],['Tariq','طارق','m'],['Kamran','کامران','m'],['Adeel','عدیل','m'],['Fahad','فہد','m'],['Arslan','ارسلان','m'],['Sana','ثنا','f'],['Hina','حنا','f'],['Nadia','نادیہ','f'],['Zara','زارا','f'],['Mehwish','مہوش','f'],['Saima','صائمہ','f'],['Kiran','کرن','f'],['Nida','ندا','f'],['Sadia','سعدیہ','f'],['Mahnoor','ماہ نور','f'],['Komal','کومل','f'],['Anum','انعم','f']];
+let botsFor='',botList=[];
+function botAt(code,i,seats){if(botsFor!==code){botsFor=code;let h=7;for(const c of 'bots'+code)h=Math.imul(h^c.charCodeAt(0),16777619);const rnd=()=>{h=Math.imul(h^h>>>15,2246822519)+0x9e3779b9|0;return((h^h>>>13)>>>0)/4294967296};botList=[...BOTS];for(let k=botList.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[botList[k],botList[j]]=[botList[j],botList[k]]}}
+ const taken=(seats||[]).filter(s=>s.id&&s.name).map(s=>s.name.trim().toLowerCase().split(/\s+/)[0]);for(let k=i;k<botList.length;k+=6)if(!taken.includes(botList[k][0].toLowerCase())&&!taken.includes(botList[k][1].split(' ')[0]))return botList[k];return botList[i]}
+const botName=(code,i,seats)=>botAt(code,i,seats)[LANG.ur?1:0],botKind=(code,i,seats)=>'b'+botAt(code,i,seats)[2]+(i%3);
+/* a royal chair seen from above. kind: none (empty), m, f or n, or a bot's bm0 to bf2; x, y: the seat's place in percent; board: beside a board */
+function sofa(kind,x,y,board,pic,badge){const end=board||y>85||y<15,at=end?'atend':(y<40?'atunder':'atover')+(x<50?' atl':' atr'),turn=y>85?0:y<15?180:x<50?90:270;return`<span class="sofa ${at}" aria-hidden="true"><i class="fig k-${kind}"${turn?` style="transform:rotate(${turn}deg)"`:''}></i>${pic?`<img src="${pic}" alt="">`:''}${badgeMark(badge??-1)}${kind[0]==='b'?'<b class="botmark">🤖</b>':''}</span>`}
 /* Badges for games won at online tables: wins needed, picture, name */
 const BADGES=[[1,'🌱','Beginner'],[10,'🎯','Skilled'],[25,'⭐','Expert'],[50,'💎','Master'],[100,'🏆','Champion'],[250,'🦁','Legend']],badgeOf=w=>BADGES.reduce((a,b,i)=>w>=b[0]?i:a,-1),winsOf=s=>Object.values(s?.w||{}).reduce((a,v)=>a+(+v>0?Math.floor(+v):0),0),myWins=()=>winsOf(keep.get('baaz-stats'));
 const badgeMark=i=>BADGES[i]?`<i class="bdg" role="img" aria-label="${BADGES[i][2]}">${BADGES[i][1]}</i>`:'';
