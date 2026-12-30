@@ -5,7 +5,7 @@ const teaseOf=(g,k=0)=>TEASE.cry[(g.round+g.v+k)%TEASE.cry.length];
 /* the end of a round: who wears the crown, who gets teased and how. n: players */
 function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[],lose=[],face='😭',line=pick,on=-1;
  if(key==='6'||key==='r'||key==='o'||key==='v'){if(!(g.won>=0))return{win,lose,face,line,on};win=all.filter(i=>i%2===g.won);lose=all.filter(i=>i%2!==g.won);const L=1-g.won,got=(key==='6'?g.sars:g.got)[L],need=key==='6'?g.need[L]:7;on=lose.includes(g.caller)?g.caller:lose[0];
-  if(key==='6'&&g.rejected){face='🐔';line=['Double se dar gaye!','Scared of the double!'];on=g.caller}
+  if(key==='6'&&g.rejected){face='🐔';line=g.refuser>=0?['Challenge se dar gaye!','Scared of the challenge!']:['Double se dar gaye!','Scared of the double!'];on=g.refuser>=0?g.refuser:g.caller}
   else if(key==='6'&&g.bitalTo>=0){face='😂';line=null}
   else if(key==='6'&&g.caller%2===L&&(g.need[L]===7||g.raised)){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
   else if((key==='r'||key==='o'||key==='v')&&g.gc>=0){face='🐔';line=['GC! Ek sar bhi nahin!','GC! Not even one sar!']}

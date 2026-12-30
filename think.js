@@ -23,4 +23,4 @@ const Think=(()=>{
   const M=L.map(c=>({c,v:0,go:x=>E.play(x,i,c)}));if(ask)M.push({c:'ask',v:0,go:x=>E.call(x,i)});const t0=performance.now(),W=worth[key];let k=0;
   for(;k<60;k++){if(k>3&&performance.now()-t0>ms||performance.now()-t0>ms*2)break;const w=guess(g,i);for(const m of M){let x=m.go(w),q=0;if(!x){m.v=-1e9;continue}while(x.phase==='play'&&q++<420){const y=E.bot(x);if(!y)break;x=y}m.v+=x.phase==='over'?W(x,i):key==='h'?-.5*x.hands[i].length/13:0}}
   if(!k)return null;/* the ordinary choice wins when things are equal */const usual=E.bot(g),u=usual&&(usual.trick?.at(-1)?.c||'');let top=M[0];for(const m of M){m.v=m.v/k+(m.c===u?.004:0)-(key==='h'&&(g.done||!g.trick.length)?.06*Math.min(5,g.led?.[m.c]||0):0);/* not the same card again and again */if(m.v>top.v)top=m}return top.go(g)}
- return{move:(key,E,g,ms=130)=>{try{return best(key,E,g,ms)||E.bot(g)}catch{return E.bot(g)}},guess}})();
+ return{/* less thinking while people talk: the phone needs its time for the voices */move:(key,E,g,ms=window.inVoice?.()?40:130)=>{try{return best(key,E,g,ms)||E.bot(g)}catch{return E.bot(g)}},guess}})();

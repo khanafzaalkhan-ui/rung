@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0e898a5e88')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b5f0d8ee38')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -127,28 +127,29 @@ function drive(){
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
+function boom(){if(boom.c!==ac){boom.c=ac;boom.g=ac.createGain();boom.g.connect(ac['destination'])}boom.g.gain.value=window.inVoice?.()?.3:1;return boom.g}
 let shoutBuf=null,ac=null,hiss=null,mute=load('rung-sound')==='off';
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});
  if(shoutBuf===null&&window.HEE){shoutBuf=false;fetch('heee.mp3?1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>shoutBuf=b).catch(()=>setTimeout(()=>shoutBuf=null,20000))}
  if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch{}}
 for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,unlock,true);
 function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(from,t);b.frequency.exponentialRampToValueAtTime(to,t+len);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(ac.destination);s.start(t,Math.random()*.1);s.stop(t+len+.02);return s}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(boom());s.start(t,Math.random()*.1);s.stop(t+len+.02);return s}
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<TOTAL;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
- else if(kind==='climb'||kind==='slide'){const up=kind==='climb',tone=(type,f,s,e,v,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+e*.55);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02);return o};
+ else if(kind==='climb'||kind==='slide'){const up=kind==='climb',tone=(type,f,s,e,v,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+e*.55);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(boom());o.start(s);o.stop(s+e+.02);return o};
   if(up){/* up the rungs, then a small cheer */[523,587,659,784,880,1047].forEach((f,k)=>{tone('triangle',f,t+k*.1,.16,.2);tone('sine',f*2,t+k*.1,.1,.05)});[1047,1319,1568].forEach((f,k)=>tone('triangle',f,t+.64+k*.03,.6,.11));tone('sine',2093,t+.76,.5,.06)}
   else{/* a hiss, a long slide down and a sad end */puff(t,.45,6500,4200,.32,.5);const o=tone('triangle',880,t+.05,.85,.2,165),w=ac.createOscillator(),d=ac.createGain();w.frequency.value=9;d.gain.value=22;w.connect(d).connect(o.frequency);w.start(t+.05);w.stop(t+.92);tone('sawtooth',196,t+.95,.24,.13,185);tone('sawtooth',165,t+1.2,.7,.15,117)}}
- else if(kind==='heee'&&shoutBuf){/* Afzaal's own voice */const s=ac.createBufferSource(),g=ac.createGain();s.buffer=shoutBuf;g.gain.value=.7;s.connect(g).connect(ac.destination);s.start(t)}
+ else if(kind==='heee'&&shoutBuf){/* Afzaal's own voice */const s=ac.createBufferSource(),g=ac.createGain();s.buffer=shoutBuf;g.gain.value=.7;s.connect(g).connect(boom());s.start(t)}
  else if(kind==='heee'){/* until the recording has loaded: */ /* a crowd shouting "Heeeee!": some voices on the vowel ee, a breath of h first */
-  puff(t,.16,2200,3000,.3,.8);const out=ac.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(2.6,t+.14);out.gain.setValueAtTime(2.6,t+1.15);out.gain.exponentialRampToValueAtTime(.0001,t+1.75);out.connect(ac.destination);
+  puff(t,.16,2200,3000,.3,.8);const out=ac.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(2.6,t+.14);out.gain.setValueAtTime(2.6,t+1.15);out.gain.exponentialRampToValueAtTime(.0001,t+1.75);out.connect(boom());
   [[300,4,.5],[2250,9,.75],[3000,10,.5]].forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=v;b.connect(g).connect(out);
    [147,165,196,247,294].forEach((n,k)=>{const o=ac.createOscillator(),l=ac.createOscillator(),d=ac.createGain(),m=ac.createGain(),s=t+.03+k*.025;o.type='sawtooth';o.frequency.setValueAtTime(n*.86,s);o.frequency.exponentialRampToValueAtTime(n*1.08,s+.35);o.frequency.setValueAtTime(n*1.08,s+1.05);o.frequency.exponentialRampToValueAtTime(n*.8,s+1.7);l.frequency.value=4.6+k*.5;d.gain.value=n*.014;l.connect(d).connect(o.frequency);m.gain.value=.17;o.connect(m).connect(b);o.start(s);l.start(s);o.stop(t+1.8);l.stop(t+1.8)})})}
- else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
- else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
+ else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(boom());o.start(s);o.stop(s+e+.02)})}
+ else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(boom());o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<N;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
- else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}}
+ else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(boom());o.start(t);o.stop(t+.13)}}
 function soundBtn(){$('sndBtn').textContent='Game sounds: '+(mute?'off':'on')}
 $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn();if(mute){for(const s of dealing_)try{s.stop()}catch{}}else sound('play')};soundBtn();
 
@@ -246,7 +247,7 @@ function speak(i,kind,pick,big){
  const L=set[pick%set.length].map((t,k)=>t.replace(/\{[SUHE]\}/,s[k]).replace(/\{N[UH4]?\}/,n[k]).replace(/\{R[UH4]?\}/,(r[k]||'')+(k===3&&game.last?.cards?.length>1?(game.rank==='6'?'es':'s'):'')));
  bubble={i,text:botTalk==='en'?L[3]:L[LANG.ur?1:0],until:Date.now()+2600};clearTimeout(talkT);talkT=setTimeout(()=>{bubble=null;render()},2650);if(!synth)return;
  try{const vs=synth.getVoices(),by=p=>vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p)),v=botTalk==='en'?by('en-in')||by('en'):by('ur')||by('hi')||by('en'),lang=v?v.lang.slice(0,2).toLowerCase():vs.length||botTalk==='en'?'en':'hi';
-  const u=new SpeechSynthesisUtterance(lang==='ur'?L[1]:lang==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='hi'?'hi-IN':'en-IN';u.volume=window.inVoice?.()?.55:1;u.pitch=botPitch(i);u.rate=[1,1.1,.95,1.12,.92,1.05][i];uttering=[...uttering.slice(-3),u];if(synth.paused)synth.resume();synth.speak(u)}catch{}}
+  const u=new SpeechSynthesisUtterance(lang==='ur'?L[1]:lang==='hi'?L[2]:L[3]);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='hi'?'hi-IN':'en-IN';u.volume=window.inVoice?.()?.3:1;u.pitch=botPitch(i);u.rate=[1,1.1,.95,1.12,.92,1.05][i];uttering=[...uttering.slice(-3),u];if(synth.paused)synth.resume();synth.speak(u)}catch{}}
 function talk(){const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands&&!BD||g===p||g.v<=p.v)return;banter(K,g,p,sound);
  const pick=Math.floor(dice(g,9)*12),odd=k=>dice(g,k),bot=i=>i>=0&&isBot(i),soon=(i,kind,t)=>setTimeout(()=>{if(game?.round===g.round&&isBot(i)){speak(i,kind,pick,true);render()}},t);
  if(g.round!==p.round){if(bot(g.dealer)&&!BD)speak(g.dealer,K==='w'||K==='j'?'chits':'deal',pick,true);return}

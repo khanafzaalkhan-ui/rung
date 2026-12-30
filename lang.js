@@ -669,6 +669,14 @@ You deal next, and the score starts again from 0.|اگلی بار آپ بانٹ�
 Bital for team {t}!|{t} ٹیم پر بیتال!
 They reached {d}.|ان کے {d} پوائنٹ ہو گئے۔
 Team {t} wins the round, worth {d}|{t} ٹیم نے {d} پوائنٹ کا راؤنڈ جیتا
+You want {d} sars for {d2} points.|آپ {d} سر، {d2} پوائنٹ کا چیلنج دے رہے ہیں۔
+{n} wants {d} sars for {d2} points.|{n} کا چیلنج: {d} سر، {d2} پوائنٹ۔
+Do you accept?|منظور ہے؟
+Team {t} must accept or reject.|{t} ٹیم کو منظور یا انکار کرنا ہے۔
+Accept: team {t} needs {d} sars to stop it. Reject: team {t2} wins the round, worth {d2}.|منظور: روکنے کے لیے {t} ٹیم کو {d} سر چاہییں۔ انکار: {t2} ٹیم {d2} پوائنٹ کا راؤنڈ جیت جائے گی۔
+Accepted.|منظور۔
+{d} points: {d2} taken off {t}, {d3} added to {t2}.|{d} پوائنٹ: {t} سے {d2} کم، {t2} میں {d3} جمع۔
+{d} points added to {t}.|{t} میں {d} پوائنٹ جمع۔
 {n} rejected the challenge.|{n} نے چیلنج سے انکار کر دیا۔
 Losing points: Gold {d}, Blue {d2}.|ہار کے پوائنٹ: گولڈ {d}، بلیو {d2}۔
 You deal next.|اگلی بار آپ بانٹیں گے۔
