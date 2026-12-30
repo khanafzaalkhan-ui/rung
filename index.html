@@ -130,6 +130,7 @@ Win a game at an online table|آن لائن میز پر ایک گیم جیتیں
 Every game you win at an online table counts, in all games together.|آن لائن میز پر جیتی ہوئی ہر گیم گنی جاتی ہے، سب گیمز ملا کر۔
 Games you play alone against bots do not count.|بوٹس کے ساتھ اکیلے کھیلی گئی گیمز نہیں گنی جاتیں۔
 Emojis and phrases|ایموجی اور جملے
+Heeeee!|ہییییی!
 Messages and emojis|پیغامات اور ایموجی
 Messages|پیغامات
 Write a message|پیغام لکھیں
@@ -1188,6 +1189,7 @@ body:not(.bd) #voice:not([hidden]){position:absolute;top:-58px;left:12px;display
 .msg{position:relative;flex:none;align-self:flex-start;max-width:86%;box-sizing:border-box;background:#eef4f2;border-radius:4px 14px 14px 14px;padding:6px 44px 7px 12px;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.msg b{display:block;font-size:13.5px;color:#17696a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg.mine{align-self:flex-end;background:#ffe3a0;border-radius:14px 4px 14px 14px;padding-right:12px}.msg.ready{opacity:.85}#emoTray .msg button{position:absolute;right:2px;top:2px;width:38px;height:38px;min-height:0;padding:0;background:none;font-size:18px;opacity:.75}
 .chatform{display:grid;grid-template-columns:1fr auto;gap:7px;margin-bottom:8px}.chatform input{min-width:0;width:100%;box-sizing:border-box;min-height:48px;font-size:17px;padding:6px 12px;margin:0}#emoTray .chatform button{background:#17696a;color:#fff;font-weight:700;font-size:17px;min-height:48px;padding:4px 18px}#emoTray .unhide{width:100%;font-size:15px;margin-bottom:8px}.chatnote{margin:0 0 8px;color:#a83a05}.msg .own{unicode-bidi:plaintext}.typing .emos,.typing .says{display:none}
 .jeer.txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;max-width:210px;width:max-content;box-sizing:border-box;font-size:16px;line-height:1.35;font-family:'Hind','Noto Naskh Arabic',sans-serif}html:lang(ur) .chatform button,html:lang(ur) .chatlog .small{line-height:1.9}
+#emoTray .heee{display:block;width:100%;min-height:50px;margin-bottom:8px;background:#ff8a1f;border-color:#c25c00;color:#2a0a0e;font-size:19px;font-weight:700;padding:4px 8px}#emoTray .heee:disabled{opacity:.5}.typing .heee{display:none!important}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1942,7 +1944,10 @@ function quickChat({db,me,seats,mine,solo,sound}){const $$=(t,c,x)=>{const e=doc
  add(A,EMOS,0,(b,x)=>b.textContent=x);
  const words=()=>{const en=english();B.replaceChildren();add(B,PHRASES,100,(b,x)=>{const s=document.createElement('span');s.dir='auto';s.textContent=x[en?2:1];b.append(x[0]+' ',s)})};
  const mode=()=>{const s=solo();box.hidden=s;form.hidden=s||kids;if(!box.querySelector('.msg'))box.replaceChildren($$('p','small',kids?'On Kids Corner tables only the ready messages can be sent.':'Messages show here. Everyone at this table sees them, also people watching.'))};
- form.append(inp,go);back.hidden=true;tray.append($$('strong','','Messages'),x,box,back,form,note,A,B);btn.append(dot);
+ /* "Heeeee!": the shout for a cut Ace, also on a button. Everyone at the table hears it; once in 4 seconds for each player */
+ const shout=i=>{sound('heee');if(i>=0)pop(i,'📣',['Heeeee!','Heeeee!'],2600)},hee=$$('button','heee');let shoutAt=0;hee.type='button';hee.append('📣 ',$$('span','','Heeeee!'));
+ hee.onclick=()=>{const i=mine();if(i<0||Date.now()-shoutAt<4000)return;shoutAt=Date.now();hee.disabled=true;setTimeout(()=>hee.disabled=false,4000);shut();shout(i);if(!solo())db()?.say({t:'hee',pid:me}).catch(()=>{})};
+ form.append(inp,go);back.hidden=true;tray.append($$('strong','','Messages'),x,box,back,form,note,hee,A,B);btn.append(dot);
  /* the keyboard covers the bottom of the page: keep the panel above it, and leave room for the messages while typing */
  const vv=window.visualViewport,fit=()=>{const k=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;tray.style.bottom=k>60?k+6+'px':'';tray.style.maxHeight=vv&&k>60?vv.height-12+'px':'';if(document.activeElement===inp)atEnd()};vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
  inp.onfocus=()=>{setTimeout(()=>{if(document.activeElement===inp){tray.classList.add('typing');atEnd()}},120)};inp.onblur=()=>setTimeout(()=>{if(document.activeElement!==inp)tray.classList.remove('typing')},150);
@@ -1953,7 +1958,7 @@ function quickChat({db,me,seats,mine,solo,sound}){const $$=(t,c,x)=>{const e=doc
  let inside=false;document.addEventListener('pointerdown',e=>{inside=tray.contains(e.target)},true);document.addEventListener('click',e=>{if(!tray.hidden&&!inside&&!tray.contains(e.target))shut()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden){shut();btn.focus()}});
  return{/* called whenever the table is drawn */
-  tick(){const d=db();if(d&&d!==linked){linked=d;kids=false;d.doc('info/main').onSnapshot(s=>{if(d!==linked)return;kids=!!(s.exists&&s.data().kids);mode()});d.onSay(m=>{if(d!==linked||m.t!=='emo'&&m.t!=='txt'||m.pid===me||solo()||hidden.has(m.pid)||Date.now()-(heard[m.pid]||0)<900)return;const w=m.t==='txt'?cleanText(m.x):'';if(m.t==='txt'?!w||kids:!Number.isInteger(m.k)||m.k<0)return;const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i<0)return;heard[m.pid]=Date.now();if(w)type(i,m.pid,w);else show(i,m.k,m.pid)})}
+  tick(){const d=db();if(d&&d!==linked){linked=d;kids=false;d.doc('info/main').onSnapshot(s=>{if(d!==linked)return;kids=!!(s.exists&&s.data().kids);mode()});d.onSay(m=>{if(d===linked&&m.t==='hee'&&m.pid!==me&&!solo()&&!hidden.has(m.pid)&&Date.now()-(heard['h'+m.pid]||0)>3500){const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i>=0){heard['h'+m.pid]=Date.now();shout(i)}return}if(d!==linked||m.t!=='emo'&&m.t!=='txt'||m.pid===me||solo()||hidden.has(m.pid)||Date.now()-(heard[m.pid]||0)<900)return;const w=m.t==='txt'?cleanText(m.x):'';if(m.t==='txt'?!w||kids:!Number.isInteger(m.k)||m.k<0)return;const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i<0)return;heard[m.pid]=Date.now();if(w)type(i,m.pid,w);else show(i,m.k,m.pid)})}
    const on=!!seats()&&mine()>=0;btn.hidden=!on;if(!on&&!tray.hidden)shut();/* on board games the button sits next to Voice */if(document.body.classList.contains('bd')){const v=document.getElementById('voice'),home=v.hidden?v.parentNode:v;if(btn.parentNode!==home)home.append(btn)}}}}
 /* Playing together on one phone: every seat has a name or a bot, and the phone goes from hand to hand.
    Only the player who holds the phone sees cards; before the next player's cards show, that player has to tap. */
@@ -2133,7 +2138,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='4989d438d0')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fb92b08c50')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

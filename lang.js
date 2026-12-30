@@ -126,6 +126,7 @@ Win a game at an online table|آن لائن میز پر ایک گیم جیتیں
 Every game you win at an online table counts, in all games together.|آن لائن میز پر جیتی ہوئی ہر گیم گنی جاتی ہے، سب گیمز ملا کر۔
 Games you play alone against bots do not count.|بوٹس کے ساتھ اکیلے کھیلی گئی گیمز نہیں گنی جاتیں۔
 Emojis and phrases|ایموجی اور جملے
+Heeeee!|ہییییی!
 Messages and emojis|پیغامات اور ایموجی
 Messages|پیغامات
 Write a message|پیغام لکھیں
