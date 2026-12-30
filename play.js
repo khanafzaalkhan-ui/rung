@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='7cff2ab982')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ac7b1eb8bb')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -50,7 +50,9 @@ async function voiceCheck(){
   for(const p of r.rows)out.push(nameOf(p)+': '+(p.old?'has an old version of the game. Ask them to refresh the page. For now: ':'')+(p.ok?(p.blocked?'connected, but this phone blocked the sound. Tap the table once.':p.muted?'connected, muted':p.tab?(p.flowing?'connected through the table, a little late':'connected through the table, quiet now'):!p.flowing?'connected, but no sound is arriving':p.sound?'connected, you should hear them':'connected, quiet now')+(p.via?`, through ${nameOf({pid:p.via})}`:'')+(p.ok&&!p.old?(p.hears?'. They can hear you.':'. They cannot hear you yet.'):''):p.fails?`cannot connect (tried ${p.fails} time${p.fails>1?'s':''}). Try Wi-Fi.`:'connecting'))}
  $('vCheck').replaceChildren(...out.map(t=>{const d=document.createElement('div');d.className='row';d.textContent=t;return d}))}
 $('menuBtn').addEventListener('click',()=>{voiceCheck();clearInterval(checking);checking=setInterval(()=>$('menu').open?voiceCheck():clearInterval(checking),1500)});
-$('vEnd').onclick=()=>{voice.leave();msg='';render()};
+/* leaving the voice chat takes two taps, so that a slip of the finger does nothing */
+const HANGUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.200 15.800c-.9-.9-1.200-2.200-.7-3.300C4.200 9.300 7.900 7.500 12 7.500s7.800 1.800 9.500 5c.5 1.100.2 2.400-.7 3.300l-.9.8c-.6.6-1.500.7-2.200.3l-2.300-1.400c-.6-.4-1-1-1-1.700v-1.600a9.600 9.600 0 0 0-4.800 0v1.600c0 .7-.4 1.300-1 1.700l-2.300 1.400c-.7.4-1.600.3-2.200-.3z" fill="currentColor"/></svg>',endAsk=on=>{const b=$('vEnd');clearTimeout(endAsk.t);b.classList.toggle('sure',on);b.innerHTML=on?'Leave?':HANGUP;if(on)endAsk.t=setTimeout(()=>endAsk(false),4000)};endAsk(false);
+$('vEnd').onclick=()=>{if(!$('vEnd').classList.contains('sure'))return endAsk(true);endAsk(false);voice.leave();msg='';render()};
 
 let mode='wait',db=null,game=null,server=null,seats=null,busy=false,msg='',timer=0,timerKey='',tries=0,want=null,listing=null,pics=null,one=null;const readOnly=false,sel=new Set();
 const NOBODY=()=>Array.from({length:N},()=>({id:'',name:''})),EMPTY={v:0,phase:'lobby',score:[]},live={seats:null};
