@@ -1,0 +1,1 @@
+{"name":"daily-check","private":true,"type":"module","dependencies":{"aedes":"^2.2.1","ws":"^8.23.4"}}
