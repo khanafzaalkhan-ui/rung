@@ -2114,7 +2114,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='548d56c030')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='d727cfb6e9')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -2218,6 +2218,9 @@ function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBi
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<48;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
+ else if(kind==='climb'||kind==='slide'){const up=kind==='climb',tone=(type,f,s,e,v,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+e*.55);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02);return o};
+  if(up){/* up the rungs, then a small cheer */[523,587,659,784,880,1047].forEach((f,k)=>{tone('triangle',f,t+k*.1,.16,.2);tone('sine',f*2,t+k*.1,.1,.05)});[1047,1319,1568].forEach((f,k)=>tone('triangle',f,t+.64+k*.03,.6,.11));tone('sine',2093,t+.76,.5,.06)}
+  else{/* a hiss, a long slide down and a sad end */puff(t,.45,6500,4200,.32,.5);const o=tone('triangle',880,t+.05,.85,.2,165),w=ac.createOscillator(),d=ac.createGain();w.frequency.value=9;d.gain.value=22;w.connect(d).connect(o.frequency);w.start(t+.05);w.stop(t+.92);tone('sawtooth',196,t+.95,.24,.13,185);tone('sawtooth',165,t+1.2,.7,.15,117)}}
  else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<6;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}

@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='548d56c030')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='d727cfb6e9')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -136,6 +136,9 @@ function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBi
 let dealing_=[];
 function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')return;const t=ac.currentTime+.01;
  if(kind==='deal'){dealing_=[];for(let k=0;k<TOTAL;k++)dealing_.push(puff(t+k*STEP/1000,.075,3400+k%6*160,1300,.34,.9))}
+ else if(kind==='climb'||kind==='slide'){const up=kind==='climb',tone=(type,f,s,e,v,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+e*.55);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02);return o};
+  if(up){/* up the rungs, then a small cheer */[523,587,659,784,880,1047].forEach((f,k)=>{tone('triangle',f,t+k*.1,.16,.2);tone('sine',f*2,t+k*.1,.1,.05)});[1047,1319,1568].forEach((f,k)=>tone('triangle',f,t+.64+k*.03,.6,.11));tone('sine',2093,t+.76,.5,.06)}
+  else{/* a hiss, a long slide down and a sad end */puff(t,.45,6500,4200,.32,.5);const o=tone('triangle',880,t+.05,.85,.2,165),w=ac.createOscillator(),d=ac.createGain();w.frequency.value=9;d.gain.value=22;w.connect(d).connect(o.frequency);w.start(t+.05);w.stop(t+.92);tone('sawtooth',196,t+.95,.24,.13,185);tone('sawtooth',165,t+1.2,.7,.15,117)}}
  else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<N;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
@@ -351,7 +354,7 @@ function handHtml(g,m,dealing){
 /* board games: the board has its own place, redrawn only when it changes, so moves can glide */
 let boardHtml='',vSeen=0,stepping=false;
 const ctx=()=>{const g=game,m=mine();return{m,base:farBase(m),my:g.phase==='play'&&m>=0&&g.turn===m,nm,are,fresh:stepping}};
-function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&K!=='n'&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');vSeen=k}}
+function paintBoard(on,lobby){const g=on&&!lobby?game:null;if(g){const k=g.round*1e6+g.v;if(k!==vSeen){stepping=vSeen>0&&Math.floor(vSeen/1e6)===g.round&&g.v>vSeen%1e6;if(stepping&&K!=='n'&&(K!=='l'||g.moved||g.shown)&&g.phase!=='lobby')sound('play');if(stepping&&K==='s'&&/^(up|down)$/.test(g.shown?.out))setTimeout(()=>sound(g.shown.out==='up'?'climb':'slide'),620);/* when the piece starts to climb or slide */vSeen=k}}
  const show=g||(paintBoard.blank=paintBoard.blank||E.deal({v:0,dealer:N-1,next:N-1},Math.random,N)),h=W.view(show,g?ctx():{m:-1,base:0,my:false,nm,are,fresh:false});if(h!==boardHtml){boardHtml=h;$('board').innerHTML=h;W.after?.(g)}}
 if(K==='n'){W.hook={sound,done:()=>{boardHtml='';render()}};W.wire(()=>game)}
 
