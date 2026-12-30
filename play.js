@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='fb92b08c50')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='0e898a5e88')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -127,8 +127,9 @@ function drive(){
  timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
-let ac=null,hiss=null,mute=load('rung-sound')==='off';
+let shoutBuf=null,ac=null,hiss=null,mute=load('rung-sound')==='off';
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});
+ if(shoutBuf===null&&window.HEE){shoutBuf=false;fetch('heee.mp3?1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>shoutBuf=b).catch(()=>setTimeout(()=>shoutBuf=null,20000))}
  if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch{}}
 for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,unlock,true);
 function puff(t,len,from,to,vol,q){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(from,t);b.frequency.exponentialRampToValueAtTime(to,t+len);
@@ -139,7 +140,8 @@ function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')
  else if(kind==='climb'||kind==='slide'){const up=kind==='climb',tone=(type,f,s,e,v,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+e*.55);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+e+.02);return o};
   if(up){/* up the rungs, then a small cheer */[523,587,659,784,880,1047].forEach((f,k)=>{tone('triangle',f,t+k*.1,.16,.2);tone('sine',f*2,t+k*.1,.1,.05)});[1047,1319,1568].forEach((f,k)=>tone('triangle',f,t+.64+k*.03,.6,.11));tone('sine',2093,t+.76,.5,.06)}
   else{/* a hiss, a long slide down and a sad end */puff(t,.45,6500,4200,.32,.5);const o=tone('triangle',880,t+.05,.85,.2,165),w=ac.createOscillator(),d=ac.createGain();w.frequency.value=9;d.gain.value=22;w.connect(d).connect(o.frequency);w.start(t+.05);w.stop(t+.92);tone('sawtooth',196,t+.95,.24,.13,185);tone('sawtooth',165,t+1.2,.7,.15,117)}}
- else if(kind==='heee'){/* a crowd shouting "Heeeee!": some voices on the vowel ee, a breath of h first */
+ else if(kind==='heee'&&shoutBuf){/* Afzaal's own voice */const s=ac.createBufferSource(),g=ac.createGain();s.buffer=shoutBuf;g.gain.value=.7;s.connect(g).connect(ac.destination);s.start(t)}
+ else if(kind==='heee'){/* until the recording has loaded: */ /* a crowd shouting "Heeeee!": some voices on the vowel ee, a breath of h first */
   puff(t,.16,2200,3000,.3,.8);const out=ac.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(2.6,t+.14);out.gain.setValueAtTime(2.6,t+1.15);out.gain.exponentialRampToValueAtTime(.0001,t+1.75);out.connect(ac.destination);
   [[300,4,.5],[2250,9,.75],[3000,10,.5]].forEach(([f,q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=v;b.connect(g).connect(out);
    [147,165,196,247,294].forEach((n,k)=>{const o=ac.createOscillator(),l=ac.createOscillator(),d=ac.createGain(),m=ac.createGain(),s=t+.03+k*.025;o.type='sawtooth';o.frequency.setValueAtTime(n*.86,s);o.frequency.exponentialRampToValueAtTime(n*1.08,s+.35);o.frequency.setValueAtTime(n*1.08,s+1.05);o.frequency.exponentialRampToValueAtTime(n*.8,s+1.7);l.frequency.value=4.6+k*.5;d.gain.value=n*.014;l.connect(d).connect(o.frequency);m.gain.value=.17;o.connect(m).connect(b);o.start(s);l.start(s);o.stop(t+1.8);l.stop(t+1.8)})})}
@@ -396,7 +398,7 @@ function render(){
   else if(TRK){if(!(K==='a'&&over&&s&&!s.landed))h+=CV.table(g,base)}
   else h+=stack(g.waste-(flying&&g.pickup<0&&g.done?g.trick.length:0),[50,49],`${g.waste} cards thrown away`,'mid1 dim');
   if(!(E.full(g)&&s?.done))g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)],fresh=j===g.trick.length-1&&laidSeen!==g.round+':'+laid(g);if(t.down&&t.s!==m)h+=`<div class="card played hid t${t.s%2}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: a card face down"></div>`;else h+=`<div class="card played${t.down?' mydown':''} ${cls(t.c[1])} t${TM?t.s%2:t.s}${g.winner===t.s?' win':''}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}${t.low?', counts as a two':''}">${face(t.c)}${t.low?'<span class="as2">= 2</span>':''}</div>`});
-  const kk=g.round+':'+laid(g);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.trick.length){sound('play');if(aceCut(g.trick,g.rung||(K==='a'?'S':'')))setTimeout(()=>sound('heee'),160)}laidSeen=kk}
+  const kk=g.round+':'+laid(g);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.trick.length)sound('play');laidSeen=kk}
   if(over&&showLoser&&K==='h'&&g.loser>=0)h+=`<div class="shame">${MASK}${g.loser===m?'You lost!':esc(nm(g.loser))+' lost!'}</div>`}
  else if(!lobby){const R=g.reveal,l=g.last,kk=g.round+':'+g.v;
   if(R)h+=`<div class="show"><b>${R.truth?'It was true!':'It was a bluff!'}</b><span>${esc(are(R.by,'called','called'))} ${esc(R.s===m?'you':nm(R.s))} on ${many(R.cards.length,R.rank)}</span><div>${R.cards.map(c=>`<i class="card ${cls(c[1])}${c[0]===R.rank?'':' lie'}" role="img" aria-label="${say(c)}">${face(c)}</i>`).join('')}</div><span>${esc(are(R.truth?R.by:R.s,'pick','picks'))} up ${R.n} card${R.n===1?'':'s'}</span></div>`;
