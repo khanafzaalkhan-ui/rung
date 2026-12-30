@@ -130,6 +130,17 @@ Win a game at an online table|آن لائن میز پر ایک گیم جیتیں
 Every game you win at an online table counts, in all games together.|آن لائن میز پر جیتی ہوئی ہر گیم گنی جاتی ہے، سب گیمز ملا کر۔
 Games you play alone against bots do not count.|بوٹس کے ساتھ اکیلے کھیلی گئی گیمز نہیں گنی جاتیں۔
 Emojis and phrases|ایموجی اور جملے
+Messages and emojis|پیغامات اور ایموجی
+Messages|پیغامات
+Write a message|پیغام لکھیں
+Send|بھیجیں
+Close messages|پیغامات بند کریں
+Messages show here. Only players at this table see them.|پیغامات یہاں نظر آئیں گے۔ صرف اس میز کے کھلاڑی انہیں دیکھتے ہیں۔
+On Kids Corner tables only the ready messages can be sent.|کڈز کارنر کی میزوں پر صرف تیار پیغامات بھیجے جا سکتے ہیں۔
+Hide this player|اس کھلاڑی کو چھپائیں
+Show hidden players|چھپائے ہوئے کھلاڑی دکھائیں
+Wait a moment, then send again.|ایک لمحہ رکیں، پھر دوبارہ بھیجیں۔
+No internet. Your message was not sent.|انٹرنیٹ نہیں ہے۔ آپ کا پیغام نہیں گیا۔
 Game code|گیم کوڈ
 Copy code|کوڈ کاپی کریں
 Code copied|کوڈ کاپی ہو گیا
@@ -917,7 +928,7 @@ for(const l of TEXT.trim().split('\n')){const i=l.indexOf('|');add(l.slice(0,i),
 
 let now='en';try{if(JSON.parse(localStorage.getItem('baaz-lang'))==='ur')now='ur'}catch{}
 /* names typed by people, and parts that look after their own language, are left alone */
-const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
+const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card,.own',was=new WeakMap(),ATT=['aria-label','placeholder'];
 function text(n){const p=n.parentElement;if(!p||!n.data.trim())return;const o=was.get(n);if(o&&o.ur===n.data)return;if(p.closest(RAW))return;let r;const s=n.data.trim();
  if(p.matches('.house>small,.sheet td:first-child,[data-cv^=chor]'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^Team (Gold|Blue)$/.test(s)?say(s):people(s);else if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
  if(r==null){was.delete(n);return}const u=(/^\s/.test(n.data)?' ':'')+r+(/\s$/.test(n.data)?' ':'');was.set(n,{en:n.data,ur:u});n.data=u}
@@ -1052,7 +1063,7 @@ dialog button{color:var(--ink)}
 </style>
 <footer><p id="status" role="status">Setting up the table</p><p id="note"></p>
 <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname"></div>
-<p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><button id="emoBtn" aria-label="Emojis and phrases" aria-expanded="false" hidden>😊</button><div id="emoTray" hidden></div><div id="share" hidden><p class="pin" hidden></p><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button><button id="paste" hidden>Paste invite link</button></div><div id="hand"></div></footer>
+<p id="crowd" hidden></p><div id="voice" hidden><button id="vMic"></button><button id="vEnd" aria-label="Leave voice chat">Leave</button></div><div id="act"></div><button id="emoBtn" aria-label="Messages and emojis" aria-expanded="false" hidden>😊</button><div id="emoTray" hidden></div><div id="share" hidden><p class="pin" hidden></p><a id="wa" target="_blank" rel="noopener">Invite on WhatsApp</a><button id="copy">Copy link</button><button id="paste" hidden>Paste invite link</button></div><div id="hand"></div></footer>
 <style>
 /* Light colours: cream page, teal rim and card backs, wooden table */
 :root{color-scheme:light;--bg:#fbf3e4;--deep:#fff;--table:#17696a;--ink:#2b2118;--soft:#6a5844;--milk:#fffaf0;--teal:#1d8583}
@@ -1165,6 +1176,12 @@ html:lang(ur) #news1 p,html:lang(ur) #news1 small{direction:rtl;text-align:right
 #askSex{background:#fff3d3;border:2px solid #e3ab2b;border-radius:16px;padding:12px 14px;margin:0 0 14px}#askSex[hidden]{display:none}#askSex p{margin:4px 0 10px;font-size:15px}#askSex div{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}#askSex button{min-height:48px;font-size:16px;padding:4px 6px}#sexBox{border:0;padding:0;margin:4px 0 12px;min-width:0;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}#sexBox[hidden]{display:none}#sexBox legend{padding:0;margin-bottom:4px;font-weight:600}#sexBox label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin:0;padding:3px 6px;border:1.5px solid #b99f74;border-radius:12px;background:#fff;font-weight:600;font-size:15.5px;line-height:1.25;cursor:pointer}#sexBox input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}#sexBox label:has(:checked){background:#ffc94d;border-color:#c98f14}#sexBox label:has(:focus-visible){outline:3px solid #c2560a;outline-offset:2px}html:lang(ur) #sexBox label{line-height:1.7}
 #voice #vEnd{justify-content:center;width:42px;padding:0;background:#c2320f;border-color:#fff6e8;color:#fff;box-shadow:0 1px 4px #0005}#voice #vEnd.sure{width:auto;padding:6px 14px;outline:3px solid #ffc94d}#voice #vEnd svg{width:24px;height:24px}#voice #vEnd[hidden]{display:none}
 body:not(.bd) #voice:not([hidden]){position:absolute;top:-58px;left:12px;display:flex;gap:7px;z-index:3}body:not(.bd) #voice button{position:static}body:not(.bd) #voice:has(#vEnd:not([hidden])) #vMic{padding-inline:9px;gap:4px;font-size:14px}.bd #voice #emoBtn{order:-1}.bd #voice #vEnd{min-height:44px}
+#emoBtn .unread{position:absolute;right:-7px;top:-9px;min-width:22px;height:22px;border-radius:11px;background:#c2320f;color:#fff;font:700 13px/22px 'Hind',sans-serif;padding:0 5px;box-sizing:border-box;text-align:center}#emoBtn .unread[hidden]{display:none}.bd #emoBtn{position:relative}.bd #voice #emoBtn{position:relative!important}
+#emoTray{box-sizing:border-box;padding-top:46px}#emoTray>strong{position:absolute;left:14px;top:12px;font-size:17px}html:lang(ur) #emoTray>strong{left:auto;right:14px;top:4px}html:lang(ur) #emoTray .chatx{right:auto;left:8px}#emoTray .chatx{position:absolute;right:8px;top:6px;width:40px;height:36px;min-height:0;padding:0;font-size:24px;line-height:1;background:none}
+.chatlog{display:flex;flex-direction:column;gap:5px;max-height:30vh;min-height:44px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:8px;text-align:start}.chatlog[hidden],.chatform[hidden],.chatnote[hidden],.unhide[hidden],.msg[hidden]{display:none!important}.chatlog .small{margin:auto;text-align:center}
+.msg{position:relative;flex:none;align-self:flex-start;max-width:86%;box-sizing:border-box;background:#eef4f2;border-radius:4px 14px 14px 14px;padding:6px 44px 7px 12px;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.msg b{display:block;font-size:13.5px;color:#17696a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg.mine{align-self:flex-end;background:#ffe3a0;border-radius:14px 4px 14px 14px;padding-right:12px}.msg.ready{opacity:.85}#emoTray .msg button{position:absolute;right:2px;top:2px;width:38px;height:38px;min-height:0;padding:0;background:none;font-size:18px;opacity:.75}
+.chatform{display:grid;grid-template-columns:1fr auto;gap:7px;margin-bottom:8px}.chatform input{min-width:0;width:100%;box-sizing:border-box;min-height:48px;font-size:17px;padding:6px 12px;margin:0}#emoTray .chatform button{background:#17696a;color:#fff;font-weight:700;font-size:17px;min-height:48px;padding:4px 18px}#emoTray .unhide{width:100%;font-size:15px;margin-bottom:8px}.chatnote{margin:0 0 8px;color:#a83a05}.msg .own{unicode-bidi:plaintext}.typing .emos,.typing .says{display:none}
+.jeer.txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;max-width:210px;width:max-content;box-sizing:border-box;font-size:16px;line-height:1.35;font-family:'Hind','Noto Naskh Arabic',sans-serif}html:lang(ur) .chatform button,html:lang(ur) .chatlog .small{line-height:1.9}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1849,7 +1866,7 @@ function moment(key,g,p){const L=[],add=(i,face,line)=>L.push({i,face,line});if(
 /* show a face, and maybe a line, beside a seat */
 function pop(i,face,line,ms=2700){const seat=document.querySelector(`.seat[data-i="${i}"]`),box=document.getElementById('party'),T=document.getElementById('table').getBoundingClientRect();if(!seat||!box||document.hidden)return;
  box.querySelector(`.jeer[data-for="${i}"]`)?.remove();const r=seat.getBoundingClientRect(),low=r.top+r.height/2>T.top+T.height/2,d=document.createElement('div'),f=document.createElement('span');d.className='jeer '+(low?'low':'');d.dataset.for=i;f.textContent=face;d.append(f);
- if(line){const b=document.createElement('b');let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}b.textContent=line[en?1:0];d.append(b)}
+ if(line){const b=document.createElement('b');let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}if(line.own){b.className='own';b.dir='auto';b.textContent=line.own;d.classList.add('txt')}else b.textContent=line[en?1:0];d.append(b)}
  box.append(d);const w=d.offsetWidth/2+6;d.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';d.style.top=(low?r.top-4:r.bottom+4)+'px';setTimeout(()=>d.remove(),ms);return d}
 /* later(f, ms) runs f only if the round is still over */
 function celebrate(key,g,n,later,wait,sound){const R=roast(key,g,n);later(()=>R.win.forEach(i=>pop(i,key==='h'?'😂':'👑',null,4200)),wait+150);if(R.on>=0&&(R.line||R.lose.length))later(()=>{if(R.win.length)sound('sad');R.lose.filter(i=>i!==R.on).forEach(i=>pop(i,R.big&&!R.big.includes(i)?'😭':R.face,null,3000));pop(R.on,R.face,R.line,3000)},wait+1500)}
@@ -1880,23 +1897,42 @@ const Think=(()=>{
   for(;k<60;k++){if(k>3&&performance.now()-t0>ms||performance.now()-t0>ms*2)break;const w=guess(g,i);for(const m of M){let x=m.go(w),q=0;if(!x){m.v=-1e9;continue}while(x.phase==='play'&&q++<420){const y=E.bot(x);if(!y)break;x=y}m.v+=x.phase==='over'?W(x,i):key==='h'?-.5*x.hands[i].length/13:0}}
   if(!k)return null;/* the ordinary choice wins when things are equal */const usual=E.bot(g),u=usual&&(usual.trick?.at(-1)?.c||'');let top=M[0];for(const m of M){m.v=m.v/k+(m.c===u?.004:0)-(key==='h'&&(g.done||!g.trick.length)?.06*Math.min(5,g.led?.[m.c]||0):0);/* not the same card again and again */if(m.v>top.v)top=m}return top.go(g)}
  return{move:(key,E,g,ms=130)=>{try{return best(key,E,g,ms)||E.bot(g)}catch{return E.bot(g)}},guess}})();
-/* Emojis and short phrases for the players, shown beside their seat on every phone. Only the number of the choice is sent. */
+/* Emojis and short phrases for the players, shown beside their seat on every phone. Only the number of the choice is sent.
+   Players can also type: the words go, sealed with the table's key, to the phones at the table and are kept nowhere else. */
 const EMOS=['😂','😎','😭','😡','😱','👏','❤️','🤔','🙏','🔥','😜','🥱'],
  PHRASES=[['👋','Assalam o Alaikum!','Hello, everyone!'],['👏','Shabash!','Well done!'],['🤩','Wah wah!','Wow!'],['⏰','Jaldi karo!','Hurry up!'],['🙏','Sorry yaar!','Sorry, friend!'],['💪','Main jeetunga!','I am going to win!'],['🤨','Yeh kya khela?','What was that?'],['😏','Sambhal ke!','Be careful!'],['🍀','Kismat hai!','Just luck!'],['☕','Chai lao!','Bring the tea!'],['🔁','Ek aur game!','One more game!'],['🤝','Khuda hafiz!','Goodbye!']];
+const CHATMAX=120,cleanText=x=>typeof x==='string'?x.slice(0,400).replace(/[\u0000-\u001f\u007f\u200b\u2028-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,CHATMAX):'';
 /* seats() gives the seats now on show, mine() my own seat or -1 */
-function quickChat({db,me,seats,mine,solo,sound}){const btn=document.getElementById('emoBtn'),tray=document.getElementById('emoTray'),heard={};let sent=0,linked=null;
- const show=(i,k)=>{const p=k<100?null:PHRASES[k-100],e=p?p[0]:EMOS[k];if(!e)return;pop(i,e,p?[p[1],p[2]]:null,3200);sound('pass')};
- const send=k=>{tray.hidden=true;btn.setAttribute('aria-expanded',false);const i=mine();if(i<0||Date.now()-sent<1200)return;sent=Date.now();show(i,k);
+function quickChat({db,me,seats,mine,solo,sound}){const $$=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},btn=document.getElementById('emoBtn'),tray=document.getElementById('emoTray'),heard={},hidden=new Set();let sent=0,linked=null,kids=false,unread=0;
+ const A=$$('div','emos'),B=$$('div','says'),box=$$('div','chatlog'),form=$$('form','chatform'),inp=$$('input'),go=$$('button','','Send'),note=$$('p','small chatnote'),back=$$('button','unhide','Show hidden players'),x=$$('button','chatx','×'),dot=$$('span','unread own');
+ inp.maxLength=CHATMAX;inp.placeholder='Write a message';inp.setAttribute('aria-label','Write a message');inp.autocomplete='off';inp.enterKeyHint='send';inp.dir='auto';go.type='submit';back.type=x.type='button';x.setAttribute('aria-label','Close messages');box.setAttribute('role','log');note.setAttribute('role','status');dot.hidden=true;
+ const count=n=>{unread=n;dot.hidden=!n;dot.textContent=n>9?'9+':n},atEnd=()=>box.scrollTop=box.scrollHeight,shut=()=>{tray.hidden=true;inp.blur();btn.setAttribute('aria-expanded',false)};
+ const line=(id,name,words,ready)=>{if(!box.querySelector('.msg'))box.replaceChildren();const r=$$('div','msg'+(id===me?' mine':'')),w=$$('span','own',words);r.dataset.id=id;w.dir='auto';if(id!==me){const n=$$('b','own',name),h=$$('button','','🙈');n.dir='auto';h.type='button';h.setAttribute('aria-label','Hide this player');h.onclick=e=>{e.stopPropagation();hidden.add(id);marks()};r.append(n,h)}r.append(w);if(ready)r.classList.add('ready');box.append(r);while(box.children.length>40)box.firstChild.remove();atEnd();if(tray.hidden&&id!==me&&!ready)count(unread+1)};
+ const marks=()=>{for(const r of box.querySelectorAll('.msg'))r.hidden=hidden.has(r.dataset.id);back.hidden=!hidden.size;atEnd()};back.onclick=e=>{e.stopPropagation();hidden.clear();marks()};
+ const english=()=>{try{return localStorage.getItem('rung-bots')==='en'}catch{return false}};
+ const show=(i,k,id)=>{const p=k<100?null:PHRASES[k-100],e=p?p[0]:EMOS[k];if(!e)return;pop(i,e,p?[p[1],p[2]]:null,3200);sound('pass');if(id&&p)line(id,seats()[i].name,e+' '+p[english()?2:1],true)};
+ const type=(i,id,w)=>{if(tray.hidden)pop(i,'💬',{own:w},Math.min(9000,4500+w.length*45));if(id!==me)sound('pass');line(id,seats()[i].name,w)};
+ const send=k=>{shut();const i=mine();if(i<0||Date.now()-sent<1200)return;sent=Date.now();show(i,k,solo()?'':me);
   if(solo()){/* a bot answers now and then */const n=seats().length,j=(i+1+Math.floor(Math.random()*(n-1)))%n;if(Math.random()<.7)setTimeout(()=>solo()&&show(j,Math.random()<.5?Math.floor(Math.random()*EMOS.length):101+Math.floor(Math.random()*8)),1300);return}
   db()?.say({t:'emo',pid:me,k}).catch(()=>{})};
- const add=(box,list,base,f)=>list.forEach((x,k)=>{const b=document.createElement('button');b.type='button';f(b,x);b.onclick=()=>send(base+k);box.append(b)});
- const A=document.createElement('div'),B=document.createElement('div');A.className='emos';B.className='says';add(A,EMOS,0,(b,x)=>b.textContent=x);
- const words=()=>{let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}B.replaceChildren();add(B,PHRASES,100,(b,x)=>{const s=document.createElement('span');s.dir='auto';s.textContent=x[en?2:1];b.append(x[0]+' ',s)})};tray.append(A,B);
- btn.onclick=e=>{e.stopPropagation();if(tray.hidden)words();tray.hidden=!tray.hidden;btn.setAttribute('aria-expanded',!tray.hidden)};
- document.addEventListener('click',e=>{if(!tray.hidden&&!e.target.closest('#emoTray')){tray.hidden=true;btn.setAttribute('aria-expanded',false)}});
+ const say=what=>{note.textContent=what;note.hidden=!what};say('');
+ form.onsubmit=async e=>{e.preventDefault();const w=cleanText(inp.value),i=mine();if(!w||i<0||solo()||kids)return;if(Date.now()-sent<1000)return say('Wait a moment, then send again.');if(!navigator.onLine||!db())return say('No internet. Your message was not sent.');sent=Date.now();try{await db().say({t:'txt',pid:me,x:w})}catch{return say('No internet. Your message was not sent.')}say('');inp.value='';type(i,me,w)};
+ const add=(box,list,base,f)=>list.forEach((x,k)=>{const b=$$('button');b.type='button';f(b,x);b.onclick=()=>send(base+k);box.append(b)});
+ add(A,EMOS,0,(b,x)=>b.textContent=x);
+ const words=()=>{const en=english();B.replaceChildren();add(B,PHRASES,100,(b,x)=>{const s=document.createElement('span');s.dir='auto';s.textContent=x[en?2:1];b.append(x[0]+' ',s)})};
+ const mode=()=>{const s=solo();box.hidden=s;form.hidden=s||kids;if(!box.querySelector('.msg'))box.replaceChildren($$('p','small',kids?'On Kids Corner tables only the ready messages can be sent.':'Messages show here. Only players at this table see them.'))};
+ form.append(inp,go);back.hidden=true;tray.append($$('strong','','Messages'),x,box,back,form,note,A,B);btn.append(dot);
+ /* the keyboard covers the bottom of the page: keep the panel above it, and leave room for the messages while typing */
+ const vv=window.visualViewport,fit=()=>{const k=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;tray.style.bottom=k>60?k+6+'px':'';tray.style.maxHeight=vv&&k>60?vv.height-12+'px':'';if(document.activeElement===inp)atEnd()};vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
+ inp.onfocus=()=>{tray.classList.add('typing');setTimeout(atEnd,60)};inp.onblur=()=>setTimeout(()=>{if(document.activeElement!==inp)tray.classList.remove('typing')},150);
+ go.onpointerdown=e=>e.preventDefault();/* the keyboard stays open for the next message */
+ x.onclick=e=>{e.stopPropagation();shut()};
+ btn.onclick=e=>{e.stopPropagation();if(tray.hidden){words();mode();say('');count(0)}tray.hidden=!tray.hidden;btn.setAttribute('aria-expanded',!tray.hidden);if(tray.hidden)inp.blur();else{fit();atEnd()}};
+ document.addEventListener('click',e=>{if(!tray.hidden&&!e.target.closest('#emoTray'))shut()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden){shut();btn.focus()}});
  return{/* called whenever the table is drawn */
-  tick(){const d=db();if(d&&d!==linked){linked=d;d.onSay(m=>{if(m.t!=='emo'||m.pid===me||solo()||!Number.isInteger(m.k)||m.k<0||Date.now()-(heard[m.pid]||0)<900)return;const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i<0)return;heard[m.pid]=Date.now();show(i,m.k)})}
-   const on=!!seats()&&mine()>=0;btn.hidden=!on;if(!on)tray.hidden=true;/* on board games the button sits next to Voice */if(document.body.classList.contains('bd')){const v=document.getElementById('voice'),home=v.hidden?v.parentNode:v;if(btn.parentNode!==home)home.append(btn)}}}}
+  tick(){const d=db();if(d&&d!==linked){linked=d;kids=false;d.doc('info/main').onSnapshot(s=>{if(d!==linked)return;kids=!!(s.exists&&s.data().kids);mode()});d.onSay(m=>{if(d!==linked||m.t!=='emo'&&m.t!=='txt'||m.pid===me||solo()||hidden.has(m.pid)||Date.now()-(heard[m.pid]||0)<900)return;const w=m.t==='txt'?cleanText(m.x):'';if(m.t==='txt'?!w||kids:!Number.isInteger(m.k)||m.k<0)return;const i=(seats()||[]).findIndex(s=>s.id&&s.id===m.pid);if(i<0)return;heard[m.pid]=Date.now();if(w)type(i,m.pid,w);else show(i,m.k,m.pid)})}
+   const on=!!seats()&&mine()>=0;btn.hidden=!on;if(!on&&!tray.hidden)shut();/* on board games the button sits next to Voice */if(document.body.classList.contains('bd')){const v=document.getElementById('voice'),home=v.hidden?v.parentNode:v;if(btn.parentNode!==home)home.append(btn)}}}}
 /* Playing together on one phone: every seat has a name or a bot, and the phone goes from hand to hand.
    Only the player who holds the phone sees cards; before the next player's cards show, that player has to tap. */
 const Here=(()=>{const H={on:false,view:-1,last:0,ask:-1,passed:-1,
@@ -2064,7 +2100,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ac7b1eb8bb')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='d4a43b9a0e')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

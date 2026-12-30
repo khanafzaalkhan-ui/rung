@@ -50,7 +50,7 @@ function moment(key,g,p){const L=[],add=(i,face,line)=>L.push({i,face,line});if(
 /* show a face, and maybe a line, beside a seat */
 function pop(i,face,line,ms=2700){const seat=document.querySelector(`.seat[data-i="${i}"]`),box=document.getElementById('party'),T=document.getElementById('table').getBoundingClientRect();if(!seat||!box||document.hidden)return;
  box.querySelector(`.jeer[data-for="${i}"]`)?.remove();const r=seat.getBoundingClientRect(),low=r.top+r.height/2>T.top+T.height/2,d=document.createElement('div'),f=document.createElement('span');d.className='jeer '+(low?'low':'');d.dataset.for=i;f.textContent=face;d.append(f);
- if(line){const b=document.createElement('b');let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}b.textContent=line[en?1:0];d.append(b)}
+ if(line){const b=document.createElement('b');let en=false;try{en=localStorage.getItem('rung-bots')==='en'}catch{}if(line.own){b.className='own';b.dir='auto';b.textContent=line.own;d.classList.add('txt')}else b.textContent=line[en?1:0];d.append(b)}
  box.append(d);const w=d.offsetWidth/2+6;d.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';d.style.top=(low?r.top-4:r.bottom+4)+'px';setTimeout(()=>d.remove(),ms);return d}
 /* later(f, ms) runs f only if the round is still over */
 function celebrate(key,g,n,later,wait,sound){const R=roast(key,g,n);later(()=>R.win.forEach(i=>pop(i,key==='h'?'😂':'👑',null,4200)),wait+150);if(R.on>=0&&(R.line||R.lose.length))later(()=>{if(R.win.length)sound('sad');R.lose.filter(i=>i!==R.on).forEach(i=>pop(i,R.big&&!R.big.includes(i)?'😭':R.face,null,3000));pop(R.on,R.face,R.line,3000)},wait+1500)}

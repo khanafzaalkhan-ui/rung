@@ -126,6 +126,17 @@ Win a game at an online table|آن لائن میز پر ایک گیم جیتیں
 Every game you win at an online table counts, in all games together.|آن لائن میز پر جیتی ہوئی ہر گیم گنی جاتی ہے، سب گیمز ملا کر۔
 Games you play alone against bots do not count.|بوٹس کے ساتھ اکیلے کھیلی گئی گیمز نہیں گنی جاتیں۔
 Emojis and phrases|ایموجی اور جملے
+Messages and emojis|پیغامات اور ایموجی
+Messages|پیغامات
+Write a message|پیغام لکھیں
+Send|بھیجیں
+Close messages|پیغامات بند کریں
+Messages show here. Only players at this table see them.|پیغامات یہاں نظر آئیں گے۔ صرف اس میز کے کھلاڑی انہیں دیکھتے ہیں۔
+On Kids Corner tables only the ready messages can be sent.|کڈز کارنر کی میزوں پر صرف تیار پیغامات بھیجے جا سکتے ہیں۔
+Hide this player|اس کھلاڑی کو چھپائیں
+Show hidden players|چھپائے ہوئے کھلاڑی دکھائیں
+Wait a moment, then send again.|ایک لمحہ رکیں، پھر دوبارہ بھیجیں۔
+No internet. Your message was not sent.|انٹرنیٹ نہیں ہے۔ آپ کا پیغام نہیں گیا۔
 Game code|گیم کوڈ
 Copy code|کوڈ کاپی کریں
 Code copied|کوڈ کاپی ہو گیا
@@ -913,7 +924,7 @@ for(const l of TEXT.trim().split('\n')){const i=l.indexOf('|');add(l.slice(0,i),
 
 let now='en';try{if(JSON.parse(localStorage.getItem('baaz-lang'))==='ur')now='ur'}catch{}
 /* names typed by people, and parts that look after their own language, are left alone */
-const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card',was=new WeakMap(),ATT=['aria-label','placeholder'];
+const RAW='script,style,.pic,#hello,#holder,.who b,.rulesbox,[data-lang],.card,.own',was=new WeakMap(),ATT=['aria-label','placeholder'];
 function text(n){const p=n.parentElement;if(!p||!n.data.trim())return;const o=was.get(n);if(o&&o.ur===n.data)return;if(p.closest(RAW))return;let r;const s=n.data.trim();
  if(p.matches('.house>small,.sheet td:first-child,[data-cv^=chor]'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^Team (Gold|Blue)$/.test(s)?say(s):people(s);else if(p.matches('.seat>b'))r=/^(You|Bot \d|Player \d)$/.test(s)?who(s):/^(Sit here|Seat \d)$/.test(s)?say(s):null;else r=p.matches('.hue')&&HUE[s]||say(s);
  if(r==null){was.delete(n);return}const u=(/^\s/.test(n.data)?' ':'')+r+(/\s$/.test(n.data)?' ':'');was.set(n,{en:n.data,ur:u});n.data=u}
