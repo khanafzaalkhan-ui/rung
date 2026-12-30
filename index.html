@@ -1232,7 +1232,7 @@ html:lang(ur) .gate header h1,html:lang(ur).gate header h1{font-size:32px}
 <dialog id="menu"><div class="langsw" role="group" aria-label="Language, زبان"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ur" lang="ur">اردو</button></div><p class="pin" hidden></p><h2>Players</h2><div id="players"></div>
 <h2>Voice check</h2><div id="vCheck"></div><h2>How this table plays</h2><ul>
 <li>Two teams of three, sitting alternately. The four twos are out, and all eight cards are dealt to everyone at the start.</li>
-<li>In the first round, whoever holds the Jack of diamonds is the sixth player, the dealer. The player on their right is asked first.</li>
+<li>First round: cards are turned up one by one, and whoever gets the first Jack is the sixth player, the dealer. The player on their right is asked first.</li>
 <li>Starting on the dealer's right, each player looks at all eight of their cards and either chooses the rung or passes.</li>
 <li>If a player chooses, their team needs six sars and the other team needs three. The round is worth 6 points.</li>
 <li>Players still to be asked can challenge that choice by naming their own rung for seven sars. The other team then needs only two, and the round is worth 7 points.</li>
@@ -1560,7 +1560,7 @@ async function shrink(file){const b=await createImageBitmap(file),s=Math.min(b.w
 const RULES_UR={
  '6':{name:'چھ باز',rules:[
   'تین تین کھلاڑیوں کی دو ٹیمیں، جن کے کھلاڑی ایک چھوڑ کر ایک بیٹھتے ہیں۔ چاروں دُکیاں نکال دی جاتی ہیں اور شروع میں ہی ہر کھلاڑی کو آٹھ پتے مل جاتے ہیں۔',
-  'پہلے راؤنڈ میں جس کے پاس اینٹ کا غلام ہو وہ چھٹا کھلاڑی ہے، اور پتے وہی بانٹتا ہے۔ سب سے پہلے اس کے دائیں والے سے پوچھا جاتا ہے۔',
+  'پہلا راؤنڈ: پتے ایک ایک کر کے کھولے جاتے ہیں، اور جسے پہلا غلام ملے وہ چھٹا کھلاڑی ہے، اور پتے وہی بانٹتا ہے۔ سب سے پہلے اس کے دائیں والے سے پوچھا جاتا ہے۔',
   'بانٹنے والے کے دائیں سے شروع ہو کر ہر کھلاڑی اپنے آٹھوں پتے دیکھ کر رنگ بولتا ہے یا پاس کرتا ہے۔',
   'اگر کوئی رنگ بولے تو اس کی ٹیم کو چھ سر چاہئیں اور دوسری ٹیم کو تین۔ یہ راؤنڈ 6 پوائنٹ کا ہے۔',
   'جن کی باری ابھی باقی ہے وہ اپنا رنگ بول کر سات سر کا چیلنج دے سکتے ہیں۔ پھر دوسری ٹیم کو صرف دو سر چاہئیں اور راؤنڈ 7 پوائنٹ کا ہو جاتا ہے۔',
@@ -2025,13 +2025,15 @@ function signboard(a){let i=Math.floor(Math.random()*ADS.length);let inView=fals
 const RANKS='3456789TJQKA',SUITS='SHCD',val=c=>RANKS.indexOf(c[0]),mod=n=>((n%6)+6)%6;
 const Rung={
  blank:()=>({v:0,phase:'lobby',score:[0,0]}),
+ toss(rnd){const d=[...SUITS].flatMap(s=>[...RANKS].map(r=>r+s));for(let i=47;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  const from=Math.floor(rnd()*6),k=d.findIndex(c=>c[0]==='J');return{from,cards:d.slice(0,k+1),dealer:(from+k)%6}},
  deal(p,rnd=Math.random,fresh){
   const d=[...SUITS].flatMap(s=>[...RANKS].map(r=>r+s));
   for(let i=47;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
-  /* first round: whoever holds the jack of diamonds is sixth;
+  /* first round: cards are turned up one by one, and whoever gets the first jack is sixth, the dealer;
      after a bital the next player on the losing team deals and the score restarts */
-  const end=p.bitalTo>=0&&!fresh,dealer=p.dealer==null||fresh?Math.floor(d.indexOf('JD')/8):end&&mod(p.dealer+1)%2!==p.bitalTo?mod(p.dealer+2):end?mod(p.dealer+1):mod(p.dealer+(p.score[1-p.dealer%2]>0?1:0)); /* same dealer until the points shift to the other team */
-  return{v:p.v+1,no:null,rules:2,round:p.v+1,doubled:-1,offer:-1,mask:fresh||!(p.mask>=0)?-1:p.mask,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
+  const end=p.bitalTo>=0&&!fresh,toss=p.dealer==null||fresh?Rung.toss(rnd):null,dealer=toss?toss.dealer:end&&mod(p.dealer+1)%2!==p.bitalTo?mod(p.dealer+2):end?mod(p.dealer+1):mod(p.dealer+(p.score[1-p.dealer%2]>0?1:0)); /* same dealer until the points shift to the other team */
+  return{v:p.v+1,no:null,toss,rules:2,round:p.v+1,doubled:-1,offer:-1,mask:fresh||!(p.mask>=0)?-1:p.mask,phase:'rung',score:fresh||end?[0,0]:[...p.score],bital:fresh||!p.bital?[0,0]:[...p.bital],bitalTo:-1,dealer,caller:-1,turn:mod(dealer+1),rung:'',need:[6,6],worth:6,hands:[0,1,2,3,4,5].map(i=>d.slice(i*8,i*8+8)),trick:[],sars:[0,0],winner:-1}},
  /* s is a suit, or '' to pass. Everyone is asked once, ending with the dealer.
     The first choice needs 6 sars; a later player may challenge with 7. If all pass, the dealer must choose for 5. */
  call(p,s){const c=p.turn,last=c===p.dealer,bid=p.caller>=0;
@@ -2112,7 +2114,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='57cb2b9fae')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='548d56c030')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -2191,7 +2193,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){seenAt=Da
 function clock(){
  document.querySelectorAll('.clock').forEach(x=>x.remove());
  if(mode!=='online'||!game||!seats||!['rung','play','over'].includes(game.phase))return;
- if(game.v!==seenV){seenV=game.v;seenAt=Date.now()}
+ if(game.v!==seenV||dealLeft()>0){seenV=game.v;seenAt=Date.now()}
  const a=Rung.actor(game),m=mine();if(!active(a)||!seats.some((s,i)=>i!==a&&active(i))){seenAt=Date.now();return}
  const left=Math.ceil((seenAt+IDLE-Date.now())/1000);
  if(left===15&&IDLE>=25000&&nagged!==game.v){nagged=game.v;nag(a);if(!game)return}
@@ -2226,8 +2228,15 @@ $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn(
 /* Dealing: cards fly one at a time from the dealer, starting on the dealer's right. Only a look; the hands are already set. */
 const STEP=48,FLY=380;let dealAt=0,roundSeen=null;
 const dealLeft=()=>dealAt?Math.max(0,dealAt+STEP*48+FLY-Date.now()):0;
-function dealShow(base){
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm||document.hidden)return;
+/* first round: turn cards up until somebody gets a Jack, then deal */
+const TS=170;let tossing=0;
+function tossShow(base){const g=game,ms=g.toss.cards.length*TS+1900,box=$('deal');box.textContent='';tossing=Date.now()+ms;dealAt=tossing;
+ requestAnimationFrame(()=>{const r=$('table').getBoundingClientRect(),px=(x,y)=>[r.left+r.width*x/100,r.top+r.height*y/100],[sx,sy]=px(50,46);
+  g.toss.cards.forEach((c,k)=>{const i=mod(g.toss.from+k-base),p=SP[i],q=CP[i],[ex,ey]=px((p[0]+q[0]*2)/3,(p[1]+q[1]*2)/3),e=box.appendChild(document.createElement('span')),j=c[0]==='J',turn=(k*37%16)-8;e.className='card played '+cls(c[1])+(j?' jack':'');e.innerHTML=face(c);
+   e.animate([{transform:`translate(${sx}px,${sy}px) translate(-50%,-50%) scale(.6)`,opacity:0},{transform:`translate(${ex}px,${ey}px) translate(-50%,-50%) rotate(${turn}deg) scale(${j?1.25:1})`,opacity:1}],{duration:260,delay:k*TS,easing:'ease-out',fill:'both'});if(k%2===0||j)setTimeout(()=>{if(game?.round===g.round)sound('play')},k*TS)})});
+ setTimeout(()=>{if(game===g||game?.round===g.round){box.textContent='';tossing=dealAt=0;if(game.phase==='rung')dealShow(base,true);if(isBot(g.dealer))speak(g.dealer,'deal',g.round,true);render()}},ms);setTimeout(render,ms-1790)}
+function dealShow(base,again){
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm||document.hidden)return;if(!again&&game.toss)return tossShow(base);
  dealAt=Date.now();sound('deal');const d=game.dealer,box=$('deal');box.textContent='';
  requestAnimationFrame(()=>{
   const r=$('table').getBoundingClientRect(),spot=i=>{const[x,y]=SP[mod(i-base)];return[r.left+r.width*x/100,r.top+r.height*y/100]},[dx,dy]=spot(d);
@@ -2316,7 +2325,7 @@ function speak(i,kind,pick,big){
 function talk(){
  const g=game,p=talkPrev;talkPrev=g;if(!p||!g||!g.hands||g===p||g.v<=p.v)return;banter('6',g,p,sound);
  const rnd=k=>((g.round*31+g.v*17+k*7919)*2654435761>>>0)/4294967296,pick=Math.floor(rnd(3)*12),bots=t=>[0,1,2,3,4,5].filter(i=>isBot(i)&&(t<0||i%2===t)),any=t=>{const b=bots(t);return b.length?b[Math.floor(rnd(1)*b.length)]:-1};
- if(g.round!==p.round){if(isBot(g.dealer))speak(g.dealer,'deal',pick,true);return}
+ if(g.round!==p.round){if(isBot(g.dealer)&&tossing<Date.now())speak(g.dealer,'deal',pick,true);return}
  if(g.phase==='over'){
   if(g.rejected&&isBot(g.caller))speak(g.caller,'no',pick,true);
   const w=any(g.won),l=any(1-g.won),r=g.round,k=g.bitalTo>=0&&w>=0?[w,'bital']:w>=0?[w,'won']:l>=0?[l,'lost']:0;
@@ -2342,7 +2351,7 @@ function render(){
   if(!on){h+=`<div class="seat t${i%2}" ${pos}><b>Seat ${i+1}</b></div>`;continue}
   const dare=i=>lobby||g.phase==='over'?'':(g.offer>=0?g.offer:g.doubled)===i?'Double!':g.caller===i&&g.need[i%2]===7?'7 sars!':'';
   const canSit=!solo()&&!readOnly&&isBot(i)&&(lobby||m<0);
-  const sub=!lobby&&g.phase==='over'&&!canSit&&i===nextDealer(g)?'Deals next':!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
+  const sub=!lobby&&!canSit&&tossing>Date.now()?`Team ${TEAM[i%2]}`:!lobby&&g.phase==='over'&&!canSit&&i===nextDealer(g)?'Deals next':!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?`Team ${TEAM[i%2]}`:canSit?'Sit here':g.phase==='rung'?(i===g.caller?'Chose rung':mod(i-g.dealer-1)<mod(g.turn-g.dealer-1)?'Passed':i===g.dealer?'Dealer':'8 cards'):i===g.caller&&g.phase==='play'?`Caller, ${g.hands[i].length}`:`${g.hands[i].length} card${g.hands[i].length===1?'':'s'}`;
   const turn=!lobby&&!dealing&&g.phase!=='over'&&Rung.actor(g)===i,tag=canSit?'button':'div';
   h+=`<${tag} data-i="${i}" class="seat t${i%2}${x===50?' ends':''}${turn?' turn':''}${dare(i)?' dare':''}${!lobby&&g.phase==='over'&&g.won===i%2?' cheer':''}" ${pos} ${canSit?`data-sit="${i}"`:''}><b>${lobby&&canSit?'Sit here':esc(i===m&&seats[i].name||nm(i))}</b>${!Here.on&&i===m&&seats[i].name?'You, '+sub.replace(/^[CD]/,x=>x.toLowerCase()):sub}${bubble&&bubble.i===i&&bubble.until>Date.now()&&!lobby?`<span class="say ${x===50?'side':y<50?'up':'down'}" style="${x<40?'left:0;--tip:46px':x>60?'right:0;--tip:calc(100% - 46px)':''}">${esc(bubble.text)}</span>`:''}${dare(i)?`<span class="tag">${dare(i)}</span>`:''}${on?sofa(isBot(i)?canSit&&lobby?'none':botKind(code,i,seats):seats[i].id===me||Here.on&&seats[i].name===$('name').value.trim()?mySex()||'n':Here.on?'n':pics?.sex(seats[i].id)||'n',x,y,false,isBot(i)||Here.on?'':seats[i].id===me?myPic():pics?.of(seats[i].id),isBot(i)||solo()?-1:pics?.badge(seats[i].id)):''}${!lobby&&Number.isInteger(g.caller)&&g.caller===i?`<span class="crown${g.mask===i?' high':''}" role="img" aria-label="Chose rung"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 25 2 8l10 7L20 2l8 13 10-7-2 17z" fill="#ffc52e" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><path d="M4.500 22.500h31V28h-31z" fill="#e89a12" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="16" r="2.800" fill="#c8202f"/><circle cx="11" cy="18.500" r="2" fill="#17696a"/><circle cx="29" cy="18.500" r="2" fill="#17696a"/><g fill="#fff3c4" stroke="#7a4a00" stroke-width="1.200"><circle cx="2.800" cy="7" r="2"/><circle cx="20" cy="2.800" r="2"/><circle cx="37.200" cy="7" r="2"/></g></svg></span>`:''}${!lobby&&g.mask===i?`<span class="ugly">${MASK}</span>`:''}</${tag}>`}
  if(lobby);
@@ -2368,7 +2377,7 @@ function render(){
    const w=g.turn,my=m>=0&&w===m;
    if(g.phase==='rung'){const bid=g.caller>=0,must=w===g.dealer&&!bid;
     st=bid?(my?`${nm(g.caller)} chose ${SN[g.rung]}. Challenge with 7 sars?`:`${nm(w)} can challenge with 7 sars`):my?(must?'Everyone passed. You must choose the rung.':'Choose the rung, or pass'):`${nm(w)} is choosing the rung`;
-    if(!note)note=bid?(my?'To challenge, tap your own rung. You need 7 sars, they need 2, for 7 points.':`${nm(g.caller)} chose ${SN[g.rung]} for 6 sars.`):must?'Last to choose: 5 sars to win, others need 4, for 10 points.':'';
+    if(!note)note=bid?(my?'To challenge, tap your own rung. You need 7 sars, they need 2, for 7 points.':`${nm(g.caller)} chose ${SN[g.rung]} for 6 sars.`):must?'Last to choose: 5 sars to win, others need 4, for 10 points.':g.toss?`${nm(g.dealer)} got the first Jack and dealt.`:'';
     if(my)act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')+(must?'':'<button data-call="">Pass</button>')}
    else if(g.phase==='play'){const full=g.trick.length===6,led=!full&&g.trick[0]?.c[1];
     if(my)st=(full?'You won the sar. ':'Your turn. ')+(led?(g.hands[m].some(c=>c[1]===led)?`Follow ${SN[led]}.`:`You have no ${SN[led]}, so play any card.`):g.trick.length?'Lead any card.':g.hands[m].some(c=>c[1]!==g.rung)?'Lead any card except rung.':'You only have rung, so lead one.');
@@ -2384,7 +2393,7 @@ function render(){
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
     hand=[...src].sort((a,b)=>SUITS.indexOf(a[1])-SUITS.indexOf(b[1])||val(b)-val(a)).map(c=>`<button class="card ${cls(c[1])} ${ok.includes(c)?'ok':my&&g.phase==='play'&&!(g.offer>=0)?'no':''}" data-c="${c}" ${ok.includes(c)?'':'aria-disabled="true"'} ${dealing?`style="animation:arrive .28s ease-out ${dealAt+STEP*(src.indexOf(c)*6+mod(m-g.dealer-1))+FLY*.75-Date.now()}ms both"`:''} aria-label="${say(c)}">${face(c)}</button>`).join('')}}}
- if(dealing){st=g.dealer===m?'You are dealing the cards':`${nm(g.dealer)} is dealing the cards`;note='';act=''}
+ if(dealing){st=tossing>Date.now()?tossing-Date.now()<1800?g.dealer===m?'You have the first Jack and deal!':`${nm(g.dealer)} has the first Jack and deals!`:'The first Jack will deal':g.dealer===m?'You are dealing the cards':`${nm(g.dealer)} is dealing the cards`;note='';act=''}
  if(Here.on&&on&&!lobby){const w=Here.ask;if(w>=0&&!dealing){const x=Here.words(st,note,esc(nm(w)));st=`Give the phone to ${nm(w)}`;note=x.note;act=x.act;hand=''}Here.chip(m>=0&&g.phase!=='over'&&!dealing?nm(m):'')}
  if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;
  if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
