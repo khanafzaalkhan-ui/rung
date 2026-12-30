@@ -79,6 +79,13 @@ Easy games for children. Tables here open only with your link, so strangers do n
 The rung lies face down until someone calls for it|رنگ الٹا رکھا ہوتا ہے، جب تک کوئی نہ مانگے
 Your closed rung: {c}|آپ کا بند رنگ: {c}
 The rung is closed|رنگ بند ہے
+13th card|13واں پتا
+Can't decide? Take the 13th card.|فیصلہ نہیں ہو رہا؟ 13واں پتا لیں۔
+The 13th card is the rung!|13واں پتا ہی رنگ ہے!
+{n} chose the 13th card.|{n} نے 13واں پتا چنا۔
+Everyone sees this card.|یہ پتا سب دیکھ رہے ہیں۔
+Then it comes to your hand.|پھر یہ آپ کے ہاتھ میں آ جائے گا۔
+The 13th card is in your hand now.|13واں پتا اب آپ کے ہاتھ میں ہے۔
 The rung is open!|رنگ کھل گیا!
 Choose a card for the closed rung|بند رنگ کے لیے ایک پتا چنیں
 Tap one of your first five cards.|اپنے پہلے پانچ پتوں میں سے ایک پر ٹیپ کریں۔

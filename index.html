@@ -83,6 +83,13 @@ Easy games for children. Tables here open only with your link, so strangers do n
 The rung lies face down until someone calls for it|رنگ الٹا رکھا ہوتا ہے، جب تک کوئی نہ مانگے
 Your closed rung: {c}|آپ کا بند رنگ: {c}
 The rung is closed|رنگ بند ہے
+13th card|13واں پتا
+Can't decide? Take the 13th card.|فیصلہ نہیں ہو رہا؟ 13واں پتا لیں۔
+The 13th card is the rung!|13واں پتا ہی رنگ ہے!
+{n} chose the 13th card.|{n} نے 13واں پتا چنا۔
+Everyone sees this card.|یہ پتا سب دیکھ رہے ہیں۔
+Then it comes to your hand.|پھر یہ آپ کے ہاتھ میں آ جائے گا۔
+The 13th card is in your hand now.|13واں پتا اب آپ کے ہاتھ میں ہے۔
 The rung is open!|رنگ کھل گیا!
 Choose a card for the closed rung|بند رنگ کے لیے ایک پتا چنیں
 Tap one of your first five cards.|اپنے پہلے پانچ پتوں میں سے ایک پر ٹیپ کریں۔
@@ -1199,6 +1206,8 @@ body:not(.bd) #voice:not([hidden]){position:absolute;top:-58px;left:12px;display
 .jeer.txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;max-width:210px;width:max-content;box-sizing:border-box;font-size:16px;line-height:1.35;font-family:'Hind','Noto Naskh Arabic',sans-serif}html:lang(ur) .chatform button,html:lang(ur) .chatlog .small{line-height:1.9}
 #emoTray .heee{display:block;width:100%;min-height:50px;margin-bottom:8px;background:#ff8a1f;border-color:#c25c00;color:#2a0a0e;font-size:19px;font-weight:700;padding:4px 8px}#emoTray .heee[hidden]{display:none}#emoTray .heee:disabled{opacity:.5}.typing .heee{display:none!important}
 .score .up{background:#c2320f;color:#fff;border-radius:8px;padding:0 5px;line-height:1.2;display:inline-block;white-space:nowrap}.score .up small{font-size:12px;font-weight:600}
+/* the 13th card stands in one row with the four suits */
+#act:has(.k13){gap:6px;flex-wrap:nowrap}#act .k13{width:72px;height:60px;padding:0 4px;font-size:15px;line-height:1.15;white-space:normal;flex:none;background:#fffdf7;border:1.5px solid #cdb68c}#act:has(.k13) .suit{flex:0 1 56px;min-width:0}html:lang(ur) #act .k13{line-height:1.5}@media(max-height:700px){#act .k13{height:48px}}
 /* language switch, and how Urdu looks: Nastaliq for reading, Naskh where the space is small */
 .langsw{display:grid;grid-template-columns:1fr 1fr;direction:ltr;width:184px;margin:0 auto 12px}.langsw button{min-height:44px;padding:2px 8px;border-radius:12px 0 0 12px;line-height:1.5;font-family:Hind,system-ui,sans-serif}.langsw button+button{border-radius:0 12px 12px 0;border-left:0;font-family:'Urdu Button','Noto Naskh Arabic',serif}.langsw [aria-pressed=true]{background:#ffc94d!important;border-color:#e3ab2b!important;font-weight:700}
 dialog .langsw{margin:0 0 16px;width:100%}
@@ -1596,6 +1605,7 @@ const RULES_UR={
  r:{name:'رنگ',rules:[
   'چار کھلاڑی، دو ٹیمیں، ساتھی آمنے سامنے۔ ہر ایک کو 13 پتے ملتے ہیں۔',
   'بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتے دیکھ کر رنگ بولتا ہے، پھر پہلا پتا چلتا ہے۔',
+  'اگر وہ فیصلہ نہ کر سکے تو 13واں پتا چن سکتا ہے: اس کا اپنا آخری پتا سب کو دکھایا جاتا ہے، اسی کا رنگ بولا جاتا ہے، پھر پتا اس کے ہاتھ میں آ جاتا ہے۔',
   'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔',
   'سر بیچ میں جمع ہوتے رہتے ہیں۔ انہیں اٹھانے کے لیے ایک ہی کھلاڑی کو لگاتار دو سر جیتنے ہوتے ہیں، ورنہ وہ میز پر ہی رہتے ہیں۔',
   'اِکّے سے سر نہیں اٹھائے جا سکتے۔ اگر لگاتار دوسرا سر اِکّے سے جیتا ہو تو سر میز پر رہتے ہیں، اور اگلا سر کسی اور پتے سے جیت کر اٹھائے جا سکتے ہیں۔',
@@ -1621,6 +1631,7 @@ const RULES_UR={
  v:{name:'ڈاکٹر کا رنگ',rules:[
   'سب کچھ رنگ گیم کی طرح ہے، بس ایک فرق ہے: رنگ کے پتے سے سر نہیں اٹھائے جا سکتے۔',
   'چار کھلاڑی، دو ٹیمیں، ساتھی آمنے سامنے۔ ہر ایک کو 13 پتے ملتے ہیں۔ بانٹنے والے کے دائیں والا کھلاڑی اپنے پہلے پانچ پتے دیکھ کر رنگ بولتا ہے، پھر پہلا پتا چلتا ہے۔',
+  'اگر وہ فیصلہ نہ کر سکے تو 13واں پتا چن سکتا ہے: اس کا اپنا آخری پتا سب کو دکھایا جاتا ہے، اسی کا رنگ بولا جاتا ہے، پھر پتا اس کے ہاتھ میں آ جاتا ہے۔',
   'جو پتا چلا گیا ہو، ہو سکے تو اسی کا پتا دیں۔ سب سے بڑا رنگ سر جیتتا ہے؛ رنگ نہ ہو تو چلے گئے پتے کا سب سے بڑا۔',
   'آپ رنگ کے پتے سے سر جیت سکتے ہیں اور اس سے سینئر ہو سکتے ہیں۔',
   'سر بیچ میں جمع ہوتے رہتے ہیں۔ انہیں اٹھانے کے لیے ایک ہی کھلاڑی کو لگاتار دو سر جیتنے ہوتے ہیں، پانچویں سر سے۔ دوسرا سر ایسے پتے سے جیتنا ہے جو نہ رنگ ہو اور نہ اِکّا۔',
@@ -2156,7 +2167,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b5f0d8ee38')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='7a2e21ee4a')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
