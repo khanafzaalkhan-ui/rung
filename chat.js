@@ -21,7 +21,7 @@ function quickChat({db,me,seats,mine,solo,sound}){const $$=(t,c,x)=>{const e=doc
  const add=(box,list,base,f)=>list.forEach((x,k)=>{const b=$$('button');b.type='button';f(b,x);b.onclick=()=>send(base+k);box.append(b)});
  add(A,EMOS,0,(b,x)=>b.textContent=x);
  const words=()=>{const en=english();B.replaceChildren();add(B,PHRASES,100,(b,x)=>{const s=document.createElement('span');s.dir='auto';s.textContent=x[en?2:1];b.append(x[0]+' ',s)})};
- const mode=()=>{const s=solo();box.hidden=s;form.hidden=s||kids;if(!box.querySelector('.msg'))box.replaceChildren($$('p','small',kids?'On Kids Corner tables only the ready messages can be sent.':'Messages show here. Only players at this table see them.'))};
+ const mode=()=>{const s=solo();box.hidden=s;form.hidden=s||kids;if(!box.querySelector('.msg'))box.replaceChildren($$('p','small',kids?'On Kids Corner tables only the ready messages can be sent.':'Messages show here. Everyone at this table sees them, also people watching.'))};
  form.append(inp,go);back.hidden=true;tray.append($$('strong','','Messages'),x,box,back,form,note,A,B);btn.append(dot);
  /* the keyboard covers the bottom of the page: keep the panel above it, and leave room for the messages while typing */
  const vv=window.visualViewport,fit=()=>{const k=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;tray.style.bottom=k>60?k+6+'px':'';tray.style.maxHeight=vv&&k>60?vv.height-12+'px':'';if(document.activeElement===inp)atEnd()};vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);

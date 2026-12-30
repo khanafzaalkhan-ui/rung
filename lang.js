@@ -131,7 +131,7 @@ Messages|پیغامات
 Write a message|پیغام لکھیں
 Send|بھیجیں
 Close messages|پیغامات بند کریں
-Messages show here. Only players at this table see them.|پیغامات یہاں نظر آئیں گے۔ صرف اس میز کے کھلاڑی انہیں دیکھتے ہیں۔
+Messages show here. Everyone at this table sees them, also people watching.|پیغامات یہاں نظر آئیں گے۔ اس میز پر موجود سب لوگ انہیں دیکھتے ہیں، کھیل دیکھنے والے بھی۔
 On Kids Corner tables only the ready messages can be sent.|کڈز کارنر کی میزوں پر صرف تیار پیغامات بھیجے جا سکتے ہیں۔
 Hide this player|اس کھلاڑی کو چھپائیں
 Show hidden players|چھپائے ہوئے کھلاڑی دکھائیں
