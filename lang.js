@@ -533,6 +533,12 @@ No cards!|پتے ختم!
 Picks up|پتے اٹھائے
 Double!|ڈبل!
 7 sars!|7 سر!
+6 sars!|6 سر!
+You raise!|آپ کا چیلنج!
+{n} raises!|{n} کا چیلنج!
+Challenge: {d} sars for {d2} points|چیلنج: {d} سر، {d2} پوائنٹ
+Tap again: {d} sars for {d2} points|دوبارہ دبائیں: {d} سر، {d2} پوائنٹ
+{n} raised: {d} sars to win, the others need {d2}, for {d3} points.|{n} نے چیلنج دیا: جیت کے لیے {d} سر، دوسروں کو {d2}، راؤنڈ {d3} پوائنٹ کا۔
 Bital {d}|بیتال {d}
 Gold|گولڈ
 Blue|بلیو

@@ -7,7 +7,7 @@ function roast(key,g,n){const all=[...Array(n).keys()],pick=teaseOf(g);let win=[
  if(key==='6'||key==='r'||key==='o'||key==='v'){if(!(g.won>=0))return{win,lose,face,line,on};win=all.filter(i=>i%2===g.won);lose=all.filter(i=>i%2!==g.won);const L=1-g.won,got=(key==='6'?g.sars:g.got)[L],need=key==='6'?g.need[L]:7;on=lose.includes(g.caller)?g.caller:lose[0];
   if(key==='6'&&g.rejected){face='🐔';line=['Double se dar gaye!','Scared of the double!'];on=g.caller}
   else if(key==='6'&&g.bitalTo>=0){face='😂';line=null}
-  else if(key==='6'&&g.caller%2===L&&g.need[L]===7){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
+  else if(key==='6'&&g.caller%2===L&&(g.need[L]===7||g.raised)){face='🤡';line=['Yeh tha challenge?','That was the challenge?']}
   else if((key==='r'||key==='o'||key==='v')&&g.gc>=0){face='🐔';line=['GC! Ek sar bhi nahin!','GC! Not even one sar!']}
   else if(!got){face='🐔';line=['Kot! Ek sar bhi nahin!','Not even one sar!']}
   else if(need-got===1){line=TEASE.near}
@@ -54,4 +54,6 @@ function pop(i,face,line,ms=2700){const seat=document.querySelector(`.seat[data-
  box.append(d);const w=d.offsetWidth/2+6;d.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';d.style.top=(low?r.top-4:r.bottom+4)+'px';setTimeout(()=>d.remove(),ms);return d}
 /* later(f, ms) runs f only if the round is still over */
 function celebrate(key,g,n,later,wait,sound){const R=roast(key,g,n);later(()=>R.win.forEach(i=>pop(i,key==='h'?'😂':'👑',null,4200)),wait+150);if(R.on>=0&&(R.line||R.lose.length))later(()=>{if(R.win.length)sound('sad');R.lose.filter(i=>i!==R.on).forEach(i=>pop(i,R.big&&!R.big.includes(i)?'😭':R.face,null,3000));pop(R.on,R.face,R.line,3000)},wait+1500)}
+/* an Ace has just been cut: the last card laid is the first rung card on a sar that holds the Ace of the suit led */
+const aceCut=(t,rung)=>{const x=t?.at(-1),led=t?.[0]?.c?.[1];return !!x&&t.length>1&&!!rung&&!x.dead&&x.c[1]===rung&&led!==rung&&t.slice(0,-1).some(y=>y.c==='A'+led&&!y.dead)&&!t.slice(0,-1).some(y=>y.c[1]===rung&&!y.dead)};
 function banter(key,g,p,sound){const L=moment(key,g,p);if(!L.length||document.hidden)return;setTimeout(()=>{if(L.some(x=>x.line))sound(L[0].face==='😎'||L[0].face==='🎉'?'pass':'sad');L.forEach(x=>pop(x.i,x.face,x.line))},key==='b'?1300:key==='l'||key==='c'?450:250)}
