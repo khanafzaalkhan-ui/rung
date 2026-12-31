@@ -692,6 +692,13 @@ You start the next game.|اگلی گیم آپ شروع کریں گے۔
 {n} starts the next game.|اگلی گیم {n} شروع کریں گے۔
 You got the bital!|بیتال آپ پر!
 {n} got the bital!|{n} پر بیتال!
+You, caller, {d}|آپ، رنگ والے، {d}
+You, caller, {d} cards|آپ، رنگ والے، {d} پتے
+You, caller, {d} sars|آپ، رنگ والے، {d} سر
+You, caller, {d} sar|آپ، رنگ والے، {d} سر
+You, {n}, {n2}|آپ، {n}، {n2}
+{n}, You, {n2}|{n}، آپ، {n2}
+{n}, {n2}, You|{n}، {n2}، آپ
 Your team wins!|آپ کی ٹیم جیت گئی!
 Team {t} wins!|{t} ٹیم جیت گئی!
 The deal moves!|بانٹنے کی باری بدل گئی!
@@ -879,6 +886,7 @@ Agli baar sahi!|اگلی بار سہی!
 Seekh ke aao!|سیکھ کے آؤ!
 Chai pilao ab!|چائے پلاؤ اب!
 Itna kareeb!|اتنا قریب!
+Challenge se dar gaye!|چیلنج سے ڈر گئے!
 Double se dar gaye!|ڈبل سے ڈر گئے!
 Yeh tha challenge?|یہ تھا چیلنج؟
 GC! Ek sar bhi nahin!|جی سی! ایک سر بھی نہیں!
