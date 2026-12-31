@@ -303,3 +303,6 @@ body:not(.bd) #board{display:none}
 #act .hue{background:var(--c);border-color:var(--c);color:#2b2118;font-weight:700;min-width:84px}
 .ctime{position:absolute;left:calc(100% + 34px);top:50%;transform:translateY(-50%);min-width:62px;padding:5px 7px;border-radius:9px;background:#fffdf7;border:2px solid #cdb68c;color:#2b2118;font:700 18px/1.1 Hind,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center}.ctime.run{background:#17696a;border-color:#17696a;color:#fff}.ctime.low{border-color:#c2320f;color:#b32a0a}.ctime.low.run{background:#c2320f;border-color:#c2320f;color:#fff}
 .die.many{width:42px;height:42px}
+/* Bluff, after a call: the result sits on its own dark panel between the side players, so the ad and the name boxes never cover the words */
+.show{top:50%;box-sizing:border-box;width:calc(72% - 98px);padding:6px 5px 8px;border-radius:14px;background:#1a0a04f7;box-shadow:0 3px 12px #0007}.show>span{display:block}.show .card{flex:0 1 44px;min-width:0}
+@media(max-width:345px){.show{width:calc(72% - 86px);padding:3px 3px 5px;font-size:13px}.show div{margin:4px 0 2px}.show .card{height:50px}.show>b{font-size:22px}html:lang(ur) .show{line-height:1.6}html:lang(ur) .show>b{font-size:18px;line-height:1.6}}
