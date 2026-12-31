@@ -844,6 +844,18 @@ Draw offered|برابری کی پیشکش کر دی
 Resign|ہار مان لیں
 Tap again to resign|ہار ماننے کے لیے دوبارہ دبائیں
 Check!|شہ!
+Games|گیم
+Player|کھلاڑی
+You|آپ
+Last sar|پچھلا سر
+Baithak score|بیٹھک کا اسکور
+Wins in all the games you played together, at every table.|آپ نے ہر میز پر جتنے گیم ساتھ کھیلے، ان سب کی جیتیں۔
+It starts again after 5 hours without a game.|5 گھنٹے کوئی گیم نہ ہو تو اسکور نئے سرے سے شروع ہوتا ہے۔
+No games yet.|ابھی کوئی گیم نہیں ہوا۔
+When two or more people finish a game together, their wins are added up here, whatever the game.|جب دو یا زیادہ لوگ مل کر کوئی بھی گیم ختم کریں، تو ان کی جیتیں یہاں جمع ہوتی ہیں۔
+Start from zero|صفر سے شروع کریں
+Tap again to start from zero|صفر سے شروع کرنے کے لیے دوبارہ دبائیں
+Use a marked piece.|نشان والا مہرہ چلیں۔
 Save your king.|اپنا بادشاہ بچائیں۔
 Tap where it goes|جہاں جانا ہے وہ خانہ دبائیں
 Checkmate!|شہ مات!

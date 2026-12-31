@@ -848,6 +848,18 @@ Draw offered|برابری کی پیشکش کر دی
 Resign|ہار مان لیں
 Tap again to resign|ہار ماننے کے لیے دوبارہ دبائیں
 Check!|شہ!
+Games|گیم
+Player|کھلاڑی
+You|آپ
+Last sar|پچھلا سر
+Baithak score|بیٹھک کا اسکور
+Wins in all the games you played together, at every table.|آپ نے ہر میز پر جتنے گیم ساتھ کھیلے، ان سب کی جیتیں۔
+It starts again after 5 hours without a game.|5 گھنٹے کوئی گیم نہ ہو تو اسکور نئے سرے سے شروع ہوتا ہے۔
+No games yet.|ابھی کوئی گیم نہیں ہوا۔
+When two or more people finish a game together, their wins are added up here, whatever the game.|جب دو یا زیادہ لوگ مل کر کوئی بھی گیم ختم کریں، تو ان کی جیتیں یہاں جمع ہوتی ہیں۔
+Start from zero|صفر سے شروع کریں
+Tap again to start from zero|صفر سے شروع کرنے کے لیے دوبارہ دبائیں
+Use a marked piece.|نشان والا مہرہ چلیں۔
 Save your king.|اپنا بادشاہ بچائیں۔
 Tap where it goes|جہاں جانا ہے وہ خانہ دبائیں
 Checkmate!|شہ مات!
@@ -1253,6 +1265,11 @@ html:lang(ur) .gate header h1,html:lang(ur).gate header h1{font-size:32px}
 .bd .sofa{--z:46px}.bd .seat.ends{margin-left:20px}.bd .sofa.atend{left:-44px;margin-top:-23px}.bd.many .sofa{--z:36px}.bd.many .seat{width:76px}.bd.many .seat.ends{margin-left:16px}.bd.many .sofa.atend{left:-35px;margin-top:-18px}
 .bd .took{right:calc(100% + 44px)!important;max-width:94px!important}.bd .ctime{left:calc(100% + 9px)!important}
 @media(max-width:345px){body:not(.bd) .seat{width:82px}.seat.ends{margin-left:62px}.bd .seat{width:100px}}
+/* the last sar again */
+#lastSar{position:absolute;left:8px;top:41px;z-index:3;display:flex;align-items:center;min-height:32px;padding:3px 11px;font-size:14px;font-weight:600;background:var(--milk,#fffdf7);border:2px solid #b99f74;border-radius:24px}#lastSar[hidden]{display:none}html:lang(ur) #lastSar{padding:1px 11px 3px;font-family:var(--nsk)}
+.sardlg .sarrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:12px 0 16px;direction:ltr}.sardlg figure{margin:0;width:74px;text-align:center;font-size:14px;line-height:1.25}.sardlg figcaption{margin-top:7px;overflow-wrap:anywhere}.sardlg .card{position:relative;display:block;width:58px;height:82px;margin:0 auto;font-size:17px;font-style:normal}.sardlg .won .card{outline:4px solid #ffc94d;outline-offset:1px}.sardlg .won figcaption{font-weight:700}.sardlg .main{width:100%}
+/* tonight's score */
+.evelist{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.evelist :is(th,td){padding:7px 6px;border-bottom:1px solid #d9c7a4;text-align:start}.evelist :is(th,td):nth-child(n+2){text-align:center;width:76px}.evelist td:nth-child(2){font-weight:700;font-size:19px}.evedlg .main{width:100%;margin-bottom:8px}.evedlg button{width:100%}
 </style>
 <div id="deal" aria-hidden="true"></div><div id="party" aria-hidden="true"></div>
 <dialog id="menu"><div class="langsw" role="group" aria-label="Language, زبان"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ur" lang="ur">اردو</button></div><p class="pin" hidden></p><h2>Players</h2><div id="players"></div>
@@ -1561,6 +1578,31 @@ function showRules(name,list,key,idle,atTable){const d=document.createElement('d
 function rulesButton(place,name,list,after,key,idle,atTable){if(atTable){list().filter(x=>!x.startsWith('If this table is not')).forEach((en,i)=>LANG.add(en,RULES_UR[key].rules[i])),LANG.again(document.getElementById("menu"))}/* the same list in the menu */const b=document.createElement('button');b.type='button';b.className='info';b.textContent='i';b.setAttribute('aria-label','Rules of '+name);b.onclick=e=>{e.stopPropagation();showRules(name,list(),key,idle,atTable)};after?place.after(b):place.append(b);return b}
 /* worn by the player who chose the rung */
 const CROWN='<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 25 2 8l10 7L20 2l8 13 10-7-2 17z" fill="#ffc52e" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><path d="M4.500 22.500h31V28h-31z" fill="#e89a12" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="16" r="2.800" fill="#c8202f"/><circle cx="11" cy="18.500" r="2" fill="#17696a"/><circle cx="29" cy="18.500" r="2" fill="#17696a"/><g fill="#fff3c4" stroke="#7a4a00" stroke-width="1.200"><circle cx="2.800" cy="7" r="2"/><circle cx="20" cy="2.800" r="2"/><circle cx="37.200" cy="7" r="2"/></g></svg>';
+
+/* The screen stays on during a game. After ten minutes without a touch it may go dark again, to save the battery. (Voice chat keeps its own hold on the screen.) */
+function stayAwake(on){let lock=null,asking=false,touched=Date.now();const REST=window.REST_MS||6e5;
+ const tick=async()=>{if(!navigator.wakeLock||asking)return;if(document.hidden||!on()||Date.now()-touched>REST){lock?.release().catch(()=>{});lock=null;return}if(lock)return;
+  asking=true;try{const l=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(lock===l)lock=null});lock=l}catch{}asking=false};
+ for(const e of['pointerdown','keydown'])document.addEventListener(e,()=>{touched=Date.now();tick()},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)touched=Date.now();tick()});setInterval(tick,5000);tick()}
+
+/* The last finished sar, shown once more. get() gives [{name, card (html), won}] in the order played, or null while there is none */
+function lastSar(get){const b=document.createElement('button');b.id='lastSar';b.type='button';b.hidden=true;b.textContent='Last sar';document.querySelector('.stage').append(b);
+ b.onclick=e=>{e.stopPropagation();const L=get();if(!L)return;const d=document.createElement('dialog'),h=document.createElement('h2'),r=document.createElement('div'),c=document.createElement('button');d.className='heredlg sardlg';h.textContent='Last sar';r.className='sarrow';c.className='main';c.textContent='Close';
+  for(const x of L){const f=document.createElement('figure'),t=document.createElement('figcaption');f.innerHTML=x.card;t.textContent=x.name;if(!/^(You|Bot \d|Player \d)$/.test(x.name))t.className='own';if(x.won){f.className='won';const w=document.createElement('div');w.textContent='Won';f.append(t,w)}else f.append(t);r.append(f)}
+  const shut=setTimeout(()=>d.close(),8000);c.onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>{clearTimeout(shut);d.remove()});d.append(h,r,c);document.body.append(d);d.showModal()};
+ return{tick(){const no=!get();if(b.hidden!==no)b.hidden=no}}}
+
+/* The baithak score: who won how often, over all games and all tables these people played together. Kept on this phone only; it starts again after five hours without a game. */
+const Baithak=(()=>{const KEY='baaz-baithak',GAP=18e6,read=()=>{const s=keep.get(KEY);return s&&typeof s.p==='object'&&s.p&&Array.isArray(s.seen)&&Date.now()-s.at<GAP?s:{at:0,games:0,seen:[],p:{}}};
+ return{has:()=>read().games>0,
+  /* one finished game. id: never counted twice; list: [{id, name, won}] of the people in it, bots left out */
+  add(id,list){if(list.length<2)return;const s=read();if(s.seen.includes(id))return;s.at=Date.now();s.games++;s.seen=[...s.seen,id].slice(-300);for(const x of list){const q=s.p['_'+x.id]||{w:0,g:0};s.p['_'+x.id]={n:x.name,w:q.w+(x.won?1:0),g:q.g+1}}keep.set(KEY,s)},
+  open(me){const d=document.createElement('dialog'),h=document.createElement('h2'),p=document.createElement('p'),t=document.createElement('table'),z=document.createElement('button'),c=document.createElement('button');let sure=false;d.className='heredlg evedlg';h.textContent='Baithak score';t.className='evelist';c.className='main';c.textContent='Close';
+   const paint=()=>{const s=read(),L=Object.entries(s.p).sort(([,a],[,b])=>b.w-a.w||a.g-b.g);p.textContent=s.games?'Wins in all the games you played together, at every table. It starts again after 5 hours without a game.':'No games yet. When two or more people finish a game together, their wins are added up here, whatever the game.';t.replaceChildren();z.hidden=t.hidden=!s.games;z.textContent=sure?'Tap again to start from zero':'Start from zero';if(!s.games)return;
+    const row=(tag,cells,own)=>{const r=document.createElement('tr');cells.forEach((x,i)=>{const e=document.createElement(tag);e.textContent=x;if(!i&&own)e.className='own';r.append(e)});t.append(r)};row('th',['Player','Won','Games']);for(const[k,x]of L){const mine=k==='_'+me;row('td',[mine?'You':x.n,x.w,x.g],!mine)}};
+   z.onclick=()=>{if(sure)keep.set(KEY,null);sure=!sure;paint()};c.onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>d.remove());paint();d.append(h,p,t,z,c);document.body.append(d);d.showModal()},
+  /* a button in the Menu, and the same dialog for the button at the end of a game */
+  wire(me){const b=document.createElement('button');b.type='button';b.textContent='Baithak score';b.onclick=()=>{document.getElementById('menu').close();this.open(me)};document.querySelector('#menu .end').prepend(b);document.addEventListener('click',e=>{if(e.target.closest?.('[data-score]'))this.open(me)})}}})();
 /* A player's picture: kept on their phone, and shown to the people at the table they sit at. */
 const PIC=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{80,12000}$/,myPic=()=>{const p=keep.get('baaz-pic');return typeof p==='string'&&PIC.test(p)?p:''};
 /* who sits on the royal chair: m man, f woman, n rather not say; '' was never asked */
@@ -2167,7 +2209,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ff3a62325c')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b0f6817485')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -2204,6 +2246,9 @@ async function commit(next){
  busy=false;render()}
 
 const named=!!$('name').value.trim();
+stayAwake(()=>game&&seats&&mode!=='wait'&&['rung','play','over'].includes(game.phase)&&(mine()>=0||Here.on));
+const sarBtn=lastSar(()=>!sar?.done||mode==='wait'||!game||sar.r!==game.round||game.phase==='lobby'?null:sar.cards.map(t=>({name:nm(t.s),won:t.s===sar.w,card:`<i class="card ${cls(t.c[1])}" role="img" aria-label="${say(t.c)}">${face(t.c)}</i>`})));
+Baithak.wire(me);let hereNo=0;const mates=g=>Baithak.add(Here.on?'here'+hereNo+':'+g.round:[code,g.round,g.v].join(':'),seats.map((s,i)=>({id:Here.on?s.name===$('name').value.trim()?me:'here '+s.name:s.id,name:s.name||'Player '+(i+1),won:g.won===i%2,in:!!s.id})).filter(x=>x.in));
 const looks=tableDesign({code,db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k)});
 const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k),shouts:true});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
@@ -2223,7 +2268,7 @@ async function sit(i){
  busy=false;render()}
 async function free(i){try{await seatRef(i).set({id:'',name:''})}catch(e){fail(e)}render()}
 
-function goHere(names){mode='solo';talkPrev=bubble=null;roundSeen=0;seats=Here.begin(names);game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
+function goHere(names){hereNo=Date.now();mode='solo';talkPrev=bubble=null;roundSeen=0;seats=Here.begin(names);game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
 function askHere(){Here.ask_(6,$('name').value.trim(),i=>`Seat ${i+1}, team ${TEAM[i%2]}`,goHere)}
 function goSolo(){Here.stop();mode='solo';talkPrev=bubble=null;roundSeen=0;seats=NOBODY();seats[0]={id:me,name:''};game=Rung.deal(Rung.blank());msg='';timerKey='';render()}
 function goOnline(){Here.stop();mode='wait';talkPrev=bubble=null;roundSeen=null;game=server;seats=null;msg='';timerKey='';if(live.seats)seats=live.seats;if(game&&seats)mode='online';render()}
@@ -2412,7 +2457,7 @@ $('botBtn').onclick=()=>{botTalk={ur:'en',en:'off',off:'ur'}[botTalk];save('rung
 function render(){
  const g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(Here.on&&on)Here.step(Rung.actor(g),!isBot(Rung.actor(g)),false,false,g.phase==='over');const m=mine(),base=farBase(m);
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase==='rung')dealShow(base);roundSeen=r;sars(base);talk();
-  const ph=(g.round||0)+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over')overAt=Date.now();if(g.phase==='over'&&phaseSeen===g.round+':play'){party(base);const m=mine();if(m>=0)account.game('6',code+':'+g.round,solo(),g.won===m%2,!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else if(g.phase!=='over')partyEnd();phaseSeen=ph}}
+  const ph=(g.round||0)+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over')overAt=Date.now();if(g.phase==='over'&&phaseSeen===g.round+':play'){party(base);mates(g);const m=mine();if(m>=0)account.game('6',code+':'+g.round,solo(),g.won===m%2,!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else if(g.phase!=='over')partyEnd();phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase==='rung'&&dealLeft()>0;
  for(const t of[0,1]){const n=on&&g.sars?g.sars[t]:0,need=on&&g.caller>=0&&g.need?g.need[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+g.score[t]:0} losing points">${on&&g.phase==='over'&&(t===g.won?g.off:g.add)>0?`<span class="up" dir="ltr"><small>${+g.score[t]+(t===g.won?+g.off:-g.add)}→</small>${+g.score[t]}</span>`:on?+g.score[t]:0}</b><div class="pips" style="grid-column:1/3" aria-label="${+n} of ${need} sars">${[0,1,2,3,4,5,6].slice(0,need).map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${on&&g.bital&&(g.bital[0]||g.bital[1])?`<span style="grid-column:1/3">Bital ${+g.bital[t]}</span>`:''}`}
  let h='';
@@ -2464,7 +2509,7 @@ function render(){
     if(g.raised&&!note)note=`Accepted. ${nm(g.caller)} raised: ${g.need[g.caller%2]} sars to win, the others need ${g.need[1-g.caller%2]}, for ${g.worth} points.`;
     if(!readOnly&&Rung.canRaise(g,m)){const[n,d]=Rung.raised(g);act=`<button data-do="raise">${sure===g.round?`Tap again: ${n} sars for ${d} points`:`Challenge: ${n} sars for ${d} points`}</button>`}
     if(!readOnly&&Rung.canDouble(g,m))act=`<button data-do="double">${sure===g.round?`Tap again to challenge for ${g.worth*2}`:'Challenge for double points'}</button>`}
-   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.refuser>=0?g.refuser:g.caller)} rejected the challenge. `:'')+(g.off>0?`${g.worth} points: ${g.off} taken off ${TEAM[g.won]}, ${g.add} added to ${TEAM[1-g.won]}. `:g.add>0?`${g.add} points added to ${TEAM[1-g.won]}. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if((m>=0||Here.on)&&!readOnly)act=(Here.on||bt||nextDealer(g)===m?'<button class="main" data-do="deal">'+(bt?'Play again':'Deal the next round')+'</button>':'')+'<button data-do="leave">Leave table</button>'}
+   else{const bt=g.bitalTo>=0;if(bt&&!note)note=`${nm(mod(g.mask+2))} ${mod(g.mask+2)===m?'deal':'deals'} next, and the score starts again from 0.`;st=bt?`Bital for team ${TEAM[g.bitalTo]}! They reached ${g.score[g.bitalTo]}.`:`Team ${TEAM[g.won]} wins the round, worth ${g.worth}`;if(!note)note=(g.rejected?`${nm(g.refuser>=0?g.refuser:g.caller)} rejected the challenge. `:'')+(g.off>0?`${g.worth} points: ${g.off} taken off ${TEAM[g.won]}, ${g.add} added to ${TEAM[1-g.won]}. `:g.add>0?`${g.add} points added to ${TEAM[1-g.won]}. `:'')+`Losing points: Gold ${g.score[0]}, Blue ${g.score[1]}. ${nextDealer(g)===m?'You deal':nm(nextDealer(g))+' deals'} next.`;if((m>=0||Here.on)&&!readOnly)act=(Here.on||bt||nextDealer(g)===m?'<button class="main" data-do="deal">'+(bt?'Play again':'Deal the next round')+'</button>':'')+(Baithak.has()?'<button data-score="1">Baithak score</button>':'')+'<button data-do="leave">Leave table</button>'}
    if(m<0&&!note&&!Here.on)note=seats.some(s=>!s.id)?'You are watching. Type your name and tap a bot\'s seat to join in.':'All six seats are taken. You can watch, and tap Voice to talk.';
    if(m>=0&&!solo()&&seats[m].away)note='The bot is playing for you. Tap anywhere to take over again.';
    if(m>=0){const src=g.hands[m],ok=g.phase==='play'&&my&&!(g.offer>=0)?Rung.legal(g,m):[];
@@ -2475,7 +2520,7 @@ function render(){
  if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('newBtn').hidden=!on||lobby||m<0||readOnly;$('modeBtn').textContent=solo()?'Go to the online table':'Play alone';
  $('players').innerHTML=on?[0,1,2,3,4,5].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}, team ${TEAM[i%2]}</span>${!solo()&&!isBot(i)&&!readOnly&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
- if(want&&!busy)setTimeout(push,350);paintVoice();$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');listing?.notify();tableAd(code,on&&g?.round);one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();drive()}
+ if(want&&!busy)setTimeout(push,350);paintVoice();$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');listing?.notify();tableAd(code,on&&g?.round);one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();sarBtn.tick();drive()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.here){if(d.here==='ask')askHere();else if(Here.ask>=0){Here.take();sound('play');render()}return}
  if(d.do==='home')location.href='home.html';else if(d.do==='list')listing.set(true);else if(d.sit)sit(+d.sit);else if(d.call!=null&&game.phase==='rung'&&game.turn===mine())commit(Rung.call(game,d.call));

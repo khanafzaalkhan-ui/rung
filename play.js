@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ff3a62325c')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='b0f6817485')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -71,6 +71,10 @@ async function commit(x){
  busy=false;render()}
 /* the name comes from the account; it is asked for here only if there is none */
 const named=!!$('name').value.trim();
+stayAwake(()=>running()&&(mine()>=0||Here.on));
+/* the last sar: cards that lay face down stay face down for the others */
+const sarBtn=RUNG||TRK?lastSar(()=>{const s=trickShow;if(!s?.done||mode==='wait'||!game||s.g.round!==game.round||game.phase==='lobby')return null;const m=mine();return s.g.trick.map(t=>({name:nm(t.s),won:t.s===s.g.winner,card:t.down&&t.s!==m?'<i class="card hid"></i>':`<i class="card ${cls(t.c[1])}" role="img" aria-label="${say(t.c)}">${face(t.c)}</i>`}))}):null;
+Baithak.wire(me);const mates=(g,won)=>Baithak.add(Here.on?'here'+hereNo+':'+g.round:[code,g.round,g.v].join(':'),seats.map((s,i)=>({id:Here.on?s.name===$('name').value.trim()?me:'here '+s.name:s.id,name:s.name||'Player '+(i+1),won:won(i),in:!!s.id})).filter(x=>x.in));let hereNo=0;
 const looks=tableDesign({code,db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
 const chat=quickChat({db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine:()=>Here.on?-1:mine(),solo,sound:k=>sound(k)});
 const quit=async()=>{if(busy)return;busy=true;msg='Leaving the table';render();try{await one?.quit(live.seats,listing?.listed,true)}catch{}location.href='home.html'};
@@ -92,7 +96,7 @@ function reset(){talkPrev=bubble=want=trickShow=null;roundSeen=null;laidSeen='';
 let hue=false;
 /* together on this phone */
 const openGame=()=>BD||!!(CG&&VIEWS[K].nohand);
-function goHere(names,opts){hue=false;mode='solo';reset();roundSeen=0;seats=Here.begin(names);game=E.deal({...EMPTY,opts:{...game?.opts,...opts}},Math.random,N);render()}
+function goHere(names,opts){hereNo=Date.now();hue=false;mode='solo';reset();roundSeen=0;seats=Here.begin(names);game=E.deal({...EMPTY,opts:{...game?.opts,...opts}},Math.random,N);render()}
 function askHere(){Here.ask_(N,$('name').value.trim(),i=>TM?`Seat ${i+1}, team ${TEAM[i%2]}`:`Seat ${i+1}`,goHere,W?.opts?o=>W.opts(o,N):null)}
 const farBase=m=>Here.on?K==='l'?0:BD&&K!=='n'?Math.max(0,seats.findIndex(s=>s.id)):Here.last:m<0||K==='l'?0:m;
 function goSolo(i){Here.stop();if(i==null){i=!solo()&&seats?mine():-1;if(i<0&&K==='l'){hue=true;return render()}}hue=false;mode='solo';reset();roundSeen=0;seats=NOBODY();seats[Math.max(i,0)]={id:me,name:''};game=E.deal({...EMPTY,opts:game?.opts},Math.random,N);render()}
@@ -369,7 +373,7 @@ let toldTill=0;const nmText=t=>{const e=document.createElement('i');e.innerHTML=
 function render(){
  const g=game,on=g&&seats&&mode!=='wait',lobby=!on||g.phase==='lobby';if(K==='n'&&!lobby)W.see(g);const still=K==='n'&&!lobby&&W.busy(g);if(Here.on&&on)Here.step(who(g),!isBot(who(g)),openGame(),still||LC&&g.one>=0&&g.one===Here.view&&Here.passed!==g.v,g.phase==='over'&&!still);const m=mine(),base=farBase(m);/* the pieces are still moving: the result waits */
  if(on){const r=g.round||0;if(roundSeen!==null&&r&&r!==roundSeen&&g.phase!=='over'&&g.v===g.round&&!BD)dealShow(base);roundSeen=r;watch(base);talk();
-  const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(m>=0&&!g.more)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
+  const ph=r+':'+g.phase;if(ph!==phaseSeen){if(g.phase==='over'){overAt=Date.now();if(phaseSeen===r+':play'){party();if(!g.more)mates(g,i=>K==='h'?g.loser>=0&&g.loser!==i:g.won===E.side(i,g));if(m>=0&&!g.more)account.game(K,code+':'+r,solo(),K==='h'?g.loser>=0&&g.loser!==m:g.won===E.side(m,g),!solo()&&active(m)&&!seats.some((s,i)=>i<m&&active(i)))}else showLoser=true}else{partyEnd();showLoser=false}phaseSeen=ph}}
  const dealing=on&&!lobby&&g.phase!=='over'&&dealLeft()>0,play=on&&!lobby&&g.phase==='play',over=on&&g.phase==='over'&&!still;
  if(TM&&!R4)for(const t of[0,1]){const v=on&&!lobby?K==='e'?g.total[t]:+(g.score[t]||0):0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b>${v}</b><small style="grid-column:1/3;font-weight:500">${CV.head(on&&!lobby?g:null,t)}</small>`}
  if(R4)for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><small style="grid-column:1/3;font-weight:500">${+n} sar${+n===1?'':'s'}</small>`}
@@ -415,7 +419,7 @@ function render(){
  else{const w=g.turn,my=m>=0&&w===m;
   if(dealing)st=K==='w'||K==='j'?are(g.dealer,'are','is')+' giving out the slips':tossing>Date.now()?tossing-Date.now()<1800?`${are(g.dealer,'have','has')} the first Jack and ${g.dealer===m?'deal':'deals'}!`:'The first Jack will deal':are(g.dealer,'are','is')+' dealing the cards';
   else if(g.phase==='rung'){if(g.toss)note=note||`${are(g.dealer,'got','got')} the first Jack and dealt.`+(my?' Choose from your first five cards.':'');st=my?K==='o'?'Choose a card for the closed rung':'Choose the rung':`${nm(w)} is choosing the rung`;note=note||(K==='o'&&my?'Tap one of your first five cards. It lies face down, and only you know it.':my?'You see your first five cards. The rest come after you choose.'+(N===4?' Can\'t decide? Take the 13th card.':''):g.gone?`The two of ${SN[g.gone[1]]} is out this round.`:'');if(my&&K!=='o')act=[...SUITS].map(s=>`<button class="suit ${cls(s)}" data-call="${s}" aria-label="${SN[s]}">${G[s]}</button>`).join('')+(N===4?'<button class="k13" data-call="13">13th card</button>':'')}
-  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):CV?CV.end(g):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':R4?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:g.more?'':`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&(m>=0||Here.on))act=W.opts(g.opts||{},N);if(m>=0||Here.on)act+='<button class="main" data-do="deal">'+(g.more?'Next round':'Play again')+'</button><button data-do="leave">Leave table</button>'}
+  else if(over){const nd=next(g);st=BD?W.end(g,ctx()):CV?CV.end(g):K==='h'?g.loser<0?'Everyone is safe!':`${are(g.loser,'are','is')} the last one holding cards`:g.won<0?'Level. Nobody wins this round.':R4?g.gc>=0?`GC to Team ${TEAM[g.gc]}! Team ${TEAM[g.won]} took all 13 sars`:`Team ${TEAM[g.won]} wins the round, ${g.got[g.won]}–${g.got[1-g.won]}`:`${are(g.won,'win','wins')} the round`;note=note||BD?`${nd===m?'You start':nm(nd)+' starts'} the next game.`:g.more?'':`${nd===m?'You deal':nm(nd)+' deals'} next.`;if(W?.opts&&(m>=0||Here.on))act=W.opts(g.opts||{},N);if(m>=0||Here.on)act+='<button class="main" data-do="deal">'+(g.more?'Next round':'Play again')+'</button>'+(!g.more&&Baithak.has()?'<button data-score="1">Baithak score</button>':'')+'<button data-do="leave">Leave table</button>'}
   else if(BD){const r=W.hud(g,ctx());st=r.st;act=r.act;note=note||r.note||''}
   else if(CV){const r=CV.hud(g,m,my);st=r.st;act=r.act||'';note=note||r.note||''}
   else if(LC){const l=g.last,f=x=>`${are(x.s,'forgot','forgot')} to say Last card, ${x.n} card${x.n===1?'':'s'} more! `,L=my?E.legal(g,m):[];if(!my||!g.hands[m].includes(aceUp))aceUp='';
@@ -450,7 +454,7 @@ function render(){
  if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${TM?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
- paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();if(want&&!busy)setTimeout(push,350);drive()}
+ paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();sarBtn?.tick();if(want&&!busy)setTimeout(push,350);drive()}
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-cell]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();if(d.here){if(d.here==='ask')askHere();else if(d.here==='take'&&Here.ask>=0){Here.take();sound('play');render()}else if(d.here==='pass'){Here.passed=g.v;render()}return}
