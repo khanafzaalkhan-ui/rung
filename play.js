@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='f5db2b629e')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9b5bc98366')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -436,7 +436,7 @@ function render(){
    if(!note&&my&&!g.rank&&sel.size>=E.least(g,m))note='It can be the truth or a lie.'}
   else{const t=E.full(g)?[]:g.trick,led=t[0]?.c[1],has=my&&led&&g.hands[m].some(c=>c[1]===led);
    if(my)st=(E.full(g)&&g.winner===m?RUNG?g.took>=0?`You collect ${g.taken} sar${g.taken>1?'s':''}. `:'You won the sar. ':g.pickup===m?'You picked up the cards. ':'':'')+(led?has?`Follow ${SN[led]}.`:K==='h'?`No ${SN[led]}: throw a thulla!`:`You have no ${SN[led]}, so play any card.`:K==='h'&&g.first?'Start with the Ace of spades.':'Lead any card.');
-   if(my&&K==='o'){if(E.mayCall(g,m)){st=`You have no ${SN[led]}. Call for the rung, or play any card.`;act='<button class="bluff" data-do="showrung">Show the rung!</button>'}else if(g.hid&&led&&!has&&m===g.caller)st=`You have no ${SN[led]}. Your card goes face down.`;else if(g.opened&&g.opened.v===g.v)st=(g.opened.s===m?`The rung is ${SN[g.rung]}. `:`The rung is open: ${SN[g.rung]}. `)+(led&&!has?'Play any card.':led?`Follow ${SN[led]}.`:'Lead any card.')}
+   if(my&&K==='o'){if(E.mayCall(g,m)){st=`You have no ${SN[led]}. Call for the rung, or play any card.`;note=note||'If you call, you must play a rung card in this sar.';act='<button class="bluff" data-do="showrung">Show the rung!</button>'}else if(g.hid&&led&&!has&&m===g.caller)st=`You have no ${SN[led]}. Your card goes face down.`;else if(g.opened&&g.opened.v===g.v)st=(g.opened.s===m?`The rung is ${SN[g.rung]}. `:`The rung is open: ${SN[g.rung]}. `)+(led&&!has?E.asked(g,m)?g.hands[m].some(c=>c[1]===g.rung)?'You called for it, so play a rung card.':'You have no rung card, so play any card.':'Play any card.':led?`Follow ${SN[led]}.`:'Lead any card.')}
    else if(my);/* what to play has been said */
    else if(g.opened&&g.opened.v===g.v)st=g.opened.s<0?`The rung is open: ${SN[g.rung]}. Waiting for ${nm(w)}`:`${nm(g.opened.s)} called for the rung: ${SN[g.rung]}!`;
    else st=E.full(g)?g.pickup>=0?`${nm(g.by)} threw a thulla. ${are(g.pickup,'pick','picks')} up.`:RUNG?g.took>=0?`${are(g.winner,'collect','collects')} ${g.taken} sar${g.taken>1?'s':''}`:`${are(g.winner,'won','won')} the sar`:`Waiting for ${nm(w)}`:`Waiting for ${nm(w)}`;

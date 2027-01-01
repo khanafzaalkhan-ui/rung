@@ -100,6 +100,9 @@ You can play it now.|اب آپ اسے کھیل سکتے ہیں۔
 Your card goes face down.|آپ کا پتا الٹا رکھا جائے گا۔
 {n}: a card face down|{n}: الٹا پتا
 Call for the rung, or play any card.|رنگ کھلوائیں، یا کوئی بھی پتا چلیں۔
+If you call, you must play a rung card in this sar.|رنگ کھلوائیں گے تو اسی سر میں رنگ کا پتا کھیلنا ہوگا۔
+You called for it, so play a rung card.|آپ نے کھلوایا ہے، اس لیے رنگ کا پتا کھیلیں۔
+You have no rung card, so play any card.|آپ کے پاس رنگ کا پتا نہیں، کوئی بھی پتا چلیں۔
 Show the rung!|رنگ دکھاؤ!
 The rung is {s}.|رنگ {s} ہے۔
 Play any card.|کوئی بھی پتا چلیں۔
