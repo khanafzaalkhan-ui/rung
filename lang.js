@@ -61,7 +61,7 @@ Start a new table|نئی میز شروع کریں
 Players|کھلاڑی
 {d} players|{d} کھلاڑی
 Anyone can join|کوئی بھی آ سکتا ہے
-Only with my link|صرف میرے لنک سے
+Private Table|پرائیویٹ ٹیبل
 The table shows in the list above. Anyone who opens Online Baithak can see the players' names, sit, watch and join its voice chat.|یہ میز اوپر فہرست میں نظر آئے گی۔ جو بھی آن لائن بیٹھک کھولے وہ کھلاڑیوں کے نام دیکھ سکتا ہے، بیٹھ سکتا ہے، کھیل دیکھ سکتا ہے اور وائس چیٹ میں آ سکتا ہے۔
 The table stays off the main page. Only people with your link or code, and the owner of Online Baithak, can see it.|یہ میز مین پیج پر نہیں آئے گی۔ اسے صرف وہی دیکھ سکتے ہیں جن کے پاس آپ کا لنک ہے، اور آن لائن بیٹھک کا مالک۔
 Start {g}|{g} شروع کریں

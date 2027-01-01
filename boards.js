@@ -34,8 +34,18 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
  /* opponents' pieces that would be killed if a piece of o landed there */
  prey(g,o,to){if(!Ludo.out(to)||SAFE.has(Ludo.ring(g,o,to)))return[];const r=Ludo.ring(g,o,to),L=[];for(let j=0;j<g.n;j++)if(Ludo.side(j,g)!==Ludo.side(o,g))for(let q=0;q<4;q++)if(Ludo.out(g.pos[j][q])&&Ludo.ring(g,j,g.pos[j][q])===r)L.push({s:j,t:q,from:g.pos[j][q]});return L},
  /* a chance to kill must be taken: chances of this roll are written down, and when that number is gone without a kill, the piece that could have killed goes back */
- spot(x,i){const o=Ludo.whose(x,i);if(o<0)return;for(const d of new Set(x.dice))for(const t of Ludo.options(x,i,d)){const to=Ludo.step(x,o,x.pos[o][t],d);if(Ludo.prey(x,o,to).length&&!x.chances.some(c=>c.t===t&&c.d===d&&c.to===to))x.chances.push({t,d,to})}},
- forfeit(x,o){const L=x.chances.filter(c=>!x.dice.includes(c.d)&&!x.killed.includes(c.t)&&x.pos[o][c.t]>=0&&Ludo.prey(x,o,c.to).length);x.chances=x.chances.filter(c=>x.dice.includes(c.d));if(!L.length)return;
+ spot(x,i){const o=Ludo.whose(x,i);if(o<0)return;const add=(t,ds,to)=>{if(Ludo.prey(x,o,to).length&&!x.chances.some(c=>c.t===t&&c.to===to&&String(Ludo.need(c))===String(ds)))x.chances.push({t,ds,to})};
+  for(const d of new Set(x.dice))for(const t of Ludo.options(x,i,d))add(t,[d],Ludo.step(x,o,x.pos[o][t],d));
+  /* one piece that kills with two or more of the numbers together */
+  for(const ds of Ludo.sums(x.dice))for(let t=0;t<4;t++){const p=x.pos[o][t],to=p+ds.reduce((a,d)=>a+d,0);if(p>=0&&to<=50)add(t,ds,to)}},
+ need:c=>c.ds||[c.d],
+ /* every choice of two or more of the numbers, each once */
+ sums(D){const S=[...D].sort(),M=new Map();for(let b=1;b<1<<Math.min(S.length,10);b++){const L=S.filter((_,k)=>b>>k&1);if(L.length>1)M.set(String(L),L)}return[...M.values()]},
+ /* are these numbers all still to be used? */
+ fits(ds,D){const r=[...D];return ds.every(d=>{const k=r.indexOf(d);if(k<0)return false;r.splice(k,1);return true})},
+ forfeit(x,o,way){const gone=x.chances.filter(c=>!Ludo.fits(Ludo.need(c),x.dice));x.chances=x.chances.filter(c=>!gone.includes(c));
+  /* the piece is on its way to a kill with the next number: judge when that number is used */if(way){x.held=[...(x.held||[]),...gone];return}
+  const L=[...(x.held||[]),...gone].filter(c=>!x.killed.includes(c.t)&&x.pos[o][c.t]>=0&&Ludo.prey(x,o,c.to).length);x.held=[];if(!L.length)return;
   const t=L.reduce((a,c)=>x.pos[o][c.t]>x.pos[o][a.t]?c:a).t;x.missed={s:o,t,from:x.pos[o][t]};x.pos[o][t]=-1;x.kin[o][t]=0;x.chances=x.chances.filter(c=>c.t!==t)},
  /* the turn stays, or moves on when no number can be used any more */
  settle(x,i){if(x.dice.some(d=>Ludo.options(x,i,d).length))return x;x.dice=[];if(!x.again){x.turn=(i+1)%x.n;x.sixes=0}x.again=false;return x},
@@ -45,22 +55,23 @@ const Ludo={side:(i,g)=>g?.team?i%2:i,full:()=>false,
  tooMany(x,i){const o=Ludo.whose(x,i);if(o<0||x.dice.length<2||!Ludo.killer(x,o))return 0;const L=x.pos[o].filter(p=>p>=0&&p<HOME),left=HOME-L[0];return L.length===1&&!(x.dice.includes(6)&&x.pos[o].some(p=>p<0))&&x.dice.reduce((a,d)=>a+d,0)>left?left:0},
  roll(g,i,ds){if(g.phase!=='play'||g.turn!==i||g.dice.length||!Array.isArray(ds)||ds.length!==Ludo.count(g,i)||ds.some(d=>!(d>=1&&d<=6)))return null;
   /* another roll: a six with one dice, both sixes with two */
-  const six=ds.includes(6),old=g.bank||[],x={...g,v:g.v+1,dice:[...old,...ds],bank:[],again:ds.every(d=>d===6),sixes:six&&ds.length===1?g.sixes+1:0,shown:{s:i,d:[...old,...ds],n:ds.length,out:''},moved:null,hit:null,missed:null,chances:[],killed:[],pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r])};
+  const six=ds.includes(6),old=g.bank||[],x={...g,v:g.v+1,dice:[...old,...ds],bank:[],again:ds.every(d=>d===6),sixes:six&&ds.length===1?g.sixes+1:0,shown:{s:i,d:[...old,...ds],n:ds.length,out:''},moved:null,hit:null,missed:null,chances:[],held:[],killed:[],pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r])};
   if(x.sixes===3){x.shown.out='three';x.dice=[];x.again=false;x.sixes=0;x.turn=(i+1)%g.n;return x}
   if(six&&g.team&&Ludo.done(g,i)&&!g.open[i]){x.open=g.open.map((o,j)=>o||j===i);x.shown.out='open';/* this roll only makes him the helping hand; his numbers count from the next one */x.dice=[];return Ludo.settle(x,i)}
   if(ds.length===2&&x.again){x.bank=x.dice;x.dice=[];x.again=false;x.shown.out='more';return x}
   const left=Ludo.tooMany(x,i);if(left)x.dice=[];
   Ludo.settle(x,i);if(left){x.shown.out='over';x.shown.left=left}else if(!x.dice.length)x.shown.out='none';else Ludo.spot(x,i);return x},
  move(g,i,t,d){if(g.phase!=='play'||g.turn!==i||!g.dice.includes(d)||!Ludo.can(g,i,t,d))return null;
-  const o=Ludo.whose(g,i),from=g.pos[o][t],to=Ludo.step(g,o,from,d),x={...g,v:g.v+1,pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r]),dice:[...g.dice],hit:null,missed:null,chances:[...(g.chances||[])],killed:[...(g.killed||[])]},k=x.kin[o][t],all=from<0&&k?[0,1,2,3].filter(j=>x.pos[o][j]<0&&x.kin[o][j]===k):[t];
+  const o=Ludo.whose(g,i),from=g.pos[o][t],to=Ludo.step(g,o,from,d),x={...g,v:g.v+1,pos:g.pos.map(r=>[...r]),kin:g.kin.map(r=>[...r]),dice:[...g.dice],hit:null,missed:null,chances:[...(g.chances||[])],held:[...(g.held||[])],killed:[...(g.killed||[])]},k=x.kin[o][t],all=from<0&&k?[0,1,2,3].filter(j=>x.pos[o][j]<0&&x.kin[o][j]===k):[t];
   x.moved={s:o,by:i,t,from,to,all};for(const j of all){x.pos[o][j]=to;x.kin[o][j]=0}x.dice.splice(x.dice.indexOf(d),1);
   if(Ludo.out(to)&&!SAFE.has(Ludo.ring(g,o,to))){const r=Ludo.ring(g,o,to),hit=[];for(let j=0;j<g.n;j++)if(Ludo.side(j,g)!==Ludo.side(o,g)){const there=[0,1,2,3].filter(q=>Ludo.out(x.pos[j][q])&&Ludo.ring(g,j,x.pos[j][q])===r);for(const q of there){x.pos[j][q]=-1;x.kin[j][q]=there.length>1?x.v:0;hit.push({s:j,t:q,from:g.pos[j][q]})}}
-   if(hit.length){x.hit=hit;x.again=true;x.killed.push(t);if(g.killer){x.killer=[...g.killer];x.killer[o]=true;x.kills=[...(g.kills||g.killer.map(k=>+k))];x.kills[o]+=hit.length;/* all four back in the yard: the tag is lost */for(const v of new Set(hit.map(k=>k.s)))if(x.pos[v].every(p=>p<0))x.killer[v]=false}if(!x.dice.includes(d))x.chances=x.chances.filter(c=>c.d!==d)}}
+   if(hit.length){x.hit=hit;x.again=true;x.killed.push(t);if(g.killer){x.killer=[...g.killer];x.killer[o]=true;x.kills=[...(g.kills||g.killer.map(k=>+k))];x.kills[o]+=hit.length;/* all four back in the yard: the tag is lost */for(const v of new Set(hit.map(k=>k.s)))if(x.pos[v].every(p=>p<0))x.killer[v]=false}/* these numbers were used for a kill: nothing else is asked of them */x.held=[];x.chances=x.chances.filter(c=>Ludo.fits(Ludo.need(c),x.dice))}}
+  const way=!x.hit&&from>=0&&x.chances.some(c=>{const r=[...Ludo.need(c)],k=r.indexOf(d);if(c.t!==t||r.length<2||k<0)return false;r.splice(k,1);return to+r.reduce((a,e)=>a+e,0)===c.to&&Ludo.fits(r,x.dice)});
   /* killing comes before finishing: whoever brings his last piece home and leaves a kill behind has that piece sent back, and has not finished */
-  if(Ludo.done(x,o)&&x.chances.length){const rest=x.dice;x.dice=[];Ludo.forfeit(x,o);x.dice=rest;x.chances=[]}
+  if(Ludo.done(x,o)&&(x.chances.length||x.held.length)){const rest=x.dice;x.dice=[];Ludo.forfeit(x,o);x.dice=rest;x.chances=[]}
   if(Ludo.done(x,o)&&(!g.team||Ludo.done(x,(o+2)%4))){finish(x,o,'');/* a big loss: the winners are home and this side never killed anyone */
    if(x.kills)x.big=[...Array(g.n).keys()].filter(j=>Ludo.side(j,g)!==Ludo.side(o,g)&&!x.kills.some((k,s)=>k&&Ludo.side(s,g)===Ludo.side(j,g)));if(g.team){x.score[(o+2)%4]++;x.won=o%2}x.dice=[];return x}
-  if(!x.missed)Ludo.forfeit(x,o);Ludo.settle(x,i);if(x.dice.length)Ludo.spot(x,i);else if(!x.missed)Ludo.forfeit(x,o);if(Ludo.dead(x)){x.dice=[];return finish(x,-1,'stuck')}return x},
+  if(!x.missed)Ludo.forfeit(x,o,way);Ludo.settle(x,i);if(x.dice.length)Ludo.spot(x,i);else if(!x.missed)Ludo.forfeit(x,o);if(Ludo.dead(x)){x.dice=[];return finish(x,-1,'stuck')}return x},
  bot(g){const i=g.turn;if(!g.dice.length)return Ludo.roll(g,i,(Ludo.count(g,i)===2?[5,6]:[5]).map(k=>1+Math.floor(dice(g,k)*6)));
   const o=Ludo.whose(g,i),risk=p=>{if(!Ludo.out(p)||SAFE.has(Ludo.ring(g,o,p)))return 0;const r=Ludo.ring(g,o,p);let n=0;for(let j=0;j<g.n;j++)if(Ludo.side(j,g)!==Ludo.side(o,g))for(const q of g.pos[j])if(Ludo.out(q)){const d=(r-Ludo.ring(g,j,q)+52)%52;if(d>0&&d<=6)n++}return n};
   const worth=([t,d])=>{const x=Ludo.move(g,i,t,d),a=g.pos[o][t],b=x.pos[o][t];const lap=!Ludo.killer(g,o);return(x.missed?-60-x.missed.from:0)+(x.hit&&lap?80:0)+(x.hit?x.hit.reduce((s,h)=>s+60+h.from,0):0)+(b===HOME?55:0)+(a<0?45*x.moved.all.length:0)+(b>50&&a<=50?25:0)+(risk(a)-risk(b))*(12+a/3)+(Ludo.out(b)&&SAFE.has(Ludo.ring(g,o,b))?10:0)+(lap?-b/8:b/6)};
