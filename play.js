@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='9b5bc98366')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='84c996f848')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -73,6 +73,7 @@ async function commit(x){
 const named=!!$('name').value.trim();
 stayAwake(()=>running()&&(mine()>=0||Here.on));
 /* the last sar: cards that lay face down stay face down for the others */
+const signal=K==='r'||K==='v'?signals({get:()=>game,me:mine,render:()=>render(),wait:()=>mode==='wait',legal:(g,i)=>E.legal(g,i),friend:i=>active(mod(i+2)),cls:c=>cls(c[1]),face:c=>face(c),sound:k=>sound(k),mute:()=>mute,at:s=>spot(CP[mod(s-farBase(mine()))])}):null;
 const sarBtn=RUNG||TRK?lastSar(()=>{const s=trickShow;if(!s?.done||mode==='wait'||!game||s.g.round!==game.round||game.phase==='lobby')return null;const m=mine();return s.g.trick.map(t=>({name:nm(t.s),won:t.s===s.g.winner,card:t.down&&t.s!==m?'<i class="card hid"></i>':`<i class="card ${cls(t.c[1])}" role="img" aria-label="${say(t.c)}">${face(t.c)}</i>`}))}):null;
 Baithak.wire(me);const mates=(g,won)=>Baithak.add(Here.on?'here'+hereNo+':'+g.round:[code,g.round,g.v].join(':'),seats.map((s,i)=>({id:Here.on?s.name===$('name').value.trim()?me:'here '+s.name:s.id,name:s.name||'Player '+(i+1),won:won(i),in:!!s.id})).filter(x=>x.in));let hereNo=0;
 const looks=tableDesign({code,db:()=>db,me,seats:()=>mode==='wait'?null:seats,mine,solo,sound:k=>sound(k)});
@@ -128,7 +129,7 @@ function drive(){
  if(!running()||!on_()||mine()<0&&!Here.on||(!solo()&&seats[mine()].away)||busy)return;
  const rank=Here.on?0:seats.filter((s,i)=>active(i)&&i<mine()).length,key=[mode,game.v,rank,tries].join();if(key===timerKey)return;timerKey=key;clearTimeout(timer);
  const g=game,wait=g.phase==='over'?Math.max(1200,(g.more?K==='w'||K==='j'?8000:11000:20000)-(Date.now()-overAt))/* time for people to choose: play again or leave */:BD?K==='l'?(g.missed?2400:g.dice.length||g.moved?900:g.shown?.out?1700:1000):K==='s'?1900:K==='n'?Math.max(0,W.until-Date.now())+1300:1100:CG&&!TRK?K==='j'?1300:K==='w'?g.stage==='call'?2600:4200:K==='e'?2300:K==='p'?2000:1500:LC?g.one>=0&&g.one!==g.turn&&active(g.one)?4500:g.last.caught?2600:g.last.k==='pick'?2000:1400:K==='b'?g.reveal?4300:g.last?3300:1500:E.full(g)?2400:950;
- timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
+ timer=setTimeout(()=>{timerKey='';if(busy||!running()||!on_())return;game.phase==='over'?deal():commit(signal?signal.bot(Think.move(K,E,game),game):Think.move(K,E,game))},wait+dealLeft()+showLeft()+rank*4000+Math.min(tries,5)*1500)}
 
 /* Card sounds, made in the page. Phones allow sound only after the first tap. */
 function boom(){if(boom.c!==ac){boom.c=ac;boom.g=ac.createGain();boom.g.connect(ac['destination'])}boom.g.gain.value=window.inVoice?.()?.3:1;return boom.g}
@@ -153,6 +154,8 @@ function sound(kind){if(mute||document.hidden||!ac||!hiss||ac.state!=='running')
  else if(kind==='sad'){[392,370,349,311].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.17,e=k===3?.55:.16;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(k===3)o.frequency.linearRampToValueAtTime(f*.88,s+e);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(boom());o.start(s);o.stop(s+e+.02)})}
  else if(kind==='win'||kind==='pass'){(kind==='win'?[523,659,784,1047,1319]:[784,587,784,988]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+k*.11,e=k>2?.5:.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+e);o.connect(g).connect(boom());o.start(s);o.stop(s+e+.02)})}
  else if(kind==='gather'){for(let k=0;k<N;k++)puff(t+k*GAP/1000,.13,900,2600,.3,.7)}
+ else if(kind==='thap'){puff(t,.05,2600,500,1,.6);puff(t,.3,420,70,1,.5);for(const[f,to,v,l]of[[150,36,1,.42],[95,48,.6,.3]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+l*.8);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(boom());o.start(t);o.stop(t+l+.02)}/* cups and cards rattle */for(const[d,v]of[[.11,.3],[.17,.22],[.24,.15],[.33,.09]])puff(t+d,.04,3600,1900,v,2)}
+ else if(kind==='khaal'){for(const d of[.15,.47]){puff(t+d,.03,5200,2600,1,.9);puff(t+d,.07,1500,500,.9,.8)}puff(t+.9,.07,2300,700,.8,.8)}
  else{puff(t,.07,2300,700,.95,.8);const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(75,t+.09);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(boom());o.start(t);o.stop(t+.13)}}
 function soundBtn(){$('sndBtn').textContent='Game sounds: '+(mute?'off':'on')}
 $('sndBtn').onclick=()=>{mute=!mute;save('rung-sound',mute?'off':'on');soundBtn();if(mute){for(const s of dealing_)try{s.stop()}catch{}}else sound('play')};soundBtn();
@@ -403,8 +406,8 @@ function render(){
    for(let t=0;t<E.sides;t++){const slot=R4?(t===base%2?0:1):mod(t-base);h+=stack(g.got[t]-(same&&g.took===t?g.taken:0),DECK[slot],`${g.got[t]} sars collected`,'t'+t,slot===1&&R4?4:-4)}}
   else if(TRK){if(!(K==='a'&&over&&s&&!s.landed))h+=CV.table(g,base)}
   else h+=stack(g.waste-(flying&&g.pickup<0&&g.done?g.trick.length:0),[50,49],`${g.waste} cards thrown away`,'mid1 dim');
-  if(!(E.full(g)&&s?.done))g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)],fresh=j===g.trick.length-1&&laidSeen!==g.round+':'+laid(g);if(t.down&&t.s!==m)h+=`<div class="card played hid t${t.s%2}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: a card face down"></div>`;else h+=`<div class="card played${t.down?' mydown':''} ${cls(t.c[1])} t${TM?t.s%2:t.s}${g.winner===t.s?' win':''}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}${t.low?', counts as a two':''}">${face(t.c)}${t.low?'<span class="as2">= 2</span>':''}</div>`});
-  const kk=g.round+':'+laid(g);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.trick.length)sound('play');laidSeen=kk}
+  if(!(E.full(g)&&s?.done))g.trick.forEach((t,j)=>{const[x,y]=CP[mod(t.s-base)],fresh=j===g.trick.length-1&&laidSeen!==g.round+':'+laid(g);if(t.down&&t.s!==m)h+=`<div class="card played hid t${t.s%2}${fresh?' new':''}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: a card face down"></div>`;else h+=`<div class="card played${t.down?' mydown':''} ${cls(t.c[1])} t${TM?t.s%2:t.s}${g.winner===t.s?' win':''}${fresh?' new':''}" data-s="${t.s}" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(nm(t.s))}: ${say(t.c)}${t.low?', counts as a two':''}">${face(t.c)}${t.low?'<span class="as2">= 2</span>':''}</div>`});
+  const kk=g.round+':'+laid(g);if(kk!==laidSeen){if(+laidSeen.split(':')[0]===g.round&&g.trick.length&&!signal?.show(g))sound('play');laidSeen=kk}
   if(over&&showLoser&&K==='h'&&g.loser>=0)h+=`<div class="shame">${MASK}${g.loser===m?'You lost!':esc(nm(g.loser))+' lost!'}</div>`}
  else if(!lobby){const R=g.reveal,l=g.last,kk=g.round+':'+g.v;
   if(R)h+=`<div class="show"><b>${R.truth?'It was true!':'It was a bluff!'}</b><span>${esc(are(R.by,'called','called'))} ${esc(R.s===m?'you':nm(R.s))} on ${many(R.cards.length,R.rank)}</span><div>${R.cards.map(c=>`<i class="card ${cls(c[1])}${c[0]===R.rank?'':' lie'}" role="img" aria-label="${say(c)}">${face(c)}</i>`).join('')}</div><span>${esc(are(R.truth?R.by:R.s,'pick','picks'))} up ${R.n} card${R.n===1?'':'s'}</span></div>`;
@@ -451,10 +454,10 @@ function render(){
   if(dealing){note='';act=''}
   if(m>=0&&!BD)hand=handHtml(g,m,dealing)}
  if(Here.on&&on&&!lobby){const w=Here.ask;if(w>=0&&!dealing){const x=Here.words(st,note,esc(nm(w)));st=nmText(x.st);note=x.note;act=x.act;hand=''}else if(LC&&g.one>=0&&g.one===m&&g.turn!==m&&!isBot(g.turn)){st='Say Last card, or give the phone on.';act+=`<button data-here="pass">Give the phone to ${esc(nm(g.turn))}</button>`}Here.chip(m>=0&&!over&&!dealing?nm(m):'')}
- if($('status').st!==st)$('status').textContent=$('status').st=st;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
+ if($('status').st!==st)$('status').textContent=$('status').st=st;note=signal?.note()||note;$('note').textContent=note;$('note').hidden=!note;if($('act').act!==act)$('act').innerHTML=$('act').act=act;$('hand').innerHTML=hand;
  $('modeBtn').textContent=solo()?'Go to the online table':'Play alone';$('listBtn').hidden=!(listing&&!solo());$('listBtn').textContent='On the main page: '+(listing?.listed?'yes':'no');
  $('players').innerHTML=on?[...seats.keys()].map(i=>`<div class="row"><span>${i+1}. ${esc(nm(i))}${TM?', team '+TEAM[i%2]:''}</span>${!solo()&&!isBot(i)&&(i===m||seats[i].away)?`<button data-free="${i}">${i===m?'Leave seat':'Give seat to a bot'}</button>`:''}</div>`).join(''):'Not connected yet.';
- paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();sarBtn?.tick();if(want&&!busy)setTimeout(push,350);drive()}
+ paintVoice();listing?.notify();one?.at(mode==='online'&&seats?mine()>=0:null);pics?.share();chat.tick();looks.tick();sarBtn?.tick();signal?.tick();if(want&&!busy)setTimeout(push,350);drive()}
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-cell]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cell]');if(!b)return;const d=b.dataset,g=game,m=mine();if(d.here){if(d.here==='ask')askHere();else if(d.here==='take'&&Here.ask>=0){Here.take();sound('play');render()}else if(d.here==='pass'){Here.passed=g.v;render()}return}
@@ -472,7 +475,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-cel
  else if(d.lc&&m>=0&&g.phase==='play'){const c=aceUp,k=d.lc;if(k==='no'){aceUp='';render()}else if(SUITS.includes(k)){aceUp='';wish(x=>x.turn===m&&x.hands[m].includes(c),x=>E.play(x,m,c,k))}else{const v=g.v;wish(x=>k==='say'?x.one===m:x.turn===m&&x.v===v,x=>k==='say'?E.say(x,m):k==='pass'?E.pass(x,m):E.draw(x,m))}}
  else if(LC&&d.c&&d.c[0]==='A'&&m>=0&&g.phase==='play'&&g.turn===m&&g.hands[m].length>1&&E.legal(g,m).includes(d.c)){aceUp=d.c;render()}
  else if(d.c&&CV?.card&&m>=0&&g.phase==='play'){if(g.turn===m&&E.legal(g,m).includes(d.c))CV.card(d.c)}
- else if(d.c&&m>=0&&g.phase==='play'){if(showLeft())return;if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&!g.offer&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c;wish(x=>x.turn===m&&x.hands[m].length===n,x=>E.play(x,m,c))}}
+ else if(d.c&&m>=0&&g.phase==='play'){if(showLeft())return;if(K==='b'){sel.has(d.c)?sel.delete(d.c):sel.size<4&&sel.add(d.c);render()}else if(g.turn===m&&!g.offer&&E.legal(g,m).includes(d.c)){const n=g.hands[m].length,c=d.c,k=signal?.take(g,m,c);wish(x=>x.turn===m&&x.hands[m].length===n,x=>k?signal.mark(E.play(x,m,c),m,c,k):E.play(x,m,c))}}
  else if((d.rank||d.do==='put')&&g.turn===m&&sel.size>=E.least(g,m)){const cs=[...sel],r=d.rank;wish(x=>x.turn===m&&cs.every(c=>x.hands[m].includes(c))&&(!r||!x.rank),x=>E.play(x,m,cs,r))}
  else if(d.do==='pass'){const id=g.last?.id;wish(x=>x.turn===m&&x.last?.id===id,x=>E.pass(x,m))}
  else if(d.do==='bluff'&&g.last){const id=g.last.id;wish(x=>x.last?.id===id,x=>E.call(x,m))}});

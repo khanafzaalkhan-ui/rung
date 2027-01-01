@@ -103,6 +103,12 @@ Call for the rung, or play any card.|رنگ کھلوائیں، یا کوئی ب�
 If you call, you must play a rung card in this sar.|رنگ کھلوائیں گے تو اسی سر میں رنگ کا پتا کھیلنا ہوگا۔
 You called for it, so play a rung card.|آپ نے کھلوایا ہے، اس لیے رنگ کا پتا کھیلیں۔
 You have no rung card, so play any card.|آپ کے پاس رنگ کا پتا نہیں، کوئی بھی پتا چلیں۔
+Thap|تھپ
+Khaal|خال
+Thap!|تھپ!
+Khaal!|خال!
+Now tap a card: it is thrown with a thap.|اب پتے پر ٹیپ کریں، وہ تھپ کے ساتھ جائے گا۔
+Now tap your last card of a suit.|اب اپنا اس قسم کا آخری پتا چلیں۔
 Show the rung!|رنگ دکھاؤ!
 The rung is {s}.|رنگ {s} ہے۔
 Play any card.|کوئی بھی پتا چلیں۔

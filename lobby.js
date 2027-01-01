@@ -124,3 +124,33 @@ const Baithak=(()=>{const KEY='baaz-baithak',GAP=18e6,read=()=>{const s=keep.get
    z.onclick=()=>{if(sure)keep.set(KEY,null);sure=!sure;paint()};c.onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>d.remove());paint();d.append(h,p,t,z,c);document.body.append(d);d.showModal()},
   /* a button in the Menu, and the same dialog for the button at the end of a game */
   wire(me){const b=document.createElement('button');b.type='button';b.textContent='Baithak score';b.onclick=()=>{document.getElementById('menu').close();this.open(me)};document.querySelector('#menu .end').prepend(b);document.addEventListener('click',e=>{if(e.target.closest?.('[data-score]'))this.open(me)})}}})();
+
+/* Thap and Khaal, as at a real baithak. Thap: a card thrown so hard that the table shakes, to say "I am senior here". Khaal: the last card of a suit, struck on the cards in the hand first.
+   The choice travels inside the game as hit:{v,s,c,k}, so that every phone shows it. o: get() the game, me(), hands it legal cards, where a seat's card lies, sound(kind) */
+function signals(o){const mk=(id,t)=>{const b=document.createElement('button');b.id=id;b.type='button';b.className='sig';b.hidden=true;b.textContent=t;b.setAttribute('aria-pressed','false');document.getElementById('voice').after(b);b.onclick=e=>{e.stopPropagation();arm=arm===t?'':t;o.render()};return b};
+ let arm='',shown='';const B={Thap:mk('thapBtn','Thap'),Khaal:mk('khaalBtn','Khaal')},V='23456789TJQKA',still=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const only=(g,i)=>o.legal(g,i).filter(c=>g.hands[i].length>1&&g.hands[i].filter(x=>x[1]===c[1]).length===1);
+ const mark=(x,s,c,k)=>x&&{...x,hit:{v:x.v,s,c,k}};
+ const label=(k,x,y)=>{const e=document.createElement('strong');e.className='hitword';e.textContent=k==='Thap'?'Thap!':'Khaal!';e.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';e.style.top=y-58+'px';document.getElementById('party').append(e);setTimeout(()=>e.remove(),1500)};
+ const thap=(el,x,y)=>{const HIT=170;setTimeout(()=>{o.sound('thap');if(!o.mute())try{navigator.vibrate?.(70)}catch{}},HIT-20);if(still())return;
+  el?.animate([{transform:'translate(-50%,-50%) translateY(-90px) scale(2.3) rotate(-14deg)',opacity:.4},{transform:'translate(-50%,-50%) scale(.88) rotate(3deg)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1.06)',offset:.7},{transform:'translate(-50%,-50%)'}],{duration:HIT*2,easing:'cubic-bezier(.5,0,.9,.6)'});
+  setTimeout(()=>{for(const q of document.querySelectorAll('.stage>#table,.stage>.felt'))q.animate([[0,0,0],[-9,6,-1.1],[9,-5,1],[-7,-4,-.8],[6,4,.6],[-4,2,-.4],[2,-1,.2],[0,0,0]].map(([a,b,r])=>({translate:`${a}px ${b}px`,rotate:r+'deg'})),{duration:560,easing:'linear'});
+   /* the cards already lying there jump */
+   document.querySelectorAll('#table .played').forEach((q,k)=>{if(q!==el)q.animate([{translate:'0 0',rotate:'0deg'},{translate:`0 ${-13-k%3*4}px`,rotate:(k%2?7:-7)+'deg',offset:.35},{translate:'0 0',rotate:'0deg'}],{duration:330,easing:'ease-out'})});
+   const r=document.createElement('span');r.className='hitring';r.style.left=x+'px';r.style.top=y+'px';document.getElementById('party').append(r);setTimeout(()=>r.remove(),620)},HIT)};
+ const khaal=(el,c,x,y)=>{o.sound('khaal');if(still()||!el)return;el.animate([{opacity:0},{opacity:0,offset:.97},{opacity:1}],{duration:950});
+  const w=document.createElement('div');w.className='khaal';w.style.left=x+'px';w.style.top=y+'px';for(let k=0;k<4;k++){const i=document.createElement('i');i.className='card hid';i.style.transform=`rotate(${-20+k*9}deg)`;w.append(i)}
+  const q=document.createElement('span');q.className='card '+o.cls(c);q.innerHTML=o.face(c);w.append(q);document.getElementById('party').append(w);const up='translate(34px,-46px) rotate(46deg)',on='translate(6px,-4px) rotate(4deg)';
+  q.animate([{transform:up},{transform:on,offset:.16},{transform:up,offset:.34},{transform:on,offset:.5},{transform:'translate(4px,0) rotate(0deg)',offset:.72},{transform:'translate(0,0)'}],{duration:950,easing:'ease-in'});
+  w.querySelectorAll('.hid').forEach(i=>i.animate([{translate:'0 0',opacity:1},{translate:'0 0',offset:.14},{translate:'-5px 5px',offset:.18},{translate:'0 0',offset:.3},{translate:'0 0',offset:.48},{translate:'-5px 5px',offset:.52},{translate:'0 0',opacity:1,offset:.7},{translate:'-20px 24px',opacity:0}],{duration:950,fill:'forwards'}));setTimeout(()=>w.remove(),940)};
+ return{
+  /* the card a player here throws: the way chosen with the buttons, once */
+  take(g,i,c){const k=arm==='Khaal'&&!only(g,i).includes(c)?'':arm;arm='';return k},
+  mark,
+  /* bots: a thap now and then with a card nobody can beat in its suit, khaal only for a person as partner */
+  bot(x,g){const t=x?.trick?.at(-1),i=g.turn;if(!t||g.phase!=='play'||t.s!==i||t.low||t.dead||x===g||!g.hands[i]?.includes(t.c))return x;const[c]=[t.c],better=g.hands.some((h,j)=>j!==i&&h.some(y=>y[1]===c[1]&&V.indexOf(y[0])>V.indexOf(c[0])));
+   if(!better&&V.indexOf(c[0])>=9&&Math.random()<.35)return mark(x,i,c,'Thap');if(o.friend(i)&&g.hands[i].length>1&&g.hands[i].filter(y=>y[1]===c[1]).length===1&&Math.random()<.4)return mark(x,i,c,'Khaal');return x},
+  /* a new card lies on the table. Gives true when it came with a thap or khaal, which has its own sound */
+  show(g){const h=g.hit,id=h?g.round+':'+h.v:'';if(!h||id===shown||!g.trick.some(t=>t.s===h.s&&t.c===h.c))return false;if(h.v<g.v-2)return false;shown=id;const[x,y]=o.at(h.s);requestAnimationFrame(()=>{const el=[...document.querySelectorAll('#table .played')].find(e=>e.dataset.s===String(h.s));h.k==='Thap'?thap(el,x,y):khaal(el,h.c,x,y);setTimeout(()=>label(h.k,x,y),h.k==='Thap'?170:420)});return true},
+  tick(){const g=o.get(),i=o.me(),on=!!g&&g.phase==='play'&&i>=0&&!!g.hands?.[i]?.length&&!o.wait(),k=on&&g.turn===i&&only(g,i).length>0;if(!on||arm==='Khaal'&&!k)arm='';B.Thap.hidden=!on;B.Khaal.hidden=!k;for(const n in B)B[n].setAttribute('aria-pressed',String(arm===n))},
+  note:()=>arm==='Thap'?'Now tap a card: it is thrown with a thap.':arm==='Khaal'?'Now tap your last card of a suit.':''}}
