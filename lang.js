@@ -637,6 +637,13 @@ You need 7 sars, they need 2, for 7 points.|آپ کو 7 سر چاہئیں، ان
 {n} chose {s} for 6 sars.|{n} نے 6 سر کے لیے {s} بولا۔
 Last to choose: 5 sars to win, others need 4, for 10 points.|آپ آخری ہیں: جیت کے لیے 5 سر، دوسروں کو 4، راؤنڈ 10 پوائنٹ کا۔
 Pass|پاس
+Yes, 7 sars|ہاں، 7 سر
+No, go back|نہیں، واپس
+Challenge with 7 sars?|7 سر کا چیلنج دیں گے؟
+Your rung: {s}.|آپ کا رنگ: {s}۔
+Your team must win 7 of the 9 sars.|آپ کی ٹیم کو 9 میں سے 7 سر جیتنے ہوں گے۔
+Are you sure?|کیا آپ کو یقین ہے؟
+7 sars, {s}|7 سر، {s}
 You won the sar.|سر آپ نے جیتا۔
 Follow {s}.|{s} کا پتا دیں۔
 You have no {s}, so play any card.|آپ کے پاس {s} نہیں، کوئی بھی پتا دیں۔
