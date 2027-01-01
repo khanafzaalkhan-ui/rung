@@ -151,6 +151,16 @@ dialog{background:var(--milk);color:var(--ink)}dialog::backdrop{background:#2b21
 .sardlg .sarrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:12px 0 16px;direction:ltr}.sardlg figure{margin:0;width:74px;text-align:center;font-size:14px;line-height:1.25}.sardlg figcaption{margin-top:7px;overflow-wrap:anywhere}.sardlg .card{position:relative;display:block;width:58px;height:82px;margin:0 auto;font-size:17px;font-style:normal}.sardlg .won .card{outline:4px solid #ffc94d;outline-offset:1px}.sardlg .won figcaption{font-weight:700}.sardlg .main{width:100%}
 /* tonight's score */
 .evelist{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.evelist :is(th,td){padding:7px 6px;border-bottom:1px solid #d9c7a4;text-align:start}.evelist :is(th,td):nth-child(n+2){text-align:center;width:76px}.evelist td:nth-child(2){font-weight:700;font-size:19px}.evedlg .main{width:100%;margin-bottom:8px}.evedlg button{width:100%}
+/* the whole name box wears the colour of the team (or of the player, where everyone plays alone); whose turn it is shows as an orange ring */
+.teams .t0{--team:#ffc22e}.teams .t1{--team:#1c62c9;--on:#fff}
+.seat{background:var(--team);border-color:#fffdf7;color:var(--on,#2b2118)}.seat b{color:var(--on,#2b2118)}
+.seat.turn,.seat.turn b{color:var(--on,#2b2118)}.seat.turn{background:var(--team);border-color:#fffdf7;box-shadow:0 0 0 4px #f4511e,0 0 12px 6px #f4511e88}.turn .sofa{box-shadow:0 0 10px 4px #f4511e!important}
+.seat .say,.seat .say b,.seat .tag{--on:initial}
+.teams .score{background:var(--team);color:var(--on,#2b2118);border-radius:10px;padding:2px 8px 3px}.teams .cheerb.t1,.teams .deck .t1 b,.teams .deck.t1 b{color:#fff}
+.teams .score :is(.rd,.bk){background:#fffdf7;border-radius:4px;padding:0 3px;margin-inline-start:2px}.teams .score.t1 .bk{color:#1d1a17}.teams .score{white-space:nowrap;flex:none}.teams header h1{min-width:0}
+@media(max-width:375px){.teams .score{padding:2px 6px 3px;gap:0 5px}.teams header{gap:6px}.teams header>button,.teams header #menuBtn{padding-left:11px;padding-right:11px}}
+@media(max-width:345px){.teams .score{font-size:12.5px;padding:2px 5px 3px}.teams .score small{font-size:11px}.teams header{gap:5px}.teams header h1{font-size:20px}}
+@media(max-width:345px){html:lang(en) .teams header h1{flex:0 1 auto;white-space:normal;line-height:1}}
 /* made by looks.py */
 .felt{background:var(--ad,url(carved.webp)) 50% 50%/var(--adw,min(74%,430px)) auto no-repeat,var(--shade),var(--top)!important;box-shadow:0 0 0 3px var(--line),0 0 0 12px var(--rail),0 0 0 14px var(--edge),0 7px 0 14px #dcc7a0;inset:5% 23px}.felt::after{inset:-11px;border-width:6px;border-color:var(--dots)}
 .felt::before{content:"";position:absolute;inset:-12px;padding:9px;border-radius:inherit;background:var(--band);background-size:auto 9px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
