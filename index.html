@@ -1309,7 +1309,7 @@ html:lang(ur) .gate header h1,html:lang(ur).gate header h1{font-size:32px}
 .sofa{--z:56px;position:absolute;width:var(--z);height:var(--z);pointer-events:none}.fig{display:block;width:100%;height:100%;background:50% 50%/100% 100% no-repeat}/* glows and shadows here are drawn the cheap way: slow phones need their time for the voices */.turn .sofa{border-radius:16px;box-shadow:0 0 10px 3px #ffc94d}
 .sofa img{position:absolute;left:50%;top:52%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;border:1.5px solid #fff;box-sizing:border-box}.sofa .bdg{right:-3px;top:-3px}
 .seat.ends{margin-left:67px}.sofa.atend{left:-52px;top:50%;margin-top:-28px}.sofa.atover{bottom:calc(100% - 1px)}.sofa .botmark{position:absolute;right:-2px;bottom:-3px;font-size:15px;line-height:1;font-weight:400;text-shadow:0 0 2px #fff,0 0 2px #fff}.bd.many .sofa .botmark{font-size:12px}.sofa.atunder{top:calc(100% - 1px)}.sofa.atl{left:-1px}.sofa.atr{right:-1px}
-.seat.ends .say.side{left:auto;right:calc(100% + 58px)}.seat.ends .say.side::after{left:auto;right:-7px}.seat .crown{left:auto;right:14px;rotate:12deg}.seat .ugly{left:auto;right:-8px}
+.seat.ends .say.side{left:auto;right:calc(100% + 58px)}.seat.ends .say.side::after{left:auto;right:-7px}.seat .crown{left:auto;right:14px;top:-25px;rotate:12deg}.seat .ugly{left:auto;right:-8px}
 .seat:has(.sofa.atunder) .say.up{bottom:calc(100% + 10px)}/* the table ends where the chairs begin: only the hands reach its edge */.felt{inset:calc(7% + 33px) calc(14% + 14px)!important}.five .bundle{scale:.8}
 .bd .sofa{--z:46px}.bd .seat.ends{margin-left:20px}.bd .sofa.atend{left:-44px;margin-top:-23px}.bd.many .sofa{--z:36px}.bd.many .seat{width:76px}.bd.many .seat.ends{margin-left:16px}.bd.many .sofa.atend{left:-35px;margin-top:-18px}
 .bd .took{right:calc(100% + 44px)!important;max-width:94px!important}.bd .ctime{left:calc(100% + 9px)!important}
@@ -1680,7 +1680,7 @@ function signals(o){const mk=(id,t)=>{const b=document.createElement('button');b
  let arm='',shown='';const B={Thap:mk('thapBtn','Thap'),Khaal:mk('khaalBtn','Khaal')},V='23456789TJQKA',still=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;
  const only=(g,i)=>o.legal(g,i).filter(c=>g.hands[i].length>1&&g.hands[i].filter(x=>x[1]===c[1]).length===1);
  const mark=(x,s,c,k)=>x&&{...x,hit:{v:x.v,s,c,k}};
- const label=(k,x,y)=>{const e=document.createElement('strong');e.className='hitword';e.textContent=k==='Thap'?'Thap!':'Khaal!';e.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';e.style.top=y-58+'px';document.getElementById('party').append(e);setTimeout(()=>e.remove(),1500)};
+ const label=(k,x,y)=>{const e=document.createElement('strong');e.className='hitword';e.dir='auto';e.textContent=k==='Thap'?'Thap!':'Khaal!';e.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';e.style.top=y-58+'px';document.getElementById('party').append(e);setTimeout(()=>e.remove(),1500)};
  const thap=(el,x,y)=>{const HIT=170;setTimeout(()=>{o.sound('thap');if(!o.mute())try{navigator.vibrate?.(70)}catch{}},HIT-20);if(still())return;
   el?.animate([{transform:'translate(-50%,-50%) translateY(-90px) scale(2.3) rotate(-14deg)',opacity:.4},{transform:'translate(-50%,-50%) scale(.88) rotate(3deg)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1.06)',offset:.7},{transform:'translate(-50%,-50%)'}],{duration:HIT*2,easing:'cubic-bezier(.5,0,.9,.6)'});
   setTimeout(()=>{for(const q of document.querySelectorAll('.stage>#table,.stage>.felt'))q.animate([[0,0,0],[-9,6,-1.1],[9,-5,1],[-7,-4,-.8],[6,4,.6],[-4,2,-.4],[2,-1,.2],[0,0,0]].map(([a,b,r])=>({translate:`${a}px ${b}px`,rotate:r+'deg'})),{duration:560,easing:'linear'});
@@ -2313,7 +2313,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
 if(window.BaazApp){$('paste').hidden=false;
  $('paste').onclick=()=>{const c=BaazApp.invite();if(!c){msg='Copy the invite link from WhatsApp first, then tap here.';render()}else if(c===code){msg='You are already at that table.';render()}else location.hash=c};}
 $('newT').onclick=()=>location.href='home.html';$('listBtn').onclick=()=>listing.set(!listing.listed);
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='287ad720e1')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ee851d45f1')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;

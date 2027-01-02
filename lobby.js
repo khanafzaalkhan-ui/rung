@@ -131,7 +131,7 @@ function signals(o){const mk=(id,t)=>{const b=document.createElement('button');b
  let arm='',shown='';const B={Thap:mk('thapBtn','Thap'),Khaal:mk('khaalBtn','Khaal')},V='23456789TJQKA',still=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;
  const only=(g,i)=>o.legal(g,i).filter(c=>g.hands[i].length>1&&g.hands[i].filter(x=>x[1]===c[1]).length===1);
  const mark=(x,s,c,k)=>x&&{...x,hit:{v:x.v,s,c,k}};
- const label=(k,x,y)=>{const e=document.createElement('strong');e.className='hitword';e.textContent=k==='Thap'?'Thap!':'Khaal!';e.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';e.style.top=y-58+'px';document.getElementById('party').append(e);setTimeout(()=>e.remove(),1500)};
+ const label=(k,x,y)=>{const e=document.createElement('strong');e.className='hitword';e.dir='auto';e.textContent=k==='Thap'?'Thap!':'Khaal!';e.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';e.style.top=y-58+'px';document.getElementById('party').append(e);setTimeout(()=>e.remove(),1500)};
  const thap=(el,x,y)=>{const HIT=170;setTimeout(()=>{o.sound('thap');if(!o.mute())try{navigator.vibrate?.(70)}catch{}},HIT-20);if(still())return;
   el?.animate([{transform:'translate(-50%,-50%) translateY(-90px) scale(2.3) rotate(-14deg)',opacity:.4},{transform:'translate(-50%,-50%) scale(.88) rotate(3deg)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1.06)',offset:.7},{transform:'translate(-50%,-50%)'}],{duration:HIT*2,easing:'cubic-bezier(.5,0,.9,.6)'});
   setTimeout(()=>{for(const q of document.querySelectorAll('.stage>#table,.stage>.felt'))q.animate([[0,0,0],[-9,6,-1.1],[9,-5,1],[-7,-4,-.8],[6,4,.6],[-4,2,-.4],[2,-1,.2],[0,0,0]].map(([a,b,r])=>({translate:`${a}px ${b}px`,rotate:r+'deg'})),{duration:560,easing:'linear'});

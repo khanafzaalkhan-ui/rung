@@ -36,7 +36,7 @@ $('vMic').onclick=async()=>{if(voice.on)return voice.mute();$('vMic').disabled=t
  try{await voice.join();msg=''}catch(e){msg=e?.name==='NotAllowedError'?window.BaazApp?'The microphone is not allowed. In your phone settings open Apps, Online Baithak, Permissions, allow Microphone, then tap Voice again.':'Your browser blocked the microphone. Allow it for this page in your browser settings, then tap Voice again.':e?.name==='NoSupport'?'Voice does not work in this browser. Open the link in Chrome or Safari.':'The microphone could not be started. Another app may be using it.'}
  $('vMic').disabled=false;render()};
 
-async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='287ad720e1')$('fresh').hidden=false}catch{}}
+async function newer(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const t=(await r.text()).trim();if(r.ok&&/^[0-9a-f]{10}$/.test(t)&&t!=='ee851d45f1')$('fresh').hidden=false}catch{}}
 $('fresh').onclick=()=>location.reload();setTimeout(newer,4000);setInterval(newer,120000);
 window.inVoice=()=>!!voice?.on;
 let checking=0;
@@ -95,6 +95,8 @@ async function free(i){try{await seatRef(i).set({id:'',name:''})}catch{}render()
 function reset(){talkPrev=bubble=want=trickShow=null;roundSeen=null;laidSeen='';msg='';timerKey='';sel.clear()}
 /* alone against bots: the seat already taken at the table is kept; in Ludo a colour is chosen first if there is none */
 let hue=false;
+/* white or dark letters, whichever is easier to read on this colour */
+const inkOn=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=.2126*r+.7152*g+.0722*b;return 1.05/(l+.05)>(l+.05)/.066?'#fff':'#2b2118'};
 /* together on this phone */
 const openGame=()=>BD||!!(CG&&VIEWS[K].nohand);
 function goHere(names,opts){hereNo=Date.now();hue=false;mode='solo';reset();roundSeen=0;seats=Here.begin(names);game=E.deal({...EMPTY,opts:{...game?.opts,...opts}},Math.random,N);render()}
@@ -382,7 +384,7 @@ function render(){
  if(R4)for(const t of[0,1]){const n=!lobby&&on?g.got[t]:0;$('sc'+t).innerHTML=`<b>${TEAM[t]}</b><b aria-label="${on?+(g.score[t]||0):0} rounds won">${on?+(g.score[t]||0):0}</b><small style="grid-column:1/3;font-weight:500">${+n} sar${+n===1?'':'s'}</small>`}
  tableAd(code,on&&g?.round);if(BD)paintBoard(on,lobby);
  let h='';
- for(let k=0;k<N;k++){const i=mod(base+k),[x,y]=SP[k],side=TM?i%2:i,hue=BD&&W.hue?W.hue(i,N):'',pos=`style="left:${x}%;top:${y}%${hue?`;--team:${hue}`:''}"`;
+ for(let k=0;k<N;k++){const i=mod(base+k),[x,y]=SP[k],side=TM?i%2:i,hue=BD&&W.hue?W.hue(i,N):'',pos=`style="left:${x}%;top:${y}%${hue?`;--team:${hue};--on:${inkOn(hue)}`:''}"`;
   if(!on){h+=`<div class="seat t${side}" ${pos}><b>Seat ${i+1}</b></div>`;continue}
   const canSit=!solo()&&isBot(i)&&(lobby||m<0),cards=lobby||BD?0:g.hands[i].length,sc=!lobby&&g.score[side]?K==='h'?`, lost ${+g.score[side]}`:`, won ${+g.score[side]}`:'';
   let sub=!canSit&&!solo()&&seats[i].away?'Bot playing':lobby?TM?`Team ${TEAM[i%2]}`:canSit?'Empty':'Ready':canSit?'Sit here':BD?over&&i===next(g)?'Starts next':W.sub(g,i)+sc:CV?over&&!g.more&&i===next(g)?'Deals next':CV.sub(g,i)+(K==='w'||K==='j'||K==='e'?'':sc):over&&i===next(g)?'Deals next':K==='h'&&g.out.includes(i)?'Safe'+sc:RUNG?`${i===g.caller?'Caller, ':''}${K==='t'?`${g.got[i]} sar${g.got[i]===1?'':'s'}${sc}`:cards+' cards'}`:`${cards} card${cards===1?'':'s'}${sc}`;
